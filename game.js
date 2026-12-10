@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-v9';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-v10';
 
   const I18N = {
     vi: {
@@ -23,6 +23,7 @@
       loading: 'ĐANG TẢI…', tap: 'BẤM!', steam: 'TĂNG TỐC',
       lapWord: 'VÒNG', lapsWord: 'VÒNG', lapHud: 'VÒNG',
       diff_easy: '😊 DỄ', diff_normal: '⚡ VỪA', diff_pro: '🔥 KHÓ',
+      track_funneltunnel: '★ Đường hầm Ống khói', track_roaringfalls: '★ Thác nước Gầm rú', track_chillycastle: '★ Lâu đài Băng giá', track_daringdocks: '★ Bến cảng Mạo hiểm',
       track_thomas: 'Đồng quê Sodor', track_percy: 'Cầu Lớn', track_james: 'Bến cảng Brendam', track_emily: 'Hẻm núi', track_toby: 'Lâu đài',
       tip_fire: '+22% Lực đẩy', tip_thunder: 'Hồi nhanh', tip_water: 'Bốc đầu phá cản', tip_wind: 'Hút bánh răng', tip_star: 'Tặng bánh răng',
       up_start_t: '🚀 XUẤT PHÁT', up_start_d: 'Tự phóng vọt khi hô ĐUA!',
@@ -46,7 +47,7 @@
       lblMusic: '♫ NHẠC NỀN', lblSound: '🔊 ÂM THANH', lblMotion: '✨ HIỆU ỨNG & RUNG',
       lblFastStart: '⚡ VÀO THẲNG MENU', lblLang: '🌐 NGÔN NGỮ', langBtn: '🇻🇳 Tiếng Việt',
       fullscreen: '⛶ TOÀN MÀN HÌNH',
-      aboutCopy: 'Phiên bản KuriThomas với 22 đầu tàu 3D, 5 đường đua, nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.',
+      aboutCopy: 'Phiên bản KuriThomas với 22 đầu tàu 3D, 9 đường đua (gồm 4 đường đua HD 2025), nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.',
       garageEyebrow: 'NHÀ GA TIDMOUTH', garageTitle: 'XƯỞNG TÀU CỦA KURI', garageBal: 'BÁNH RĂNG HIỆN CÓ',
       garageHint: 'Kiếm bánh răng qua các chặng đua, đâm phá vật cản khi Boost và kích hoạt Sao băng!',
       pauseEyebrow: 'KÉO PHANH', pauseTitle: 'TẠM DỪNG', resume: '▶ ĐUA TIẾP', restart: '↻ ĐUA LẠI', quit: '⌂ VỀ TRANG CHỦ',
@@ -75,6 +76,7 @@
       loading: 'LOADING…', tap: 'TAP!', steam: 'STEAM',
       lapWord: 'LAP', lapsWord: 'LAPS', lapHud: 'LAP',
       diff_easy: '😊 EASY', diff_normal: '⚡ NORMAL', diff_pro: '🔥 PRO',
+      track_funneltunnel: '★ Funnel Tunnel', track_roaringfalls: '★ Roaring Falls', track_chillycastle: '★ Chilly Castle', track_daringdocks: '★ Daring Docks',
       track_thomas: 'Sodor Countryside', track_percy: 'The Big Bridge', track_james: 'Brendam Docks', track_emily: 'The Canyon', track_toby: 'Castle Run',
       tip_fire: '+22% Surge', tip_thunder: 'Fast Recharge', tip_water: 'Wheelie Smash', tip_wind: 'Gust & Magnet', tip_star: 'Bonus Cog',
       up_start_t: '🚀 START BOOST', up_start_d: 'Auto launch surge on GO!',
@@ -98,7 +100,7 @@
       lblMusic: '♫ MUSIC', lblSound: '🔊 SOUND', lblMotion: '✨ MOTION & HAPTICS',
       lblFastStart: '⚡ FAST START (SKIP INTRO)', lblLang: '🌐 LANGUAGE', langBtn: '🇬🇧 English',
       fullscreen: '⛶ FULL SCREEN',
-      aboutCopy: 'KuriThomas edition with 22 3D engines, 5 tracks, Garage upgrades, and 100% offline support.',
+      aboutCopy: 'KuriThomas edition with 22 3D engines, 9 tracks (including 4 HD 2025 tracks), Garage upgrades, and 100% offline support.',
       garageEyebrow: 'TIDMOUTH SHEDS', garageTitle: "KURI'S ENGINE GARAGE", garageBal: 'COGS AVAILABLE',
       garageHint: 'Earn cogs from races, smashing obstacles while boosting, and Shooting Star boosts!',
       pauseEyebrow: 'BRAKES ON', pauseTitle: 'PAUSED', resume: '▶ KEEP RACING', restart: '↻ RESTART', quit: '⌂ QUIT TO MENU',
@@ -116,11 +118,17 @@
   };
 
   const TRACKS = [
-    { id:'thomas', name:'Sodor Countryside', groundColor:0x4d8739, music:'assets/audio/race.mp3' },
-    { id:'percy',  name:'The Big Bridge',    groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3' },
-    { id:'james',  name:'Brendam Docks',     groundColor:0x58634f, music:'assets/audio/music-james.mp3' },
-    { id:'emily',  name:'The Canyon',        groundColor:0x806444, music:'assets/audio/music-emily.mp3' },
-    { id:'toby',   name:'Castle Run',        groundColor:0x50743a, music:'assets/audio/music-toby.mp3' }
+    /* 4 Brand-New HD 2025 Closed-Loop Tracks */
+    { id:'funneltunnel', name:'Funnel Tunnel',     groundColor:0x4b8d38, music:'assets/audio/music-emily.mp3', isNew:true },
+    { id:'roaringfalls', name:'Roaring Falls',     groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:true },
+    { id:'chillycastle', name:'Chilly Castle',     groundColor:0x627c90, music:'assets/audio/music-toby.mp3',  isNew:true },
+    { id:'daringdocks',  name:'Daring Docks',      groundColor:0x4e6778, music:'assets/audio/music-james.mp3', isNew:true },
+    /* 5 Classic 2014 Tracks */
+    { id:'thomas',       name:'Sodor Countryside', groundColor:0x4d8739, music:'assets/audio/race.mp3',        isNew:false },
+    { id:'percy',        name:'The Big Bridge',    groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:false },
+    { id:'james',        name:'Brendam Docks',     groundColor:0x58634f, music:'assets/audio/music-james.mp3', isNew:false },
+    { id:'emily',        name:'The Canyon',        groundColor:0x806444, music:'assets/audio/music-emily.mp3', isNew:false },
+    { id:'toby',         name:'Castle Run',        groundColor:0x50743a, music:'assets/audio/music-toby.mp3',  isNew:false }
   ].map(t => ({ ...t, trackImage:`assets/images/track-${t.id}.jpg` }));
   const TRACK_BY_ID = Object.fromEntries(TRACKS.map(t => [t.id, t]));
 
@@ -153,24 +161,24 @@
     { id:'james',       name:'James',      color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   whistle:'whistle-james',  scenic:'right', isNew:false },
     { id:'emily',       name:'Emily',      color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   whistle:'whistle-emily',  scenic:'right', isNew:false },
     { id:'toby',        name:'Toby',       color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    whistle:'whistle-toby',   scenic:'right', isNew:false },
-    /* 17 new 3D engines from 2025.3.2 (including 2025 All Engines Go variants of Thomas/Percy/James/Emily) */
-    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'thomas', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'percy',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-percy',  scenic:'right', isNew:true },
-    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'james',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
-    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-diesel', scenic:'right', isNew:true },
-    { id:'gordon',      name:'Gordon',     color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-gordon', scenic:'right', isNew:true },
-    { id:'hiro',        name:'Hiro',       color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
-    { id:'nia',         name:'Nia',        color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
-    { id:'kana',        name:'Kana',       color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
-    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'bruno',       name:'Bruno',      color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
-    { id:'carly',       name:'Carly',      color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
-    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
-    { id:'farona',      name:'Farona',     color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'frederico',   name:'Frederico',  color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'jiff',        name:'Jiff',       color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
+    /* 17 new 3D engines from 2025.3.2 (defaulting to the 4 brand-new HD 2025 tracks!) */
+    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'funneltunnel', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'roaringfalls', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'daringdocks',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'chillycastle', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'daringdocks',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'gordon',      name:'Gordon',     color:'#1565c0', dark:'#0a3470', defaultTrack:'roaringfalls', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'hiro',        name:'Hiro',       color:'#3d434d', dark:'#15181e', defaultTrack:'chillycastle', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'nia',         name:'Nia',        color:'#f57c00', dark:'#a64500', defaultTrack:'roaringfalls', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
+    { id:'kana',        name:'Kana',       color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'funneltunnel', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'funneltunnel', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'bruno',       name:'Bruno',      color:'#d83333', dark:'#881515', defaultTrack:'chillycastle', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
+    { id:'carly',       name:'Carly',      color:'#f4b400', dark:'#9e6d00', defaultTrack:'daringdocks',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'roaringfalls', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'farona',      name:'Farona',     color:'#f0a500', dark:'#995c00', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'frederico',   name:'Frederico',  color:'#2979ff', dark:'#10439f', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'jiff',        name:'Jiff',       color:'#00acc1', dark:'#006064', defaultTrack:'daringdocks',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'funneltunnel', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
     track: TRACK_BY_ID[c.defaultTrack].name,
@@ -446,7 +454,7 @@
 
   /* Language & 1-Tap Offline Pre-cacher */
   let offlineDownloading = false;
-  let offlineLastState = { ready: false, done: 0, total: 0, mb: IS_MOBILE_GPU ? 19 : 27 };
+  let offlineLastState = { ready: false, done: 0, total: 0, mb: IS_MOBILE_GPU ? 34 : 42 };
 
   function applyLanguage() {
     document.documentElement.lang = save.settings.lang || 'vi';
@@ -532,7 +540,7 @@
         const p = new URL(u, location.href).pathname;
         if (cachedSet.has(p)) done++;
       });
-      offlineLastState = { ready: done >= urls.length, done, total: urls.length, mb: IS_MOBILE_GPU ? 19 : 27 };
+      offlineLastState = { ready: done >= urls.length, done, total: urls.length, mb: IS_MOBILE_GPU ? 34 : 42 };
       renderOfflineUI();
     } catch (_) { renderOfflineUI(); }
   }
@@ -552,7 +560,7 @@
         if (cachedSet.has(p)) done++;
         else missing.push(u);
       });
-      offlineLastState = { ready: false, done, total: urls.length, mb: IS_MOBILE_GPU ? 19 : 27 };
+      offlineLastState = { ready: false, done, total: urls.length, mb: IS_MOBILE_GPU ? 34 : 42 };
       renderOfflineUI();
       const BATCH = 8;
       for (let i = 0; i < missing.length; i += BATCH) {
@@ -609,11 +617,38 @@
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
   class PolylineRoute {
-    constructor(points){this.points=[];points.forEach(p=>{const v=new THREE.Vector3(...p);if(!this.points.length||this.points[this.points.length-1].distanceTo(v)>.002)this.points.push(v)});this.lengths=[0];for(let i=1;i<this.points.length;i++)this.lengths[i]=this.lengths[i-1]+this.points[i-1].distanceTo(this.points[i]);this.length=this.lengths.at(-1)||1}
+    constructor(points){
+      this.points=[];points.forEach(p=>{const v=new THREE.Vector3(...p);if(!this.points.length||this.points[this.points.length-1].distanceTo(v)>.002)this.points.push(v)});
+      this.lengths=[0];this.tangents=[];this.ups=[];
+      for(let i=1;i<this.points.length;i++)this.lengths[i]=this.lengths[i-1]+this.points[i-1].distanceTo(this.points[i]);
+      this.length=this.lengths.at(-1)||1;
+      for(let i=0;i<this.points.length;i++){
+        const a=this.points[Math.max(0,i-1)],b=this.points[Math.min(this.points.length-1,i+1)];
+        const tan=b.clone().sub(a);if(tan.lengthSq()<1e-10)tan.set(0,0,1);else tan.normalize();
+        this.tangents.push(tan);
+      }
+      // Parallel-transport (Bishop) up frame so 360° vertical loops stay continuous & upright elsewhere
+      const worldUp=new THREE.Vector3(0,1,0),q=new THREE.Quaternion();
+      let u=worldUp.clone().addScaledVector(this.tangents[0],-worldUp.dot(this.tangents[0]));
+      if(u.lengthSq()<1e-6)u.set(1,0,0);else u.normalize();
+      this.ups.push(u.clone());
+      for(let i=1;i<this.points.length;i++){
+        q.setFromUnitVectors(this.tangents[i-1],this.tangents[i]);
+        u=u.clone().applyQuaternion(q);
+        // Gently level upright on normal non-loop sections to prevent twist drift
+        if(Math.abs(this.tangents[i].y)<.72&&u.y>.25){
+          const flatUp=worldUp.clone().addScaledVector(this.tangents[i],-worldUp.dot(this.tangents[i]));
+          if(flatUp.lengthSq()>1e-4){flatUp.normalize();u.lerp(flatUp,.22);}
+        }
+        u.addScaledVector(this.tangents[i],-u.dot(this.tangents[i])).normalize();
+        this.ups.push(u.clone());
+      }
+    }
     getLength(){return this.length}
     segmentAt(t){const distance=clamp(t,0,1)*this.length;let lo=0,hi=this.lengths.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(this.lengths[m]<=distance)lo=m;else hi=m}return {i:lo,u:(distance-this.lengths[lo])/Math.max(this.lengths[lo+1]-this.lengths[lo],1e-8)}}
     getPointAt(t){const s=this.segmentAt(t);return this.points[s.i].clone().lerp(this.points[Math.min(s.i+1,this.points.length-1)],s.u)}
-    getTangentAt(t){const s=this.segmentAt(t);return this.points[Math.min(s.i+1,this.points.length-1)].clone().sub(this.points[s.i]).normalize()}
+    getTangentAt(t){const s=this.segmentAt(t);return this.tangents[s.i].clone().lerp(this.tangents[Math.min(s.i+1,this.points.length-1)],s.u).normalize()}
+    getUpAt(t){const s=this.segmentAt(t),tan=this.getTangentAt(t),up=this.ups[s.i].clone().lerp(this.ups[Math.min(s.i+1,this.points.length-1)],s.u);up.addScaledVector(tan,-up.dot(tan));return up.lengthSq()>1e-6?up.normalize():new THREE.Vector3(0,1,0)}
   }
 
   class ThreeRaceView {
@@ -652,8 +687,8 @@
     prefetch(c,tr){if(!this.init())return;const track=tr||TRACK_BY_ID[c.defaultTrack]||TRACKS[0];clearTimeout(this.prefetchTimer);this.prefetchTimer=setTimeout(()=>{this.loadTrackPrototype(track).catch(()=>{});this.loadEngine(c).catch(()=>{})},220)}
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
-      this.camera=new THREE.PerspectiveCamera(46,1,.1,260);this.camera.position.set(9,8,20);
-      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.originalTrack=null;this.trackCameraReady=false;
+      this.camera=new THREE.PerspectiveCamera(46,1,.2,950);this.camera.position.set(9,8,20);
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
@@ -711,6 +746,7 @@
         }
       }
       const main=loaded._MainTex||loaded['Water fallback']||Object.values(loaded)[0];
+      if(id==='Default-Material'&&!main){const m=new THREE.MeshBasicMaterial({name:id,visible:false});return m}
       if(/Water/i.test(shader)||/Water/i.test(info.sourceName||'')){const m=new THREE.MeshPhongMaterial({name:id,map:main||null,color:main?0xffffff:0x319bc0,transparent:true,opacity:.78,shininess:85,side:THREE.DoubleSide,depthWrite:false});return m}
       const alphaBlend=/Alpha-Diffuse|Blend|Transparent/i.test(shader),alphaTest=/AlphaTest/i.test(shader)?(info.floats?._Cutoff??.5):0;
       const m=new THREE.MeshLambertMaterial({name:id,map:main||null,color,transparent:alphaBlend||rgba[3]<.99,opacity:rgba[3],alphaTest,side:alphaBlend||alphaTest?THREE.DoubleSide:THREE.FrontSide,depthWrite:!alphaBlend});return m;
@@ -739,20 +775,20 @@
         if(!race||race.session!==session||this.scene!==sceneAtStart)return;
         if(skybox)this.scene.background=skybox;this.scene.fog=null;const instance=root.clone(true);instance.name=`Original ${c.name} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
         const curveFrom=points=>new PolylineRoute(points);
-        this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.cameraProfile=manifest.camera||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0],fov:60};this.camera.fov=this.cameraProfile.fov||60;this.camera.updateProjectionMatrix();
+        this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.cameraProfile=manifest.camera||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0],fov:60};this.chaseCamera=Boolean(manifest.chaseCamera);this.camPos=null;this.camLook=null;this.camera.fov=this.cameraProfile.fov||60;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
         // fallback length with the recovered Unity route length, which removes the
         // half-speed feeling caused by normalising every course to 720 units.
         const exactTarget=(this.curves.p1.getLength()+this.curves.p2.getLength())*.5;
-        race.lapLength=exactTarget;race.target=exactTarget*race.laps;race.cogMarks=[.25,.56,.84].map(x=>exactTarget*x);race.obsMarks=[.20,.48,.76].map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
-        this.cogMeshes.forEach((g,i)=>{g.userData.mark=race.cogMarks[i];const t=clamp(g.userData.mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t);g.position.copy(p);g.position.y+=2.1});
-        this.obstacleMeshes.forEach(o=>{const frac=[.20,.48,.76][o.idx],curve=this.curves[o.who];if(!curve)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac).normalize();o.group.position.copy(p);o.group.position.y+=.22;o.group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan)});
+        race.speedScale=manifest.speedScale||1;race.lapLength=exactTarget;race.target=exactTarget*race.laps;race.cogMarks=[.25,.56,.84].map(x=>exactTarget*x);race.obsMarks=[.20,.48,.76].map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
+        this.cogMeshes.forEach((g,i)=>{g.userData.mark=race.cogMarks[i];const t=clamp(g.userData.mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t),up=this.curves.p1.getUpAt(t);g.position.copy(p).addScaledVector(up,2.1)});
+        this.obstacleMeshes.forEach(o=>{const frac=[.20,.48,.76][o.idx],curve=this.curves[o.who];if(!curve)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac),up=curve.getUpAt(frac),right=new THREE.Vector3().crossVectors(up,tan).normalize();o.group.position.copy(p).addScaledVector(up,.22);o.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,tan))});
         updateRaceControls();
       }).catch(err=>console.warn('Original Unity track fallback:',c.id,err));
     }
     buildWorld(c,target) {
-      const colors={thomas:0x4d8739,percy:0x3b7b48,james:0x58634f,emily:0x806444,toby:0x50743a};
-      const groundMat=new THREE.MeshStandardMaterial({color:colors[c.id],roughness:.98});
+      const colors={funneltunnel:0x4b8d38,roaringfalls:0x3b7b48,chillycastle:0x627c90,daringdocks:0x4e6778,thomas:0x4d8739,percy:0x3b7b48,james:0x58634f,emily:0x806444,toby:0x50743a};
+      const groundMat=new THREE.MeshStandardMaterial({color:colors[c.id]||0x4d8739,roughness:.98});
       const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,240),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-92);ground.receiveShadow=true;this.scene.add(ground);
       const ballastMat=new THREE.MeshStandardMaterial({color:0x8a7765,roughness:1});
       const railMat=new THREE.MeshStandardMaterial({color:0xcbd3d5,metalness:.8,roughness:.28});
@@ -801,6 +837,10 @@
     makeFxTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.85)');g.addColorStop(.7,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
     buildObstacles(track,lapLen) {
       const theme={
+        funneltunnel:{kind:'leaves',colors:[0xf59e0b,0xea580c,0x84cc16,0xfacc15],sfx:'sfx-leaves'},
+        roaringfalls:{kind:'rocks', colors:[0x78716c,0x57534e,0x84cc16,0xa8a29e],sfx:'sfx-smash'},
+        chillycastle:{kind:'crates',colors:[0x93c5fd,0xdbeafe,0x64748b,0xb45309],sfx:'sfx-gatecrash'},
+        daringdocks: {kind:'crates',colors:[0xb45309,0xd97706,0x78350f,0x0284c7],sfx:'sfx-gatecrash'},
         thomas:{kind:'leaves',colors:[0xf59e0b,0xea580c,0x84cc16,0xfacc15],sfx:'sfx-leaves'},
         percy: {kind:'leaves',colors:[0x22c55e,0xf59e0b,0xeab308,0xd97706],sfx:'sfx-leaves'},
         james: {kind:'crates',colors:[0xb45309,0xd97706,0x78350f],sfx:'sfx-gatecrash'},
@@ -949,21 +989,34 @@
         }
       };
       if(this.curves){
+        const basisM=new THREE.Matrix4();
         ['p1','p2'].forEach((key,i)=>{
           const r=currentRace[key],root=this.trainRoots[key],curve=this.curves[key];if(!root||!curve)return;
-          const t=lapFrac(r.distance),p=curve.getPointAt(t),tangent=curve.getTangentAt(t).normalize();
-          root.position.copy(p);root.position.y+=.22;root.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tangent);
+          const t=lapFrac(r.distance),p=curve.getPointAt(t),tangent=curve.getTangentAt(t),up=curve.getUpAt(t);
+          const right=new THREE.Vector3().crossVectors(up,tangent).normalize();
+          root.position.copy(p).addScaledVector(up,.22);
+          root.quaternion.setFromRotationMatrix(basisM.makeBasis(right,up,tangent));
           root.userData.holder.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.userData.holder.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003);
           animateBoostAura(key,r,root,i);
           (root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);
           (root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48});
         });
         const camT=currentRace.mode==='one'?lapFrac(currentRace.p1.distance):clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1);
-        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(camT).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(forward,up).normalize();
+        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
+        const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+        const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
         const cp=this.cameraProfile||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0]},co=cp.offset,cl=cp.lookOffset;
         const desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]),look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
-        this.sun.position.copy(focus).add(new THREE.Vector3(-20,30,18));this.sunTarget.position.copy(focus);
-        this.camera.position.copy(desired);this.trackCameraReady=true;this.camera.lookAt(look);
+        this.sun.position.copy(focus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(focus);
+        if(this.chaseCamera){
+          const alpha=this.camPos?1-Math.exp(-8.5*Math.max(dt,.001)):1;
+          if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
+          else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
+          this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
+        }else{
+          this.camera.position.copy(desired);this.camera.lookAt(look);
+        }
+        this.trackCameraReady=true;
       }else{
         ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;const ld=r.distance>=currentRace.target?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.camera.position.set(9.2,8.2,cz+20);this.camera.lookAt(0,1.7,cz-10);
@@ -1025,7 +1078,7 @@
     const laps = clamp(save.racePrefs.laps || 1, 1, 3);
     const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
     race = {
-      session, mode:state.mode, track:getTrack(), laps, diff, lapLength:720, target:720*laps,
+      session, mode:state.mode, track:getTrack(), laps, diff, lapLength:720, target:720*laps, speedScale:1,
       p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
       running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
       cogs:0, cogMarks:[180,405,625], obsMarks:[144,345,547], particles:[], lastAccelSound:0, winner:null
@@ -1096,7 +1149,7 @@
     else if(bType==='thunder'){ cd*=0.85; }
     else if(bType==='wind'){
       const rival = race[who==='p1'?'p2':'p1'];
-      if(rival && Math.abs(rival.distance-r.distance)<58){ rival.velocity*=.82; rival.bumpFx=.3; extraMsg=L('gustTag'); }
+      if(rival && Math.abs(rival.distance-r.distance)<58*(race.speedScale||1)){ rival.velocity*=.82; rival.bumpFx=.3; extraMsg=L('gustTag'); }
     } else if(bType==='star'){
       if(r.starCogs<2){ r.starCogs++; race.cogs++; $('#raceCogCount').textContent=race.cogs; extraMsg=L('starTag'); }
     }
@@ -1135,7 +1188,7 @@
 
   function updateRacer(r,dt,who) {
     r.velocity += r.acceleration; r.acceleration=0;
-    r.distance += r.velocity*dt;
+    r.distance += r.velocity*dt*(race.speedScale||1);
     r.velocity = Math.max(0,r.velocity-r.velocity*dt);
     r.boostFx=Math.max(0,r.boostFx-dt);
     r.bumpFx=Math.max(0,r.bumpFx-dt);
@@ -1155,7 +1208,7 @@
     const humanRate=human.inputDeltas.reduce((a,b)=>a+b,0)/human.inputDeltas.length;
     const targetRate = lead>0 ? Math.max(d.minInterval, humanRate*(d.id==='easy'?1.28:d.id==='pro'?.82:1)) : (d.minInterval*(.6+Math.random()*.9));
     race.aiTimer=Math.max(d.minInterval,targetRate);
-    if(ai.boostReady&&(lead>(d.id==='easy'?42:18)||Math.random()<d.boostChance)){
+    if(ai.boostReady&&(lead>(d.id==='easy'?42:18)*(race.speedScale||1)||Math.random()<d.boostChance)){
       ai.acceleration+=d.id==='pro'?21:18; ai.boostReady=false; ai.boostCooldown=3; ai.boostMaxCooldown=3; ai.boostFx=.8;
     }
   }
@@ -1178,7 +1231,7 @@
       }
       const lapDist = r.distance - (r.lap-1)*race.lapLength;
       if(who==='p1'){
-        const magnet = (r.char.boostType==='wind'&&r.boostFx>0)?48:6;
+        const magnet = ((r.char.boostType==='wind'&&r.boostFx>0)?48:8)*(race.speedScale||1);
         race.cogMarks.forEach((mark,i)=>{
           if(lapDist>=mark-magnet&&!r.collectedLap.has(i)){
             r.collectedLap.add(i);race.cogs++;$('#raceCogCount').textContent=race.cogs;

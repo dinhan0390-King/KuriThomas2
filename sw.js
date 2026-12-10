@@ -1,4 +1,4 @@
-const CACHE = 'kuri-thomas-v9';
+const CACHE = 'kuri-thomas-v10';
 const SHELL = [
   './', './index.html', './styles.css', './game.js', './manifest.webmanifest',
   './assets/offline-manifest.json',
