@@ -57,22 +57,46 @@ window.KURI_LAB = (() => {
     return min + Math.floor(Math.random() * (max - min + 1));
   }
 
-  function generateMathQuestion() {
+  function normalizeMathRange(minVal, maxVal) {
+    let lo = Math.round(Number(minVal));
+    let hi = Math.round(Number(maxVal));
+    if (!Number.isFinite(lo)) lo = 1;
+    if (!Number.isFinite(hi)) hi = 50;
+    lo = Math.max(0, Math.min(999, lo));
+    hi = Math.max(0, Math.min(999, hi));
+    if (lo > hi) [lo, hi] = [hi, lo];
+    if (hi <= lo) hi = Math.min(999, lo + 1);
+    return [lo, hi];
+  }
+
+  function generateMathQuestion(minVal = 1, maxVal = 50) {
+    const [lo, hi] = normalizeMathRange(minVal, maxVal);
     const isAdd = Math.random() < 0.55;
     let a, b, answer, op;
     if (isAdd) {
       op = '+';
-      a = randInt(12, 68);
-      const maxB = Math.min(49, 98 - a);
-      b = randInt(11, Math.max(11, maxB));
-      answer = a + b;
+      if (lo * 2 <= hi) {
+        const minOp = lo === 0 && hi >= 2 ? 1 : lo;
+        const maxA = Math.max(minOp, hi - minOp);
+        a = randInt(minOp, maxA);
+        const maxB = Math.max(minOp, hi - a);
+        b = randInt(minOp, maxB);
+        answer = a + b;
+      } else {
+        a = randInt(lo, hi);
+        b = randInt(lo, hi);
+        answer = a + b;
+      }
     } else {
       op = '−';
-      a = randInt(28, 95);
-      b = randInt(11, a - 10);
+      const minA = Math.min(hi, lo + 1);
+      a = randInt(minA, hi);
+      const minB = lo === 0 && a >= 2 ? 1 : lo;
+      const maxB = Math.max(minB, a - (a > minB ? 1 : 0));
+      b = randInt(minB, maxB);
       answer = a - b;
     }
-    return { kind:'math', a, b, op, answer:String(answer), expr:`${a} ${op} ${b}` };
+    return { kind:'math', a, b, op, answer:String(answer), expr:`${a} ${op} ${b}`, min:lo, max:hi };
   }
 
   const recentVi = [];
@@ -116,10 +140,10 @@ window.KURI_LAB = (() => {
     return { kind:'vietnamese', tag:meta.tag, icon, q:meta.q, choices, ans, iconChoices:false };
   }
 
-  function pickQuizQuestion(mode = 'both') {
+  function pickQuizQuestion(mode = 'both', minVal = 1, maxVal = 50) {
     const useMath = mode === 'math' ? true : (mode === 'vietnamese' ? false : Math.random() < 0.5);
-    return useMath ? generateMathQuestion() : generateVietnamesePictureQuestion();
+    return useMath ? generateMathQuestion(minVal, maxVal) : generateVietnamesePictureQuestion();
   }
 
-  return { WEATHER_ORDER, WEATHERS, DECOR_SHOP, VIETNAMESE_PICTURE_BANK, generateMathQuestion, generateVietnamesePictureQuestion, pickQuizQuestion };
+  return { WEATHER_ORDER, WEATHERS, DECOR_SHOP, VIETNAMESE_PICTURE_BANK, normalizeMathRange, generateMathQuestion, generateVietnamesePictureQuestion, pickQuizQuestion };
 })();

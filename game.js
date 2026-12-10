@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v13';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v14';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -44,7 +44,10 @@
       quizBack: '← Quay lại',
       qStepMath: '1. 🔢 Toán', qStepMathDone: '✅ 1. Toán',
       qStepVi: '2. 🇻🇳 Tiếng Việt', qStepViDone: '✅ 2. Tiếng Việt',
-      quizMathBadge: '🔢 BƯỚC 1/2 • TOÁN 2 SỐ', quizViBadge: t => `🇻🇳 BƯỚC 2/2 • ${t}`,
+      quizMathBadge: (a, b) => `🔢 BƯỚC 1/2 • TOÁN (${a} – ${b})`, quizViBadge: t => `🇻🇳 BƯỚC 2/2 • ${t}`,
+      lblMathRange: '🔢 PHẠM VI TOÁN (A – B)', saveMathRangeBtn: '💾 LƯU',
+      mathRangeSavedOk: (a, b) => `✅ Đã đặt phạm vi Toán từ ${a} đến ${b}!`,
+      mathRangeErr: 'Nhập 2 số hợp lệ từ 0 đến 999 nhé.',
       quizMathRight: '🎉 Đúng rồi! +1 ⚙ — Tiếp câu Tiếng Việt nào!',
       quizMathWrong: (expr, ans) => `Chưa đúng rồi! ${expr} = ${ans} — Làm câu tính khác nhé!`,
       quizViRight: '🎉 Giỏi quá Kuri ơi! Đủ 2/2 câu (+2 ⚙ & 🚀 SIÊU BOOST)!',
@@ -176,7 +179,10 @@
       quizBack: '← Back',
       qStepMath: '1. 🔢 Math', qStepMathDone: '✅ 1. Math',
       qStepVi: '2. 🇻🇳 Vietnamese', qStepViDone: '✅ 2. Vietnamese',
-      quizMathBadge: '🔢 STEP 1/2 • 2-DIGIT MATH', quizViBadge: t => `🇻🇳 STEP 2/2 • ${t}`,
+      quizMathBadge: (a, b) => `🔢 STEP 1/2 • MATH (${a} – ${b})`, quizViBadge: t => `🇻🇳 STEP 2/2 • ${t}`,
+      lblMathRange: '🔢 MATH RANGE (A – B)', saveMathRangeBtn: '💾 SAVE',
+      mathRangeSavedOk: (a, b) => `✅ Math range set to ${a} – ${b}!`,
+      mathRangeErr: 'Enter valid numbers between 0 and 999.',
       quizMathRight: '🎉 Correct! +1 ⚙ — Now 1 Vietnamese picture!',
       quizMathWrong: (expr, ans) => `Not quite! ${expr} = ${ans} — Try a new math problem!`,
       quizViRight: '🎉 Awesome Kuri! 2/2 solved (+2 ⚙ & 🚀 SUPER BOOST)!',
@@ -369,7 +375,7 @@
     upgrades: { start:1, steam:1, boost:1 },
     decor: { smoke:'classic', hat:'none', cargo:'none', ownedSmoke:['classic'], ownedHat:['none'], ownedCargo:['none'] },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', quizEnabled:true, quizMode:'both' },
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', quizEnabled:true, quizMode:'both', mathMin:1, mathMax:50 },
     parentLock: { enabled:true, limit:5, lockMinutes:60, racesPlayed:0, locked:false, lockedUntil:0, pin:'1234', studyCount:0 }
   };
 
@@ -381,6 +387,10 @@
       if (!WEATHERS[mergedSettings.weather]) mergedSettings.weather = 'sunny';
       if (!QUIZ_MODE_ORDER.includes(mergedSettings.quizMode)) mergedSettings.quizMode = 'both';
       mergedSettings.quizEnabled = mergedSettings.quizEnabled !== false;
+      const [mLo, mHi] = typeof LAB.normalizeMathRange === 'function'
+        ? LAB.normalizeMathRange(mergedSettings.mathMin ?? 1, mergedSettings.mathMax ?? 50)
+        : [1, 50];
+      mergedSettings.mathMin = mLo; mergedSettings.mathMax = mHi;
       const mergedDecor = {
         ...defaults.decor, ...(saved.decor || {}),
         ownedSmoke: [...new Set(['classic', ...((saved.decor && saved.decor.ownedSmoke) || [])])],
@@ -1202,6 +1212,15 @@
     setTxt('#resetQuotaBtn', L('resetQuotaBtn')(pl.limit));
     setTxt('#resetUnlocksBtn', L('resetUnlocksBtn'));
     setTxt('#unlockAllBtn', L('unlockAllBtn')(CHARACTERS.length));
+    setTxt('#lblMathRange', L('lblMathRange'));
+    setTxt('#saveMathRangeBtn', L('saveMathRangeBtn'));
+    const mLo = save.settings.mathMin ?? 1, mHi = save.settings.mathMax ?? 50;
+    setTxt('#mathRangePreview', `${mLo} – ${mHi}`);
+    if ($('#mathMinInput')) $('#mathMinInput').value = String(mLo);
+    if ($('#mathMaxInput')) $('#mathMaxInput').value = String(mHi);
+    $$('#mathPresets button').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.min) === mLo && Number(b.dataset.max) === mHi);
+    });
     const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
   }
   function openBreakModal() {
@@ -1391,6 +1410,26 @@
   $('#motionToggle').addEventListener('change', e => { save.settings.motion=e.target.checked; document.body.classList.toggle('no-motion',!e.target.checked); storeSave(); });
   $('#fastStartToggle').addEventListener('change', e => { save.settings.fastStart=e.target.checked; storeSave(); tapSound(); });
   $('#quizToggle')?.addEventListener('change', e => { if (!parentAdminUnlocked) return; save.settings.quizEnabled=e.target.checked; storeSave(); tapSound(); });
+  function applyMathRange(rawMin, rawMax) {
+    if (!parentAdminUnlocked) return;
+    const msg = $('#parentAdminMsg');
+    if (String(rawMin).trim() === '' || String(rawMax).trim() === '' || Number.isNaN(Number(rawMin)) || Number.isNaN(Number(rawMax))) {
+      if (msg) { msg.textContent = L('mathRangeErr'); msg.classList.remove('ok'); }
+      return;
+    }
+    const [lo, hi] = typeof LAB.normalizeMathRange === 'function' ? LAB.normalizeMathRange(rawMin, rawMax) : [1, 50];
+    save.settings.mathMin = lo; save.settings.mathMax = hi;
+    storeSave(); syncParentUI();
+    if (msg) { msg.textContent = L('mathRangeSavedOk')(lo, hi); msg.classList.add('ok'); }
+    sfx('sfx-upgrade', .82);
+  }
+  $('#saveMathRangeBtn')?.addEventListener('click', () => applyMathRange($('#mathMinInput')?.value, $('#mathMaxInput')?.value));
+  $('#mathMinInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') applyMathRange($('#mathMinInput')?.value, $('#mathMaxInput')?.value); });
+  $('#mathMaxInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') applyMathRange($('#mathMinInput')?.value, $('#mathMaxInput')?.value); });
+  $('#mathPresets')?.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !parentAdminUnlocked) return;
+    applyMathRange(b.dataset.min, b.dataset.max);
+  });
 
   /* Mandatory 2-Step Pre-Race Quiz: Step 1 (Typed 2-digit Math) + Step 2 (400 Vietnamese Pictures). Wrong -> new question! */
   let activeQuiz = null, quizMathBuf = '', quizBusy = false, quizStep = 0, quizToken = 0, quizReturnPause = false;
@@ -1424,10 +1463,11 @@
     const promptBox = $('#quizPromptBox');
     const mathWrap = $('#quizMathPadWrap'), choiceWrap = $('#quizChoicesWrap');
     if (step === 1) {
-      let q = LAB.generateMathQuestion();
-      for (let i = 0; i < 6 && prevExpr && q.expr === prevExpr; i++) q = LAB.generateMathQuestion();
+      const mLo = save.settings.mathMin ?? 1, mHi = save.settings.mathMax ?? 50;
+      let q = LAB.generateMathQuestion(mLo, mHi);
+      for (let i = 0; i < 6 && prevExpr && q.expr === prevExpr; i++) q = LAB.generateMathQuestion(mLo, mHi);
       activeQuiz = q;
-      $('#quizKindBadge').textContent = L('quizMathBadge');
+      $('#quizKindBadge').textContent = L('quizMathBadge')(q.min ?? mLo, q.max ?? mHi);
       promptBox.innerHTML = `<span class="q-ico">🧮</span>${activeQuiz.expr} = ?`;
       $('#quizMathExpr').textContent = `${activeQuiz.expr} =`;
       $('#quizMathValue').textContent = '?';
@@ -1496,7 +1536,7 @@
     handleQuizResult(right);
   }
   function pushQuizDigit(d) {
-    if (quizBusy || !activeQuiz || activeQuiz.kind !== 'math' || quizMathBuf.length >= 3) return;
+    if (quizBusy || !activeQuiz || activeQuiz.kind !== 'math' || quizMathBuf.length >= 4) return;
     quizMathBuf += String(d);
     $('#quizMathValue').textContent = quizMathBuf;
     tapSound();
