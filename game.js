@@ -5,62 +5,172 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+  const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-v9';
+
+  const I18N = {
+    vi: {
+      bootStart: 'CHÀO KURI! BẤM ĐỂ CHƠI',
+      homeEyebrow: 'CHÀO KURI! SẴN SÀNG ĐUA NÀO!',
+      homeTitle: 'CHỌN CHẾ ĐỘ ĐUA',
+      cogs: 'BÁNH RĂNG', trophies: 'CÚP',
+      homeGarage: '🔧 XƯỞNG NÂNG CẤP',
+      offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
+      onePlayer: '1 NGƯỜI CHƠI', twoPlayers: '2 NGƯỜI CHƠI',
+      selectTitle: 'CHỌN ĐẦU TÀU', bestTrophies: 'CÚP TỐT NHẤT', go: 'ĐUA!',
+      p1Ribbon: 'NGƯỜI 1', p2Ribbon: 'NGƯỜI 2',
+      p1Hint: 'SPACE / A TĂNG TỐC', p2Hint: 'ENTER / L TĂNG TỐC',
+      loading: 'ĐANG TẢI…', tap: 'BẤM!', steam: 'TĂNG TỐC',
+      lapWord: 'VÒNG', lapsWord: 'VÒNG', lapHud: 'VÒNG',
+      diff_easy: '😊 DỄ', diff_normal: '⚡ VỪA', diff_pro: '🔥 KHÓ',
+      track_thomas: 'Đồng quê Sodor', track_percy: 'Cầu Lớn', track_james: 'Bến cảng Brendam', track_emily: 'Hẻm núi', track_toby: 'Lâu đài',
+      tip_fire: '+22% Lực đẩy', tip_thunder: 'Hồi nhanh', tip_water: 'Bốc đầu phá cản', tip_wind: 'Hút bánh răng', tip_star: 'Tặng bánh răng',
+      up_start_t: '🚀 XUẤT PHÁT', up_start_d: 'Tự phóng vọt khi hô ĐUA!',
+      up_steam_t: '💨 SỨC MẠNH HƠI', up_steam_d: 'Mỗi cú bấm chạy nhanh hơn',
+      up_boost_t: '⚡ SIÊU TĂNG TỐC', up_boost_d: 'Boost mạnh & hồi nhanh hơn',
+      std: 'Cơ bản', launch: 'Phóng', power: 'Lực', maxed: 'TỐI ĐA!', maxBtn: '★ TỐI ĐA',
+      startBoostMsg: v => `🚀 XUẤT PHÁT NHANH! (+${v})`,
+      goHint1P: 'BẤM NHANH & ĐÂM PHÁ VẬT CẢN!', goHint2P: 'P1: SPACE / P2: ENTER',
+      finalLap: '🔥 VÒNG CUỐI CÙNG!', lapBanner: (c, t) => `🏁 VÒNG ${c} / ${t}!`,
+      cogMsg: '⚙ BÁNH RĂNG VÀNG! +1', smashMsg: '💥 PHÁ VẬT CẢN! +1 ⚙',
+      gustTag: ' • GIÓ XOÁY!', starTag: ' • +1 ⚙!', hornMsg: n => `📣 ${n}: TU TUUU!!`,
+      resTime: 'THỜI GIAN', resCogs: 'BÁNH RĂNG', raceAgain: '↻ ĐUA LẠI', resGarage: '🔧 XƯỞNG TÀU', resHome: '⌂ TRANG CHỦ',
+      kickerWin: 'VỀ ĐÍCH XUẤT SẮC!', kickerLose: 'SÁT NÚT RỒI!',
+      titleWin: 'KURI THẮNG RỒI!', titleLose: 'CỐ LÊN KURI NHÉ!',
+      p1Wins: 'NGƯỜI 1 THẮNG!', p2Wins: 'NGƯỜI 2 THẮNG!',
+      sumWin: (n, b) => `${n} giành thêm cúp vàng (+${b} bánh răng thưởng)!`,
+      sumLose: (n, b) => `${n} về trước lần này (+${b} bánh răng cố gắng).`,
+      sum2P: n => `${n} cán đích đầu tiên!`,
+      upHint: ' 🔧 Đủ bánh răng nâng cấp ở Xưởng tàu!',
+      settingsEyebrow: 'PHÒNG ĐIỀU KHIỂN', settingsTitle: 'CÀI ĐẶT',
+      lblMusic: '♫ NHẠC NỀN', lblSound: '🔊 ÂM THANH', lblMotion: '✨ HIỆU ỨNG & RUNG',
+      lblFastStart: '⚡ VÀO THẲNG MENU', lblLang: '🌐 NGÔN NGỮ', langBtn: '🇻🇳 Tiếng Việt',
+      fullscreen: '⛶ TOÀN MÀN HÌNH',
+      aboutCopy: 'Phiên bản KuriThomas với 22 đầu tàu 3D, 5 đường đua, nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.',
+      garageEyebrow: 'NHÀ GA TIDMOUTH', garageTitle: 'XƯỞNG TÀU CỦA KURI', garageBal: 'BÁNH RĂNG HIỆN CÓ',
+      garageHint: 'Kiếm bánh răng qua các chặng đua, đâm phá vật cản khi Boost và kích hoạt Sao băng!',
+      pauseEyebrow: 'KÉO PHANH', pauseTitle: 'TẠM DỪNG', resume: '▶ ĐUA TIẾP', restart: '↻ ĐUA LẠI', quit: '⌂ VỀ TRANG CHỦ',
+      rotateTitle: 'XOAY NGANG ĐIỆN THOẠI', rotateSub: 'KuriThomas chơi đẹp nhất khi xoay ngang nhé!',
+      offlineTitle: '📥 CHƠI OFFLINE 100%',
+      offlineChecking: 'Đang kiểm tra…',
+      offlineStatus: (done, total, mb) => `Đã lưu ${done}/${total} file (~${mb} MB)`,
+      offlineReadyText: total => `✅ Đã lưu đủ ${total}/${total} — Tắt mạng chơi thoải mái!`,
+      offlineDownloading: (done, total, pct) => `Đang tải… ${pct}% (${done}/${total})`,
+      offlineDownloadBtn: '📥 TẢI TOÀN BỘ CHƠI OFFLINE',
+      offlineDoneBtn: '✅ SẴN SÀNG CHƠI OFFLINE 100%',
+      offlineRetryBtn: '↻ TẢI TIẾP PHẦN CÒN THIẾU',
+      offlineLocalOnly: 'Đang chạy file cục bộ (sẵn sàng offline)'
+    },
+    en: {
+      bootStart: 'HI KURI! TAP TO PLAY',
+      homeEyebrow: 'HI KURI! FULL STEAM AHEAD!',
+      homeTitle: 'CHOOSE A RACE',
+      cogs: 'COGS', trophies: 'TROPHIES',
+      homeGarage: '🔧 GARAGE UPGRADES',
+      offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
+      onePlayer: 'ONE PLAYER', twoPlayers: 'TWO PLAYERS',
+      selectTitle: 'CHOOSE YOUR ENGINE', bestTrophies: 'BEST TROPHIES', go: 'GO!',
+      p1Ribbon: 'PLAYER 1', p2Ribbon: 'PLAYER 2',
+      p1Hint: 'SPACE / A TO STEAM', p2Hint: 'ENTER / L TO STEAM',
+      loading: 'LOADING…', tap: 'TAP!', steam: 'STEAM',
+      lapWord: 'LAP', lapsWord: 'LAPS', lapHud: 'LAP',
+      diff_easy: '😊 EASY', diff_normal: '⚡ NORMAL', diff_pro: '🔥 PRO',
+      track_thomas: 'Sodor Countryside', track_percy: 'The Big Bridge', track_james: 'Brendam Docks', track_emily: 'The Canyon', track_toby: 'Castle Run',
+      tip_fire: '+22% Surge', tip_thunder: 'Fast Recharge', tip_water: 'Wheelie Smash', tip_wind: 'Gust & Magnet', tip_star: 'Bonus Cog',
+      up_start_t: '🚀 START BOOST', up_start_d: 'Auto launch surge on GO!',
+      up_steam_t: '💨 STEAM POWER', up_steam_d: 'More speed per tap',
+      up_boost_t: '⚡ SUPER BOOST', up_boost_d: 'Stronger boost & faster cooldown',
+      std: 'Standard', launch: 'Launch', power: 'Power', maxed: 'MAXED!', maxBtn: '★ MAX',
+      startBoostMsg: v => `🚀 START BOOST! (+${v})`,
+      goHint1P: 'TAP FAST & SMASH OBSTACLES!', goHint2P: 'P1: SPACE / P2: ENTER',
+      finalLap: '🔥 FINAL LAP!', lapBanner: (c, t) => `🏁 LAP ${c} / ${t}!`,
+      cogMsg: '⚙ GOLDEN COGWHEEL! +1', smashMsg: '💥 SMASH BONUS! +1 ⚙',
+      gustTag: ' • GUST!', starTag: ' • +1 ⚙!', hornMsg: n => `📣 ${n}: CHOO-CHOO!!`,
+      resTime: 'TIME', resCogs: 'COGS', raceAgain: '↻ RACE AGAIN', resGarage: '🔧 GARAGE', resHome: '⌂ HOME',
+      kickerWin: 'PHOTO FINISH!', kickerLose: 'SO CLOSE!',
+      titleWin: 'KURI WINS!', titleLose: 'TRY AGAIN!',
+      p1Wins: 'PLAYER 1 WINS!', p2Wins: 'PLAYER 2 WINS!',
+      sumWin: (n, b) => `${n} earns a shiny trophy (+${b} bonus cogs)!`,
+      sumLose: (n, b) => `${n} wins this time (+${b} cog for trying).`,
+      sum2P: n => `${n} races over the line first!`,
+      upHint: ' 🔧 Upgrade ready in Garage!',
+      settingsEyebrow: 'SIGNAL BOX', settingsTitle: 'SETTINGS',
+      lblMusic: '♫ MUSIC', lblSound: '🔊 SOUND', lblMotion: '✨ MOTION & HAPTICS',
+      lblFastStart: '⚡ FAST START (SKIP INTRO)', lblLang: '🌐 LANGUAGE', langBtn: '🇬🇧 English',
+      fullscreen: '⛶ FULL SCREEN',
+      aboutCopy: 'KuriThomas edition with 22 3D engines, 5 tracks, Garage upgrades, and 100% offline support.',
+      garageEyebrow: 'TIDMOUTH SHEDS', garageTitle: "KURI'S ENGINE GARAGE", garageBal: 'COGS AVAILABLE',
+      garageHint: 'Earn cogs from races, smashing obstacles while boosting, and Shooting Star boosts!',
+      pauseEyebrow: 'BRAKES ON', pauseTitle: 'PAUSED', resume: '▶ KEEP RACING', restart: '↻ RESTART', quit: '⌂ QUIT TO MENU',
+      rotateTitle: 'TURN YOUR DEVICE', rotateSub: 'KuriThomas plays best in landscape!',
+      offlineTitle: '📥 100% OFFLINE MODE',
+      offlineChecking: 'Checking cache…',
+      offlineStatus: (done, total, mb) => `Cached ${done}/${total} files (~${mb} MB)`,
+      offlineReadyText: total => `✅ All ${total}/${total} cached — Ready offline!`,
+      offlineDownloading: (done, total, pct) => `Downloading… ${pct}% (${done}/${total})`,
+      offlineDownloadBtn: '📥 DOWNLOAD ALL FOR OFFLINE',
+      offlineDoneBtn: '✅ 100% READY OFFLINE',
+      offlineRetryBtn: '↻ RESUME OFFLINE DOWNLOAD',
+      offlineLocalOnly: 'Running locally (offline ready)'
+    }
+  };
+
   const TRACKS = [
-    { id:'thomas', name:'Sodor Countryside', groundColor:0x4d8739 },
-    { id:'percy',  name:'The Big Bridge',    groundColor:0x3b7b48 },
-    { id:'james',  name:'Brendam Docks',     groundColor:0x58634f },
-    { id:'emily',  name:'The Canyon',        groundColor:0x806444 },
-    { id:'toby',   name:'Castle Run',        groundColor:0x50743a }
+    { id:'thomas', name:'Sodor Countryside', groundColor:0x4d8739, music:'assets/audio/race.mp3' },
+    { id:'percy',  name:'The Big Bridge',    groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3' },
+    { id:'james',  name:'Brendam Docks',     groundColor:0x58634f, music:'assets/audio/music-james.mp3' },
+    { id:'emily',  name:'The Canyon',        groundColor:0x806444, music:'assets/audio/music-emily.mp3' },
+    { id:'toby',   name:'Castle Run',        groundColor:0x50743a, music:'assets/audio/music-toby.mp3' }
   ].map(t => ({ ...t, trackImage:`assets/images/track-${t.id}.jpg` }));
   const TRACK_BY_ID = Object.fromEntries(TRACKS.map(t => [t.id, t]));
 
   const BOOST_STYLES = {
-    fire:    { icon:'🔥', color:'#ff5a1f', hex:0xff5a1f, tip:'+22% Surge' },
-    thunder: { icon:'⚡', color:'#25d4ff', hex:0x25d4ff, tip:'Fast Recharge' },
-    water:   { icon:'🌊', color:'#00c8ff', hex:0x00c8ff, tip:'Wheelie Smash' },
-    wind:    { icon:'🌪️', color:'#4ef278', hex:0x4ef278, tip:'Gust & Magnet' },
-    star:    { icon:'⭐', color:'#ffe033', hex:0xffe033, tip:'Bonus Cog' }
+    fire:    { icon:'🔥', color:'#ff5a1f', hex:0xff5a1f },
+    thunder: { icon:'⚡', color:'#25d4ff', hex:0x25d4ff },
+    water:   { icon:'🌊', color:'#00c8ff', hex:0x00c8ff },
+    wind:    { icon:'🌪️', color:'#4ef278', hex:0x4ef278 },
+    star:    { icon:'⭐', color:'#ffe033', hex:0xffe033 }
   };
 
   const UPGRADE_COSTS = [0, 5, 10, 18, 28];
   const UPGRADE_CONFIG = [
-    { key:'start', title:'🚀 START BOOST', desc:'Auto launch surge on GO!', values:[0, 6, 11, 16, 22], fmt: v => v ? `+${v} Launch` : 'Standard' },
-    { key:'steam', title:'💨 STEAM POWER', desc:'More speed per tap', values:[9.0, 9.7, 10.4, 11.2, 12.0], fmt: v => `${v.toFixed(1)} Power` },
-    { key:'boost', title:'⚡ SUPER BOOST', desc:'Stronger boost & faster cooldown', values:[18, 20.5, 23, 25.5, 28.5], cooldowns:[3.0, 2.75, 2.5, 2.25, 2.0], fmt: (v, i) => `+${v} / ${[3.0,2.75,2.5,2.25,2.0][i]}s` }
+    { key:'start', values:[0, 6, 11, 16, 22], fmt: v => v ? `+${v} ${L('launch')}` : L('std') },
+    { key:'steam', values:[9.0, 9.7, 10.4, 11.2, 12.0], fmt: v => `${v.toFixed(1)} ${L('power')}` },
+    { key:'boost', values:[18, 20.5, 23, 25.5, 28.5], cooldowns:[3.0, 2.75, 2.5, 2.25, 2.0], fmt: (v, i) => `+${v} / ${[3.0,2.75,2.5,2.25,2.0][i]}s` }
   ];
 
   const DIFF_ORDER = ['easy', 'normal', 'pro'];
   const DIFFICULTIES = {
-    easy:   { id:'easy',   label:'😊 EASY',   minInterval:0.38, boostChance:0.05, accel:7.5 },
-    normal: { id:'normal', label:'⚡ NORMAL', minInterval:0.25, boostChance:0.12, accel:9.0 },
-    pro:    { id:'pro',    label:'🔥 PRO',    minInterval:0.17, boostChance:0.24, accel:10.5 }
+    easy:   { id:'easy',   minInterval:0.38, boostChance:0.05, accel:7.5 },
+    normal: { id:'normal', minInterval:0.25, boostChance:0.12, accel:9.0 },
+    pro:    { id:'pro',    minInterval:0.17, boostChance:0.24, accel:10.5 }
   };
 
   const CHARACTERS = [
     /* Original 2014 engines */
-    { id:'thomas',    name:'Thomas',    color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostType:'water',   boostSfx:'boost-thomas',  scenic:'left',  isNew:false },
-    { id:'percy',     name:'Percy',     color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostType:'wind',    boostSfx:'boost-percy',   scenic:'right', isNew:false },
-    { id:'james',     name:'James',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   scenic:'right', isNew:false },
-    { id:'emily',     name:'Emily',     color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   scenic:'right', isNew:false },
-    { id:'toby',      name:'Toby',      color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    scenic:'right', isNew:false },
+    { id:'thomas',      name:'Thomas',     color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostType:'water',   boostSfx:'boost-thomas',  whistle:'whistle-thomas', scenic:'left',  isNew:false },
+    { id:'percy',       name:'Percy',      color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostType:'wind',    boostSfx:'boost-percy',   whistle:'whistle-percy',  scenic:'right', isNew:false },
+    { id:'james',       name:'James',      color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   whistle:'whistle-james',  scenic:'right', isNew:false },
+    { id:'emily',       name:'Emily',      color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   whistle:'whistle-emily',  scenic:'right', isNew:false },
+    { id:'toby',        name:'Toby',       color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    whistle:'whistle-toby',   scenic:'right', isNew:false },
     /* 17 new 3D engines from 2025.3.2 (including 2025 All Engines Go variants of Thomas/Percy/James/Emily) */
-    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'thomas', boost:'Wheelie Surf',  boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
-    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'percy',  boost:'Whirly Wind',   boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
-    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'james',  boost:'Flash Fire',    boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'emily',  boost:'Thunder Drive', boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive', boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'gordon',    name:'Gordon',    color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'hiro',      name:'Hiro',      color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'nia',       name:'Nia',       color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
-    { id:'kana',      name:'Kana',      color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'kenji',     name:'Kenji',     color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true },
-    { id:'bruno',     name:'Bruno',     color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
-    { id:'carly',     name:'Carly',     color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
-    { id:'sandy',     name:'Sandy',     color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true },
-    { id:'farona',    name:'Farona',    color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'frederico', name:'Frederico', color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'jiff',      name:'Jiff',      color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
-    { id:'riff',      name:'Riff',      color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true }
+    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'thomas', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'percy',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'james',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'gordon',      name:'Gordon',     color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'hiro',        name:'Hiro',       color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'nia',         name:'Nia',        color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
+    { id:'kana',        name:'Kana',       color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'bruno',       name:'Bruno',      color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
+    { id:'carly',       name:'Carly',      color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'farona',      name:'Farona',     color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'frederico',   name:'Frederico',  color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'jiff',        name:'Jiff',       color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
     track: TRACK_BY_ID[c.defaultTrack].name,
@@ -76,7 +186,7 @@
     best: {},
     upgrades: { start:1, steam:1, boost:1 },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true }
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi' }
   };
 
   function loadSave() {
@@ -94,6 +204,8 @@
   }
 
   const save = loadSave();
+  const L = key => (I18N[save.settings.lang] || I18N.vi)[key] ?? I18N.en[key] ?? key;
+  const trackLabel = tr => L(`track_${tr.id}`) || tr.name;
   const state = { mode:'one', selected:0, p1:0, p2:1, trackId:'thomas', manualTrack:false, currentScreen:'bootScreen', openingStarted:false };
   const getTrack = () => TRACK_BY_ID[state.trackId] || TRACKS[0];
   let race = null;
@@ -121,9 +233,16 @@
   music.race.volume = .38;
   let currentMusic = null;
 
-  function setMusic(which) {
+  let currentRaceMusicSrc = audioSources.race;
+  function setMusic(which, customSrc = null) {
     Object.values(music).forEach(a => { if (a !== music[which]) { a.pause(); a.currentTime = 0; } });
     currentMusic = which || null;
+    if (which === 'race' && customSrc && currentRaceMusicSrc !== customSrc) {
+      music.race.pause();
+      music.race.src = customSrc;
+      music.race.currentTime = 0;
+      currentRaceMusicSrc = customSrc;
+    }
     if (which && save.settings.music) music[which].play().catch(() => {});
   }
   function pauseMusic() { Object.values(music).forEach(a => a.pause()); }
@@ -170,16 +289,20 @@
     let finished=false;const finish=()=>{if(finished)return;finished=true;stopOpeningMedia();onDone()};openingVideo.onended=finish;openingVideo.onerror=finish;openingFallback=setTimeout(finish,video.includes('budge-splash')?12000:90000);
     openingVideo.play().catch(finish);if(save.settings.sound)openingAudio.play().catch(()=>{});
   }
-  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());sfx('mainmenu-intro',.88)}
+  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85)}
   function showOriginalTitle(){showScreen('titleScreen');titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4','assets/audio/intro-en.mp3',finishOriginalOpening,true),3000)}
-  $('#bootStart').addEventListener('click',()=>{if(state.openingStarted)return;state.openingStarted=true;tapSound();playOpeningMovie('assets/video/budge-splash.mp4','assets/audio/budge-splash.mp3',showOriginalTitle,false)});
+  $('#bootStart').addEventListener('click',()=>{
+    if(state.openingStarted)return;state.openingStarted=true;tapSound();
+    if(save.settings.fastStart){ finishOriginalOpening(); }
+    else { playOpeningMovie('assets/video/budge-splash.mp4','assets/audio/budge-splash.mp3',showOriginalTitle,false); }
+  });
   $('#skipOpening').addEventListener('click',()=>{tapSound();const done=openingDone;stopOpeningMedia();done?.()});
 
   /* Main navigation */
   $$('.mode-card').forEach(button => button.addEventListener('click', () => {
     tapSound();
     state.mode = button.dataset.mode;
-    $('#selectKicker').textContent = state.mode === 'one' ? 'ONE PLAYER' : 'TWO PLAYERS';
+    $('#selectKicker').textContent = state.mode === 'one' ? L('onePlayer') : L('twoPlayers');
     $('#onePlayerPicker').hidden = state.mode !== 'one';
     $('#twoPlayerPicker').hidden = state.mode !== 'two';
     updateCharacterPicker(false); updateTwoPlayerPicker(false); showScreen('selectScreen');
@@ -208,13 +331,14 @@
     setTimeout(() => card.classList.remove('switching'), 170);
     card.classList.toggle('show-hero-train', Boolean(c.isNew || tr.id !== c.id));
     $('#heroNewBadge').hidden = !c.isNew;
-    $('#heroTrack').src = tr.trackImage; $('#heroTrack').alt = `${tr.name} track`;
-    $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = tr.name.toUpperCase();
-    $('#trackBtnLabel').textContent = tr.name.toUpperCase();
+    const tName = trackLabel(tr);
+    $('#heroTrack').src = tr.trackImage; $('#heroTrack').alt = `${tName} track`;
+    $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = tName.toUpperCase();
+    $('#trackBtnLabel').textContent = tName.toUpperCase();
     $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = c.name;
     const bs = BOOST_STYLES[c.boostType] || BOOST_STYLES.fire;
-    $('#heroBoost').textContent = `${bs.icon} ${c.boost.toUpperCase()} • ${bs.tip}`;
-    if (state.mode === 'one') $('#selectKicker').textContent = `ONE PLAYER • ${state.selected + 1} / ${CHARACTERS.length}`;
+    $('#heroBoost').textContent = `${bs.icon} ${c.boost.toUpperCase()} • ${L('tip_' + (c.boostType || 'fire'))}`;
+    if (state.mode === 'one') $('#selectKicker').textContent = `${L('onePlayer')} • ${state.selected + 1} / ${CHARACTERS.length}`;
     $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     $('.engine-nameplate').style.background = `linear-gradient(100deg,${c.color},${c.dark})`;
     const chips = $$('.character-chip');
@@ -239,8 +363,8 @@
     const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
     const laps = clamp(save.racePrefs.laps || 1, 1, 3);
     save.racePrefs.difficulty = diff.id; save.racePrefs.laps = laps;
-    const lapLabel = `🏁 ${laps} ${laps === 1 ? 'LAP' : 'LAPS'}`;
-    $('#diffCycleBtn').textContent = diff.label;
+    const lapLabel = `🏁 ${laps} ${laps === 1 ? L('lapWord') : L('lapsWord')}`;
+    $('#diffCycleBtn').textContent = L('diff_' + diff.id);
     $('#lapCycleBtn').textContent = lapLabel;
     $('#twoLapCycleBtn').textContent = lapLabel;
   }
@@ -271,7 +395,7 @@
     const tr = getTrack();
     $('#p1Portrait').src = p1.portraitImage; $('#p1Portrait').alt = p1.name; $('#p1Name').textContent = p1.name.toUpperCase();
     $('#p2Portrait').src = p2.portraitImage; $('#p2Portrait').alt = p2.name; $('#p2Name').textContent = p2.name.toUpperCase();
-    $('#twoTrackLabel').textContent = tr.name.toUpperCase();
+    $('#twoTrackLabel').textContent = trackLabel(tr).toUpperCase();
     $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     requestTrackPrefetch(p1, tr); if (withVoice) sfx(`select-${CHARACTERS[state[player]].id}`, .9);
   }
@@ -298,12 +422,12 @@
       row.className = 'garage-row' + (highlightKey === u.key ? ' upgraded' : '');
       const pips = Array.from({ length: 5 }, (_, i) => `<i class="${i < lv ? 'filled' : ''}"></i>`).join('');
       const curText = u.fmt(u.values[lv - 1], lv - 1);
-      const nextText = isMax ? 'MAXED!' : `→ ${u.fmt(u.values[lv], lv)}`;
-      row.innerHTML = `<div class="garage-info"><strong>${u.title} (Lv.${lv})</strong><small>${u.desc} • ${curText} ${nextText}</small><div class="level-pips">${pips}</div></div>`;
+      const nextText = isMax ? L('maxed') : `→ ${u.fmt(u.values[lv], lv)}`;
+      row.innerHTML = `<div class="garage-info"><strong>${L(`up_${u.key}_t`)} (Lv.${lv})</strong><small>${L(`up_${u.key}_d`)} • ${curText} ${nextText}</small><div class="level-pips">${pips}</div></div>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'garage-buy-btn' + (isMax ? ' maxed' : '');
-      btn.textContent = isMax ? '★ MAX' : `⚙ ${cost}`;
+      btn.textContent = isMax ? L('maxBtn') : `⚙ ${cost}`;
       btn.disabled = isMax || save.cogs < cost;
       btn.addEventListener('click', () => {
         if (isMax || save.cogs < cost) return;
@@ -320,26 +444,167 @@
   $('#homeGarageBtn').addEventListener('click', openGarage);
   $$('.garage-open').forEach(b => b.addEventListener('click', openGarage));
 
+  /* Language & 1-Tap Offline Pre-cacher */
+  let offlineDownloading = false;
+  let offlineLastState = { ready: false, done: 0, total: 0, mb: IS_MOBILE_GPU ? 19 : 27 };
+
+  function applyLanguage() {
+    document.documentElement.lang = save.settings.lang || 'vi';
+    const set = (sel, key) => { const el = $(sel); if (el) el.textContent = L(key); };
+    set('#bootStartLabel', 'bootStart');
+    set('#homeEyebrow', 'homeEyebrow'); set('#homeTitle', 'homeTitle');
+    set('#statCogsLabel', 'cogs'); set('#statTrophiesLabel', 'trophies');
+    set('#homeGarageLabel', 'homeGarage');
+    set('#selectTitle', 'selectTitle'); set('#bestTrophiesLabel', 'bestTrophies');
+    set('#oneGoLabel', 'go'); set('#twoGoLabel', 'go');
+    set('#p1Ribbon', 'p1Ribbon'); set('#p2Ribbon', 'p2Ribbon');
+    set('#p1Hint', 'p1Hint'); set('#p2Hint', 'p2Hint');
+    set('#loadingLabel', 'loading');
+    $$('.tap-label').forEach(el => { el.textContent = L('tap'); });
+    $$('.steam-label').forEach(el => { el.textContent = L('steam'); });
+    set('#resTimeLabel', 'resTime'); set('#resCogsLabel', 'resCogs');
+    set('#raceAgain', 'raceAgain'); set('#resultGarage', 'resGarage'); set('#resultHome', 'resHome');
+    set('#settingsEyebrow', 'settingsEyebrow'); set('#settingsTitle', 'settingsTitle');
+    set('#lblMusic', 'lblMusic'); set('#lblSound', 'lblSound'); set('#lblMotion', 'lblMotion');
+    set('#lblFastStart', 'lblFastStart'); set('#lblLang', 'lblLang'); set('#langToggleBtn', 'langBtn');
+    set('#fullscreenButton', 'fullscreen'); set('#aboutCopy', 'aboutCopy');
+    set('#offlineTitle', 'offlineTitle');
+    set('#garageEyebrow', 'garageEyebrow'); set('#garageTitle', 'garageTitle');
+    set('#garageBalLabel', 'garageBal'); set('#garageHint', 'garageHint');
+    set('#pauseEyebrow', 'pauseEyebrow'); set('#pauseTitle', 'pauseTitle');
+    set('#resumeButton', 'resume'); set('#restartButton', 'restart'); set('#quitRaceButton', 'quit');
+    set('#rotateTitle', 'rotateTitle'); set('#rotateSub', 'rotateSub');
+    if (state.mode === 'two') $('#selectKicker').textContent = L('twoPlayers');
+    syncRacePrefs();
+    updateCharacterPicker(false);
+    updateTwoPlayerPicker(false);
+    renderOfflineUI();
+    if (!$('#garageModal').hidden) renderGarage();
+  }
+
+  function renderOfflineUI() {
+    const s = offlineLastState;
+    const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+    const bar = $('#offlineProgressBar'), txt = $('#offlineStatusText'), btn = $('#offlineDownloadBtn'), homeBtn = $('#homeOfflineBtn'), homeLbl = $('#homeOfflineLabel');
+    if (bar) bar.style.width = `${pct}%`;
+    if (homeBtn) homeBtn.classList.toggle('ready', s.ready);
+    if (homeLbl) homeLbl.textContent = s.ready ? L('offlineReadyBtn') : (offlineDownloading ? `📥 ${pct}%` : L('offlineBtn'));
+    if (!txt || !btn) return;
+    if (typeof caches === 'undefined' || !location.protocol.startsWith('http')) {
+      txt.textContent = L('offlineLocalOnly');
+      if (bar) bar.style.width = '100%';
+      btn.textContent = L('offlineDoneBtn'); btn.disabled = true;
+      return;
+    }
+    if (offlineDownloading) {
+      txt.textContent = L('offlineDownloading')(s.done, s.total, pct);
+      btn.textContent = `⏳ ${pct}%`; btn.disabled = true;
+    } else if (s.ready && s.total > 0) {
+      txt.textContent = L('offlineReadyText')(s.total);
+      btn.textContent = L('offlineDoneBtn'); btn.disabled = true;
+    } else if (s.total > 0) {
+      txt.textContent = L('offlineStatus')(s.done, s.total, s.mb);
+      btn.textContent = s.done > 15 ? L('offlineRetryBtn') : L('offlineDownloadBtn');
+      btn.disabled = false;
+    } else {
+      txt.textContent = L('offlineChecking');
+      btn.textContent = L('offlineDownloadBtn'); btn.disabled = false;
+    }
+  }
+
+  async function getOfflineManifestUrls() {
+    const res = await fetch('assets/offline-manifest.json');
+    if (!res.ok) throw new Error('manifest unavailable');
+    const data = await res.json();
+    const urls = [...(data.common || []), ...(IS_MOBILE_GPU ? (data.mobile || []) : (data.desktop || []))];
+    return { cacheName: data.version || OFFLINE_CACHE_NAME, urls };
+  }
+
+  async function checkOfflineStatus() {
+    if (typeof caches === 'undefined' || !location.protocol.startsWith('http')) { renderOfflineUI(); return; }
+    try {
+      const { cacheName, urls } = await getOfflineManifestUrls();
+      const cache = await caches.open(cacheName);
+      const keys = await cache.keys();
+      const cachedSet = new Set(keys.map(r => new URL(r.url).pathname));
+      let done = 0;
+      urls.forEach(u => {
+        const p = new URL(u, location.href).pathname;
+        if (cachedSet.has(p)) done++;
+      });
+      offlineLastState = { ready: done >= urls.length, done, total: urls.length, mb: IS_MOBILE_GPU ? 19 : 27 };
+      renderOfflineUI();
+    } catch (_) { renderOfflineUI(); }
+  }
+
+  async function downloadAllOffline() {
+    if (offlineDownloading || typeof caches === 'undefined' || !location.protocol.startsWith('http')) return;
+    offlineDownloading = true; renderOfflineUI();
+    try {
+      const { cacheName, urls } = await getOfflineManifestUrls();
+      const cache = await caches.open(cacheName);
+      const keys = await cache.keys();
+      const cachedSet = new Set(keys.map(r => new URL(r.url).pathname));
+      const missing = [];
+      let done = 0;
+      urls.forEach(u => {
+        const p = new URL(u, location.href).pathname;
+        if (cachedSet.has(p)) done++;
+        else missing.push(u);
+      });
+      offlineLastState = { ready: false, done, total: urls.length, mb: IS_MOBILE_GPU ? 19 : 27 };
+      renderOfflineUI();
+      const BATCH = 8;
+      for (let i = 0; i < missing.length; i += BATCH) {
+        const slice = missing.slice(i, i + BATCH);
+        await Promise.all(slice.map(async u => {
+          try {
+            const resp = await fetch(u, { cache: 'no-cache' });
+            if (resp.ok) { await cache.put(new Request(u), resp); done++; }
+          } catch (_) {}
+        }));
+        offlineLastState.done = done;
+        renderOfflineUI();
+      }
+      offlineLastState.ready = done >= urls.length;
+      if (offlineLastState.ready) { sfx('sfx-upgrade', .85); vibrate([25, 25, 45]); }
+    } catch (_) {}
+    offlineDownloading = false;
+    renderOfflineUI();
+  }
+
+  $('#offlineDownloadBtn').addEventListener('click', () => { tapSound(); downloadAllOffline(); });
+  $('#homeOfflineBtn').addEventListener('click', () => {
+    tapSound(); openModal('settingsModal');
+    if (!offlineLastState.ready && !offlineDownloading) downloadAllOffline();
+  });
+
   /* Settings */
   function syncSettings() {
     $('#musicToggle').checked = save.settings.music;
     $('#soundToggle').checked = save.settings.sound;
     $('#motionToggle').checked = save.settings.motion;
+    $('#fastStartToggle').checked = save.settings.fastStart !== false;
     document.body.classList.toggle('no-motion', !save.settings.motion);
   }
-  function openModal(id) { syncSettings(); $('#'+id).hidden = false; }
+  function openModal(id) { syncSettings(); if (id === 'settingsModal') checkOfflineStatus(); $('#'+id).hidden = false; }
   function closeModal(id) { $('#'+id).hidden = true; }
   $$('.settings-open').forEach(b => b.addEventListener('click', () => { tapSound(); openModal('settingsModal'); }));
   $$('.modal-close').forEach(b => b.addEventListener('click', () => { tapSound(); closeModal(b.dataset.close); }));
   $('#musicToggle').addEventListener('change', e => { save.settings.music=e.target.checked; storeSave(); if(e.target.checked) resumeMusic(); else pauseMusic(); });
   $('#soundToggle').addEventListener('change', e => { save.settings.sound=e.target.checked; storeSave(); if(e.target.checked) tapSound(); });
   $('#motionToggle').addEventListener('change', e => { save.settings.motion=e.target.checked; document.body.classList.toggle('no-motion',!e.target.checked); storeSave(); });
+  $('#fastStartToggle').addEventListener('change', e => { save.settings.fastStart=e.target.checked; storeSave(); tapSound(); });
+  $('#langToggleBtn').addEventListener('click', () => {
+    save.settings.lang = save.settings.lang === 'vi' ? 'en' : 'vi';
+    storeSave(); tapSound(); applyLanguage();
+  });
   $('#fullscreenButton').addEventListener('click', () => {
     tapSound();
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
     else document.exitFullscreen?.();
   });
-  syncSettings(); syncRacePrefs(); updateStats(); updateCharacterPicker(false); updateTwoPlayerPicker(false);
+  syncSettings(); applyLanguage(); updateStats(); checkOfflineStatus();
 
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
@@ -356,7 +621,7 @@
       this.host=host; this.renderer=null; this.scene=null; this.camera=null; this.active=false;
       this.modelCache=new Map();this.trackCache=new Map();this.trackTextureCache=new Map();this.skyboxCache=new Map();
       this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.syntheticObjects=[];
-      this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.fxTexture=null;this.prefetchTimer=0;this.mobileGPU=/iPad|iPhone|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&screen.width<1400);
+      this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.fxTexture=null;this.prefetchTimer=0;this.mobileGPU=IS_MOBILE_GPU;
     }
     init() {
       if(this.renderer)return true;
@@ -769,10 +1034,10 @@
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
     $('#raceCogCount').textContent='0';
-    const lapEl=$('#lapBadge'); lapEl.hidden=laps<=1; lapEl.textContent=`LAP 1 / ${laps}`;
+    const lapEl=$('#lapBadge'); lapEl.hidden=laps<=1; lapEl.textContent=`${L('lapHud')} 1 / ${laps}`;
     $('#p1Combo').hidden=true; $('#p2Combo').hidden=true;
     updateRaceControls();
-    showScreen('raceScreen'); resizeCanvas(); const trackReady=threeRace.start(race); setMusic('race');
+    showScreen('raceScreen'); resizeCanvas(); const trackReady=threeRace.start(race); setMusic('race', race.track.music);
     if (!raceFrame) raceFrame=requestAnimationFrame(raceLoop);
     const loading=$('#gameLoading'),loadingBar=$('.original-loading-bar i',loading);loadingBar.style.animation='';loadingBar.style.width='';loading.hidden=false;
     Promise.race([trackReady,new Promise(resolve=>setTimeout(resolve,12000))]).then(()=>{
@@ -781,14 +1046,14 @@
       schedule(950,()=>{if(race?.session===session)countdownPop('2')});
       schedule(1650,()=>{if(race?.session===session)countdownPop('1')});
       schedule(2350,()=>{
-        if(race?.session!==session)return;countdownPop('GO!');sfx('go',.95);race.running=true;race.last=performance.now();
+        if(race?.session!==session)return;countdownPop(L('go'));sfx('go',.95);race.running=true;race.last=performance.now();
         const startBurst = UPGRADE_CONFIG[0].values[(save.upgrades.start||1)-1] || 0;
         if(startBurst>0){
           race.p1.acceleration+=startBurst; race.p1.boostFx=.45;
           if(race.p2.human){race.p2.acceleration+=startBurst; race.p2.boostFx=.45;}
-          announce(`🚀 START BOOST! (+${startBurst})`,1500);
+          announce(L('startBoostMsg')(startBurst),1500);
         } else {
-          announce(state.mode==='one'?'TAP FAST & SMASH OBSTACLES!':'P1: SPACE / P2: ENTER',1700);
+          announce(state.mode==='one'?L('goHint1P'):L('goHint2P'),1700);
         }
       });
     });
@@ -831,9 +1096,9 @@
     else if(bType==='thunder'){ cd*=0.85; }
     else if(bType==='wind'){
       const rival = race[who==='p1'?'p2':'p1'];
-      if(rival && Math.abs(rival.distance-r.distance)<58){ rival.velocity*=.82; rival.bumpFx=.3; extraMsg=' • GUST!'; }
+      if(rival && Math.abs(rival.distance-r.distance)<58){ rival.velocity*=.82; rival.bumpFx=.3; extraMsg=L('gustTag'); }
     } else if(bType==='star'){
-      if(r.starCogs<2){ r.starCogs++; race.cogs++; $('#raceCogCount').textContent=race.cogs; extraMsg=' • +1 ⚙!'; }
+      if(r.starCogs<2){ r.starCogs++; race.cogs++; $('#raceCogCount').textContent=race.cogs; extraMsg=L('starTag'); }
     }
     r.acceleration+=power; r.boostReady=false; r.wasBoostReady=false; r.boostCooldown=cd; r.boostMaxCooldown=cd; r.boostFx=.85;
     sfx('boost',.68); if(r.char.boostSfx)sfx(r.char.boostSfx,.88); vibrate([30,20,45]);
@@ -842,13 +1107,27 @@
     updateRaceControls();
   }
 
+  let lastHornAt = 0;
+  function blowHorn(who = 'p1') {
+    if(!race||race.paused||race.over)return;
+    const now = performance.now(); if (now - lastHornAt < 550) return;
+    lastHornAt = now;
+    const r = race[who]; if (!r) return;
+    sfx(r.char.whistle || 'whistle-thomas', .88);
+    vibrate(25);
+    for (let i = 0; i < 3; i++) race.particles.push({ who, age:0, size:16, drift:(Math.random()-.5)*24 });
+    announce(L('hornMsg')(r.char.name.toUpperCase()), 900);
+  }
+
   $$('.steam-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();accelerate(b.dataset.player,b)}));
   $$('.boost-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();useBoost(b.dataset.player)}));
+  $$('.horn-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();blowHorn(b.dataset.player)}));
   window.addEventListener('keydown', e => {
     if(state.currentScreen!=='raceScreen'||e.repeat)return;
     if(['Space','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
     if(e.code==='Space'||e.code==='KeyA')accelerate('p1');
     else if(e.code==='KeyS'||e.code==='KeyW')useBoost('p1');
+    else if(e.code==='KeyH'||e.code==='KeyE')blowHorn('p1');
     else if(e.code==='Enter'||e.code==='KeyL'||e.code==='ArrowRight')accelerate('p2');
     else if(e.code==='KeyK'||e.code==='ArrowDown')useBoost('p2');
     else if(e.code==='Escape')togglePause(true);
@@ -891,9 +1170,9 @@
       if(curLap>r.lap){
         r.lap=curLap; r.collectedLap.clear(); r.smashedLap.clear();
         if(who==='p1' || (race.mode==='two' && curLap>race.p1.lap)){
-          const lapEl=$('#lapBadge'); if(lapEl&&race.laps>1)lapEl.textContent=`LAP ${curLap} / ${race.laps}`;
+          const lapEl=$('#lapBadge'); if(lapEl&&race.laps>1)lapEl.textContent=`${L('lapHud')} ${curLap} / ${race.laps}`;
           const isFinal=curLap===race.laps;
-          announce(isFinal?'🔥 FINAL LAP!':'🏁 LAP '+curLap+' / '+race.laps+'!',1300);
+          announce(isFinal?L('finalLap'):L('lapBanner')(curLap,race.laps),1300);
           sfx(isFinal?'sfx-lastlap':'sfx-lap',.85); vibrate(isFinal?[40,30,60]:35);
         }
       }
@@ -903,7 +1182,7 @@
         race.cogMarks.forEach((mark,i)=>{
           if(lapDist>=mark-magnet&&!r.collectedLap.has(i)){
             r.collectedLap.add(i);race.cogs++;$('#raceCogCount').textContent=race.cogs;
-            sfx('sfx-cog',.7);announce('⚙ GOLDEN COGWHEEL! +1',750);
+            sfx('sfx-cog',.7);announce(L('cogMsg'),750);
           }
         });
       }
@@ -915,7 +1194,7 @@
           const cleanSmash = r.boostFx>0 || r.velocity>=26 || r.char.boostType==='water';
           if(r.human&&r.boostFx>0){
             race.cogs++;$('#raceCogCount').textContent=race.cogs;
-            announce('💥 SMASH BONUS! +1 ⚙',900); vibrate([25,15,35]);
+            announce(L('smashMsg'),900); vibrate([25,15,35]);
           }else if(!cleanSmash){
             r.velocity*=.82; r.bumpFx=.35;
             if(r.human)vibrate(25);
@@ -1030,16 +1309,16 @@
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
     $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
-    const upHint = canAffordAnyUpgrade() ? ' 🔧 Upgrade ready in Garage!' : '';
+    const upHint = canAffordAnyUpgrade() ? L('upHint') : '';
     if(race.mode==='one'){
-      $('#resultKicker').textContent=humanWon?'PHOTO FINISH!':'SO CLOSE!';$('#resultTitle').textContent=humanWon?'YOU WIN!':'TRY AGAIN!';
-      $('#resultSummary').textContent=(humanWon?`${race.p1.char.name} earns a shiny trophy (+${finishBonus} bonus cogs)!`:`${race.p2.char.name} wins this time (+${finishBonus} cog for trying).`)+upHint;
+      $('#resultKicker').textContent=humanWon?L('kickerWin'):L('kickerLose');$('#resultTitle').textContent=humanWon?L('titleWin'):L('titleLose');
+      $('#resultSummary').textContent=(humanWon?L('sumWin')(race.p1.char.name,finishBonus):L('sumLose')(race.p2.char.name,finishBonus))+upHint;
     } else {
-      $('#resultKicker').textContent='PHOTO FINISH!';$('#resultTitle').textContent=race.winner==='p1'?'PLAYER 1 WINS!':'PLAYER 2 WINS!';$('#resultSummary').textContent=`${c.name} races over the line first!${upHint}`;
+      $('#resultKicker').textContent=L('kickerWin');$('#resultTitle').textContent=race.winner==='p1'?L('p1Wins'):L('p2Wins');$('#resultSummary').textContent=L('sum2P')(c.name)+upHint;
     }
     $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${totalEarned}`;
     makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(c);setMusic(null);sfx('win',.92);
-    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx('youWin',.9),430);}
+    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx(c.whistle||'youWin',.9),430);}
   }
   $('#raceAgain').addEventListener('click',()=>{tapSound();startRace()});
   $('#resultHome').addEventListener('click',()=>{tapSound();result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen')});

@@ -1,6 +1,7 @@
-const CACHE = 'kuri-thomas-v8';
+const CACHE = 'kuri-thomas-v9';
 const SHELL = [
   './', './index.html', './styles.css', './game.js', './manifest.webmanifest',
+  './assets/offline-manifest.json',
   './assets/vendor/three.min.js', './assets/vendor/OBJLoader.js', './assets/vendor/fflate.min.js',
   './assets/offline-data.js', './assets/images/logo.png', './assets/images/splash.jpg',
   './assets/images/app-icon-192.png', './assets/images/app-icon-512.png', './assets/images/apple-touch-icon.png'
@@ -15,5 +16,5 @@ self.addEventListener('fetch', event => {
       const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy));
     }
     return response;
-  })));
+  }).catch(() => new Response('', { status: 503, statusText: 'Offline' }))));
 });

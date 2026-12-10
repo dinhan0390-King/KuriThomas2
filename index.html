@@ -19,7 +19,7 @@
     <section id="bootScreen" class="screen boot-screen active" aria-label="Start original opening sequence">
       <img class="boot-budge-logo" src="assets/images/budge-logo.png" alt="Budge Studios">
       <button id="bootStart" class="tap-to-play panel-button" type="button">
-        <span class="play-triangle">▶</span><span>TAP TO START</span>
+        <span class="play-triangle">▶</span><span id="bootStartLabel">CHÀO KURI! BẤM ĐỂ CHƠI</span>
       </button>
     </section>
 
@@ -37,8 +37,8 @@
       <button class="round-ui settings-open top-right" type="button" aria-label="Open settings">⚙</button>
       <img class="mini-logo" src="assets/images/logo.png" alt="Go Go Thomas!">
       <div class="mode-panel paper-panel">
-        <p class="eyebrow">FULL STEAM AHEAD!</p>
-        <h1>CHOOSE A RACE</h1>
+        <p class="eyebrow" id="homeEyebrow">CHÀO KURI! SẴN SÀNG ĐUA NÀO!</p>
+        <h1 id="homeTitle">CHỌN CHẾ ĐỘ ĐUA</h1>
         <div class="mode-grid original-mode-grid">
           <button class="mode-card original-mode-card" data-mode="one" type="button" aria-label="One player">
             <img src="assets/images/one-player-button.png" alt="1 Player">
@@ -47,8 +47,11 @@
             <img src="assets/images/two-player-button.png" alt="2 Players">
           </button>
         </div>
-        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> COGS</span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> TROPHIES</span></div>
-        <button id="homeGarageBtn" class="garage-open-btn" type="button">🔧 GARAGE UPGRADES <span class="upgrade-dot" hidden>●</span></button>
+        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span></div>
+        <div class="home-actions">
+          <button id="homeGarageBtn" class="garage-open-btn" type="button"><span id="homeGarageLabel">🔧 XƯỞNG NÂNG CẤP</span> <span class="upgrade-dot" hidden>●</span></button>
+          <button id="homeOfflineBtn" class="offline-quick-btn" type="button"><span id="homeOfflineLabel">📥 OFFLINE</span></button>
+        </div>
       </div>
       <img class="menu-engine" src="assets/images/train-thomas.png" alt="Thomas">
     </section>
@@ -57,7 +60,7 @@
       <div class="select-backdrop"></div>
       <header class="screen-toolbar">
         <button class="round-ui back-to-mode" type="button" aria-label="Back">‹</button>
-        <div><p class="eyebrow" id="selectKicker">ONE PLAYER</p><h1>CHOOSE YOUR ENGINE</h1></div>
+        <div><p class="eyebrow" id="selectKicker">ONE PLAYER</p><h1 id="selectTitle">CHỌN ĐẦU TÀU</h1></div>
         <div class="toolbar-actions">
           <button class="round-ui garage-open" type="button" aria-label="Open Garage upgrades">🔧<span class="upgrade-dot" hidden></span></button>
           <button class="round-ui settings-open" type="button" aria-label="Open settings">⚙</button>
@@ -81,35 +84,35 @@
         </article>
         <button class="carousel-arrow next-character" type="button" aria-label="Next engine">›</button>
         <div id="characterStrip" class="character-strip" role="listbox" aria-label="Engines"></div>
-        <div class="trophy-row"><span>BEST TROPHIES</span><div id="heroTrophies" class="trophy-pips"></div></div>
-        <button id="onePlayerGo" class="big-go" type="button"><img src="assets/images/go-button.png" alt=""><span>GO!</span></button>
+        <div class="trophy-row"><span id="bestTrophiesLabel">CÚP TỐT NHẤT</span><div id="heroTrophies" class="trophy-pips"></div></div>
+        <button id="onePlayerGo" class="big-go" type="button"><img src="assets/images/go-button.png" alt=""><span id="oneGoLabel">ĐUA!</span></button>
       </div>
 
       <div id="twoPlayerPicker" class="two-player-picker" hidden>
         <div class="versus-pickers">
           <article class="player-picker p1">
-            <div class="player-ribbon">PLAYER 1</div>
+            <div class="player-ribbon" id="p1Ribbon">NGƯỜI 1</div>
             <button class="picker-arrow p1-prev" type="button" aria-label="Player 1 previous engine">‹</button>
             <img id="p1Portrait" src="assets/images/portrait-thomas.png" alt="Thomas">
             <strong id="p1Name">THOMAS</strong>
             <button class="picker-arrow p1-next" type="button" aria-label="Player 1 next engine">›</button>
-            <small>SPACE / A TO STEAM</small>
+            <small id="p1Hint">SPACE / A TĂNG TỐC</small>
           </article>
           <div class="versus-badge">VS</div>
           <article class="player-picker p2">
-            <div class="player-ribbon">PLAYER 2</div>
+            <div class="player-ribbon" id="p2Ribbon">NGƯỜI 2</div>
             <button class="picker-arrow p2-prev" type="button" aria-label="Player 2 previous engine">‹</button>
             <img id="p2Portrait" src="assets/images/portrait-percy.png" alt="Percy">
             <strong id="p2Name">PERCY</strong>
             <button class="picker-arrow p2-next" type="button" aria-label="Player 2 next engine">›</button>
-            <small>ENTER / L TO STEAM</small>
+            <small id="p2Hint">ENTER / L TĂNG TỐC</small>
           </article>
         </div>
         <div class="two-top-pills">
           <button id="twoTrackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="twoTrackLabel">SODOR COUNTRYSIDE</span> ↻</button>
           <button id="twoLapCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change number of laps">🏁 1 LAP</button>
         </div>
-        <button id="twoPlayerGo" class="big-go two-go" type="button"><img src="assets/images/go-button.png" alt=""><span>GO!</span></button>
+        <button id="twoPlayerGo" class="big-go two-go" type="button"><img src="assets/images/go-button.png" alt=""><span id="twoGoLabel">ĐUA!</span></button>
       </div>
     </section>
 
@@ -119,7 +122,7 @@
       <div id="gameLoading" class="game-loading" hidden>
         <img src="assets/images/splash.jpg" alt="Thomas & Friends Go Go Thomas loading screen">
         <div class="original-loading-bar"><i></i></div>
-        <b>LOADING…</b>
+        <b id="loadingLabel">ĐANG TẢI…</b>
       </div>
       <div class="race-vignette"></div>
       <div class="race-topbar">
@@ -138,14 +141,15 @@
         <div class="control-cluster p1-controls">
           <span class="control-label">P1</span>
           <span id="p1Combo" class="combo-pill" hidden>🔥 x5</span>
+          <button class="horn-control" data-player="p1" type="button" aria-label="Train horn">📣</button>
           <button class="boost-control" data-player="p1" type="button" aria-label="Player 1 boost"><span>⚡</span><i></i></button>
-          <button class="steam-control" data-player="p1" type="button"><b>TAP!</b><small>STEAM</small></button>
+          <button class="steam-control" data-player="p1" type="button"><b class="tap-label">BẤM!</b><small class="steam-label">TĂNG TỐC</small></button>
         </div>
         <div class="control-cluster p2-controls">
           <span class="control-label">P2</span>
           <span id="p2Combo" class="combo-pill" hidden>🔥 x5</span>
           <button class="boost-control" data-player="p2" type="button" aria-label="Player 2 boost"><span>⚡</span><i></i></button>
-          <button class="steam-control" data-player="p2" type="button"><b>TAP!</b><small>STEAM</small></button>
+          <button class="steam-control" data-player="p2" type="button"><b class="tap-label">BẤM!</b><small class="steam-label">TĂNG TỐC</small></button>
         </div>
       </div>
     </section>
@@ -161,48 +165,55 @@
         <div class="podium-glow"></div>
         <img id="resultTrophy" class="result-trophy" src="assets/images/trophy-thomas.png" alt="Gold Thomas trophy">
         <p id="resultSummary">A brilliant race!</p>
-        <div class="result-stats"><span>TIME <b id="resultTime">0:00</b></span><span>COGS <b id="resultCogs">+0</b></span></div>
+        <div class="result-stats"><span><span id="resTimeLabel">THỜI GIAN</span> <b id="resultTime">0:00</b></span><span><span id="resCogsLabel">BÁNH RĂNG</span> <b id="resultCogs">+0</b></span></div>
         <div class="result-actions">
-          <button id="raceAgain" class="action-button red" type="button">↻ RACE AGAIN</button>
-          <button id="resultGarage" class="action-button yellow garage-open" type="button">🔧 GARAGE</button>
-          <button id="resultHome" class="action-button green" type="button">⌂ HOME</button>
+          <button id="raceAgain" class="action-button red" type="button">↻ ĐUA LẠI</button>
+          <button id="resultGarage" class="action-button yellow garage-open" type="button">🔧 XƯỞNG TÀU</button>
+          <button id="resultHome" class="action-button green" type="button">⌂ TRANG CHỦ</button>
         </div>
       </div>
     </section>
 
     <div id="settingsModal" class="modal" hidden>
-      <div class="modal-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-card settings-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
         <button class="modal-close" data-close="settingsModal" type="button" aria-label="Close">×</button>
-        <p class="eyebrow">SIGNAL BOX</p><h2 id="settingsTitle">SETTINGS</h2>
-        <label class="switch-row"><span>♫ MUSIC</span><input id="musicToggle" type="checkbox" checked><i></i></label>
-        <label class="switch-row"><span>🔊 SOUND</span><input id="soundToggle" type="checkbox" checked><i></i></label>
-        <label class="switch-row"><span>✨ MOTION FX</span><input id="motionToggle" type="checkbox" checked><i></i></label>
-        <button id="fullscreenButton" class="wide-button" type="button">⛶ FULL SCREEN</button>
-        <p class="about-copy">A browser preservation remake of the 2014 Android release, rebuilt from the supplied APK's gameplay configuration and original art/audio assets.</p>
+        <p class="eyebrow" id="settingsEyebrow">PHÒNG ĐIỀU KHIỂN</p><h2 id="settingsTitle">CÀI ĐẶT</h2>
+        <label class="switch-row"><span id="lblMusic">♫ NHẠC NỀN</span><input id="musicToggle" type="checkbox" checked><i></i></label>
+        <label class="switch-row"><span id="lblSound">🔊 ÂM THANH</span><input id="soundToggle" type="checkbox" checked><i></i></label>
+        <label class="switch-row"><span id="lblMotion">✨ HIỆU ỨNG & RUNG</span><input id="motionToggle" type="checkbox" checked><i></i></label>
+        <label class="switch-row"><span id="lblFastStart">⚡ VÀO THẲNG MENU</span><input id="fastStartToggle" type="checkbox" checked><i></i></label>
+        <div class="switch-row lang-row"><span id="lblLang">🌐 NGÔN NGỮ</span><button id="langToggleBtn" class="lang-pill" type="button">🇻🇳 Tiếng Việt</button></div>
+        <div class="offline-box">
+          <div class="offline-head"><strong id="offlineTitle">📥 CHƠI OFFLINE 100%</strong><span id="offlineStatusText">Đang kiểm tra…</span></div>
+          <div class="offline-bar"><i id="offlineProgressBar"></i></div>
+          <button id="offlineDownloadBtn" class="wide-button green" type="button">📥 TẢI TOÀN BỘ CHƠI OFFLINE</button>
+        </div>
+        <button id="fullscreenButton" class="wide-button" type="button">⛶ TOÀN MÀN HÌNH</button>
+        <p class="about-copy" id="aboutCopy">Phiên bản KuriThomas với 22 đầu tàu 3D, 5 đường đua, nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.</p>
       </div>
     </div>
 
     <div id="garageModal" class="modal" hidden>
       <div class="modal-card garage-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
         <button class="modal-close" data-close="garageModal" type="button" aria-label="Close">×</button>
-        <p class="eyebrow">TIDMOUTH SHEDS</p>
-        <h2 id="garageTitle">ENGINE GARAGE</h2>
-        <div class="garage-balance">⚙ <b id="garageCogs">0</b> COGS AVAILABLE</div>
+        <p class="eyebrow" id="garageEyebrow">NHÀ GA TIDMOUTH</p>
+        <h2 id="garageTitle">XƯỞNG TÀU CỦA KURI</h2>
+        <div class="garage-balance">⚙ <b id="garageCogs">0</b> <span id="garageBalLabel">BÁNH RĂNG HIỆN CÓ</span></div>
         <div id="garageList" class="garage-list"></div>
-        <p class="about-copy">Earn cogs from races, smashing obstacles while boosting, and Shooting Star boosts!</p>
+        <p class="about-copy" id="garageHint">Kiếm bánh răng qua các chặng đua, đâm phá vật cản khi Boost và kích hoạt Sao băng!</p>
       </div>
     </div>
 
     <div id="pauseModal" class="modal" hidden>
       <div class="modal-card pause-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-        <p class="eyebrow">BRAKES ON</p><h2 id="pauseTitle">PAUSED</h2>
-        <button id="resumeButton" class="wide-button green" type="button">▶ KEEP RACING</button>
-        <button id="restartButton" class="wide-button yellow" type="button">↻ RESTART</button>
-        <button id="quitRaceButton" class="wide-button red" type="button">⌂ QUIT TO MENU</button>
+        <p class="eyebrow" id="pauseEyebrow">KÉO PHANH</p><h2 id="pauseTitle">TẠM DỪNG</h2>
+        <button id="resumeButton" class="wide-button green" type="button">▶ ĐUA TIẾP</button>
+        <button id="restartButton" class="wide-button yellow" type="button">↻ ĐUA LẠI</button>
+        <button id="quitRaceButton" class="wide-button red" type="button">⌂ VỀ TRANG CHỦ</button>
       </div>
     </div>
   </main>
-  <div id="rotateNotice"><div>↻</div><b>TURN YOUR DEVICE</b><span>Go Go Thomas! plays best in landscape.</span></div>
+  <div id="rotateNotice"><div>↻</div><b id="rotateTitle">XOAY NGANG ĐIỆN THOẠI</b><span id="rotateSub">KuriThomas chơi đẹp nhất khi xoay ngang nhé!</span></div>
   <script src="assets/vendor/three.min.js"></script>
   <script src="assets/vendor/OBJLoader.js"></script>
   <script src="assets/vendor/fflate.min.js"></script>
