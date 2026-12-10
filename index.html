@@ -47,6 +47,11 @@
             <img src="assets/images/two-player-button.png" alt="2 Players">
           </button>
         </div>
+        <button class="mode-card free-drive-btn" data-mode="free" type="button" aria-label="Free Drive">
+          <span class="free-ico">🌿</span>
+          <span class="free-copy"><strong id="freeModeTitle">LÁI TỰ DO (FREE DRIVE)</strong><small id="freeModeSub">Ngắm cảnh, đổi thời tiết, kéo toa & nhặt bánh răng!</small></span>
+          <span class="free-go">▶</span>
+        </button>
         <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span><span id="raceQuotaPill">🚂 <b id="raceQuotaCount">0</b>/<span id="raceQuotaLimit">5</span> <span id="statRacesLabel">TRẬN</span></span></div>
         <div class="home-actions">
           <button id="homeGarageBtn" class="garage-open-btn" type="button"><span id="homeGarageLabel">🔧 XƯỞNG NÂNG CẤP</span> <span class="upgrade-dot" hidden>●</span></button>
@@ -77,6 +82,7 @@
           <img id="heroTrain" class="hero-train" src="assets/images/train-thomas.png" alt="Thomas">
           <div class="hero-pills">
             <button id="trackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="trackBtnLabel">SODOR COUNTRYSIDE</span> ↻</button>
+            <button id="weatherCycleBtn" class="track-cycle-btn weather-pill" type="button" aria-label="Change weather">☀️ NẮNG ĐẸP</button>
             <button id="diffCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change AI difficulty">⚡ NORMAL</button>
             <button id="lapCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change number of laps">🏁 1 LAP</button>
           </div>
@@ -110,6 +116,7 @@
         </div>
         <div class="two-top-pills">
           <button id="twoTrackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="twoTrackLabel">SODOR COUNTRYSIDE</span> ↻</button>
+          <button id="twoWeatherCycleBtn" class="track-cycle-btn weather-pill" type="button" aria-label="Change weather">☀️ NẮNG ĐẸP</button>
           <button id="twoLapCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change number of laps">🏁 1 LAP</button>
         </div>
         <button id="twoPlayerGo" class="big-go two-go" type="button"><img src="assets/images/go-button.png" alt=""><span id="twoGoLabel">ĐUA!</span></button>
@@ -129,6 +136,7 @@
         <div class="race-top-left">
           <button id="pauseButton" class="round-ui pause" type="button" aria-label="Pause">Ⅱ</button>
           <button id="cameraButton" class="round-ui camera-btn" type="button" aria-label="Switch camera">🎥</button>
+          <button id="weatherButton" class="round-ui weather-btn" type="button" aria-label="Switch weather">☀️</button>
         </div>
         <div class="progress-track" aria-label="Race progress">
           <div class="finish-flag">🏁</div>
@@ -185,6 +193,8 @@
         <label class="switch-row"><span id="lblSound">🔊 ÂM THANH</span><input id="soundToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblMotion">✨ HIỆU ỨNG & RUNG</span><input id="motionToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblFastStart">⚡ VÀO THẲNG MENU</span><input id="fastStartToggle" type="checkbox" checked><i></i></label>
+        <label class="switch-row"><span id="lblQuizToggle">🎓 CÂU ĐỐ SIÊU BOOST</span><input id="quizToggle" type="checkbox" checked><i></i></label>
+        <div class="switch-row lang-row"><span id="lblQuizMode">📚 LOẠI CÂU ĐỐ</span><button id="quizModeBtn" class="lang-pill" type="button">🔢 Toán & 🇻🇳 Tiếng Việt</button></div>
         <div class="switch-row lang-row"><span id="lblLang">🌐 NGÔN NGỮ</span><button id="langToggleBtn" class="lang-pill" type="button">🇻🇳 Tiếng Việt</button></div>
         <div class="offline-box">
           <div class="offline-head"><strong id="offlineTitle">📥 CHƠI OFFLINE 100%</strong><span id="offlineStatusText">Đang kiểm tra…</span></div>
@@ -223,7 +233,12 @@
         <p class="eyebrow" id="garageEyebrow">NHÀ GA TIDMOUTH</p>
         <h2 id="garageTitle">XƯỞNG TÀU CỦA KURI</h2>
         <div class="garage-balance">⚙ <b id="garageCogs">0</b> <span id="garageBalLabel">BÁNH RĂNG HIỆN CÓ</span></div>
+        <div class="garage-tabs" role="tablist">
+          <button id="tabUpgradesBtn" class="garage-tab active" data-tab="upgrades" type="button" role="tab">⚡ NÂNG CẤP</button>
+          <button id="tabDecorBtn" class="garage-tab" data-tab="decor" type="button" role="tab">🎨 TRANG TRÍ & TOA</button>
+        </div>
         <div id="garageList" class="garage-list"></div>
+        <div id="decorList" class="decor-list" hidden></div>
         <p class="about-copy" id="garageHint">Kiếm bánh răng qua các chặng đua, đâm phá vật cản khi Boost và kích hoạt Sao băng!</p>
       </div>
     </div>
@@ -232,8 +247,36 @@
       <div class="modal-card pause-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
         <p class="eyebrow" id="pauseEyebrow">KÉO PHANH</p><h2 id="pauseTitle">TẠM DỪNG</h2>
         <button id="resumeButton" class="wide-button green" type="button">▶ ĐUA TIẾP</button>
+        <button id="finishFreeButton" class="wide-button yellow" type="button" hidden>🏁 DỪNG & NHẬN BÁNH RĂNG</button>
         <button id="restartButton" class="wide-button yellow" type="button">↻ ĐUA LẠI</button>
         <button id="quitRaceButton" class="wide-button red" type="button">⌂ VỀ TRANG CHỦ</button>
+      </div>
+    </div>
+
+    <div id="quizModal" class="modal quiz-modal" hidden>
+      <div class="modal-card quiz-card paper-panel" id="quizCard" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+        <div class="quiz-left">
+          <div class="quiz-badge-row">
+            <span id="quizKindBadge" class="quiz-badge">🎓 SIÊU BOOST</span>
+            <button id="quizSkipBtn" class="quiz-skip-btn" type="button">⏭ Bỏ qua</button>
+          </div>
+          <h2 id="quizTitle">GIẢI ĐỐ NHẬN SIÊU BOOST!</h2>
+          <p id="quizSub" class="quiz-sub">Trả lời đúng nhận ngay 🚀 Siêu Boost xuất phát + 2 ⚙!</p>
+          <div id="quizPromptBox" class="quiz-prompt-box"></div>
+          <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+        </div>
+        <div id="quizInputCol" class="quiz-right">
+          <div id="quizMathPadWrap" class="quiz-math-wrap" hidden>
+            <div class="math-answer-box"><span id="quizMathExpr">24 + 18 =</span><strong id="quizMathValue">?</strong></div>
+            <div class="pin-pad quiz-pad" id="quizMathPad">
+              <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+              <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+              <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+              <button type="button" class="pin-act" data-act="back">⌫</button><button type="button" data-digit="0">0</button><button type="button" class="pin-go" data-act="submit">✓</button>
+            </div>
+          </div>
+          <div id="quizChoicesWrap" class="quiz-choices" hidden></div>
+        </div>
       </div>
     </div>
 
@@ -269,6 +312,7 @@
   <script src="assets/vendor/OBJLoader.js"></script>
   <script src="assets/vendor/fflate.min.js"></script>
   <script src="assets/offline-data.js"></script>
+  <script src="lab-data.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
