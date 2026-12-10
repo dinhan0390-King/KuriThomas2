@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-v10';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-v12';
 
   const I18N = {
     vi: {
@@ -20,7 +20,8 @@
       selectTitle: 'CHỌN ĐẦU TÀU', bestTrophies: 'CÚP TỐT NHẤT', go: 'ĐUA!',
       p1Ribbon: 'NGƯỜI 1', p2Ribbon: 'NGƯỜI 2',
       p1Hint: 'SPACE / A TĂNG TỐC', p2Hint: 'ENTER / L TĂNG TỐC',
-      loading: 'ĐANG TẢI…', tap: 'BẤM!', steam: 'TĂNG TỐC',
+      loading: 'ĐANG TẢI…', tap: 'CHẠY!', steam: 'GIỮ / BẤM',
+      camChase: '🎥 CAMERA: BÁM ĐUÔI', camWide: '🎥 CAMERA: GÓC RỘNG',
       lapWord: 'VÒNG', lapsWord: 'VÒNG', lapHud: 'VÒNG',
       diff_easy: '😊 DỄ', diff_normal: '⚡ VỪA', diff_pro: '🔥 KHÓ',
       track_funneltunnel: '★ Đường hầm Ống khói', track_roaringfalls: '★ Thác nước Gầm rú', track_chillycastle: '★ Lâu đài Băng giá', track_daringdocks: '★ Bến cảng Mạo hiểm',
@@ -31,7 +32,7 @@
       up_boost_t: '⚡ SIÊU TĂNG TỐC', up_boost_d: 'Boost mạnh & hồi nhanh hơn',
       std: 'Cơ bản', launch: 'Phóng', power: 'Lực', maxed: 'TỐI ĐA!', maxBtn: '★ TỐI ĐA',
       startBoostMsg: v => `🚀 XUẤT PHÁT NHANH! (+${v})`,
-      goHint1P: 'BẤM NHANH & ĐÂM PHÁ VẬT CẢN!', goHint2P: 'P1: SPACE / P2: ENTER',
+      goHint1P: 'GIỮ HOẶC BẤM NÚT ĐỂ CHẠY & PHÁ VẬT CẢN!', goHint2P: 'P1: SPACE / P2: ENTER',
       finalLap: '🔥 VÒNG CUỐI CÙNG!', lapBanner: (c, t) => `🏁 VÒNG ${c} / ${t}!`,
       cogMsg: '⚙ BÁNH RĂNG VÀNG! +1', smashMsg: '💥 PHÁ VẬT CẢN! +1 ⚙',
       gustTag: ' • GIÓ XOÁY!', starTag: ' • +1 ⚙!', hornMsg: n => `📣 ${n}: TU TUUU!!`,
@@ -73,7 +74,8 @@
       selectTitle: 'CHOOSE YOUR ENGINE', bestTrophies: 'BEST TROPHIES', go: 'GO!',
       p1Ribbon: 'PLAYER 1', p2Ribbon: 'PLAYER 2',
       p1Hint: 'SPACE / A TO STEAM', p2Hint: 'ENTER / L TO STEAM',
-      loading: 'LOADING…', tap: 'TAP!', steam: 'STEAM',
+      loading: 'LOADING…', tap: 'RUN!', steam: 'HOLD / TAP',
+      camChase: '🎥 CAMERA: CHASE', camWide: '🎥 CAMERA: WIDE',
       lapWord: 'LAP', lapsWord: 'LAPS', lapHud: 'LAP',
       diff_easy: '😊 EASY', diff_normal: '⚡ NORMAL', diff_pro: '🔥 PRO',
       track_funneltunnel: '★ Funnel Tunnel', track_roaringfalls: '★ Roaring Falls', track_chillycastle: '★ Chilly Castle', track_daringdocks: '★ Daring Docks',
@@ -84,7 +86,7 @@
       up_boost_t: '⚡ SUPER BOOST', up_boost_d: 'Stronger boost & faster cooldown',
       std: 'Standard', launch: 'Launch', power: 'Power', maxed: 'MAXED!', maxBtn: '★ MAX',
       startBoostMsg: v => `🚀 START BOOST! (+${v})`,
-      goHint1P: 'TAP FAST & SMASH OBSTACLES!', goHint2P: 'P1: SPACE / P2: ENTER',
+      goHint1P: 'HOLD OR TAP TO RUN & SMASH OBSTACLES!', goHint2P: 'P1: SPACE / P2: ENTER',
       finalLap: '🔥 FINAL LAP!', lapBanner: (c, t) => `🏁 LAP ${c} / ${t}!`,
       cogMsg: '⚙ GOLDEN COGWHEEL! +1', smashMsg: '💥 SMASH BONUS! +1 ⚙',
       gustTag: ' • GUST!', starTag: ' • +1 ⚙!', hornMsg: n => `📣 ${n}: CHOO-CHOO!!`,
@@ -188,24 +190,31 @@
     trophyImage:`assets/images/trophy-${c.id}.png`
   }));
 
+  const CAMERA_MODES = {
+    chase: { offset:[-10.6, 4.6, -1.1], lookOffset:[12.0, 2.0, 0.0], fov:64 },
+    wide:  { offset:[-20.5, 11.8, -4.5], lookOffset:[14.0, 1.9, 0.0], fov:68 }
+  };
+
   const defaults = {
     cogs: 0,
     trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
     best: {},
     upgrades: { start:1, steam:1, boost:1 },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi' }
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase' }
   };
 
   function loadSave() {
     try {
       const saved = JSON.parse(localStorage.getItem('gogo-thomas-web-v1') || '{}');
+      const mergedSettings = { ...defaults.settings, ...(saved.settings || {}) };
+      mergedSettings.cameraMode = mergedSettings.cameraMode === 'wide' ? 'wide' : 'chase';
       return {
         ...defaults, ...saved,
         trophies: { ...defaults.trophies, ...(saved.trophies || {}) },
         upgrades: { ...defaults.upgrades, ...(saved.upgrades || {}) },
         racePrefs: { ...defaults.racePrefs, ...(saved.racePrefs || {}) },
-        settings: { ...defaults.settings, ...(saved.settings || {}) },
+        settings: mergedSettings,
         best: { ...(saved.best || {}) }
       };
     } catch (_) { return typeof structuredClone === 'function' ? structuredClone(defaults) : JSON.parse(JSON.stringify(defaults)); }
@@ -487,8 +496,24 @@
     updateCharacterPicker(false);
     updateTwoPlayerPicker(false);
     renderOfflineUI();
+    syncCameraButton();
     if (!$('#garageModal').hidden) renderGarage();
   }
+
+  function syncCameraButton() {
+    const btn = $('#cameraButton'); if (!btn) return;
+    const isWide = save.settings.cameraMode === 'wide';
+    btn.classList.toggle('is-wide', isWide);
+    const label = L(isWide ? 'camWide' : 'camChase');
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+  function toggleCameraMode() {
+    save.settings.cameraMode = save.settings.cameraMode === 'wide' ? 'chase' : 'wide';
+    storeSave(); syncCameraButton(); tapSound();
+    if (race && state.currentScreen === 'raceScreen') announce(L(save.settings.cameraMode === 'wide' ? 'camWide' : 'camChase'), 1100);
+  }
+  $('#cameraButton')?.addEventListener('click', toggleCameraMode);
 
   function renderOfflineUI() {
     const s = offlineLastState;
@@ -619,6 +644,11 @@
   class PolylineRoute {
     constructor(points){
       this.points=[];points.forEach(p=>{const v=new THREE.Vector3(...p);if(!this.points.length||this.points[this.points.length-1].distanceTo(v)>.002)this.points.push(v)});
+      if(this.points.length>=4){
+        const d0=this.points[1].clone().sub(this.points[0]);
+        const d1=this.points[3].clone().sub(this.points[1]);
+        if(d0.lengthSq()>1e-6&&d1.lengthSq()>1e-6&&d0.normalize().dot(d1.normalize())<0)this.points.shift();
+      }
       this.lengths=[0];this.tangents=[];this.ups=[];
       for(let i=1;i<this.points.length;i++)this.lengths[i]=this.lengths[i-1]+this.points[i-1].distanceTo(this.points[i]);
       this.length=this.lengths.at(-1)||1;
@@ -693,9 +723,9 @@
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
       this.buildScenicBackground(currentRace.track);
-      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.track,currentRace.lapLength);
+      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.track,currentRace.lapLength,currentRace.cogFracs);
       this.syntheticObjects=this.scene.children.filter(o=>!beforeWorld.has(o)&&!this.cogMeshes.includes(o));
-      this.buildObstacles(currentRace.track,currentRace.lapLength);
+      this.buildObstacles(currentRace.track,currentRace.lapLength,currentRace.obsFracs);
       this.addEngine('p1',currentRace.p1.char,-2.45);
       this.addEngine('p2',currentRace.p2.char,2.45);
       this.trackReadyPromise=this.loadOriginalTrack(currentRace.track,currentRace.lapLength,currentRace.session);
@@ -775,18 +805,20 @@
         if(!race||race.session!==session||this.scene!==sceneAtStart)return;
         if(skybox)this.scene.background=skybox;this.scene.fog=null;const instance=root.clone(true);instance.name=`Original ${c.name} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
         const curveFrom=points=>new PolylineRoute(points);
-        this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.cameraProfile=manifest.camera||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0],fov:60};this.chaseCamera=Boolean(manifest.chaseCamera);this.camPos=null;this.camLook=null;this.camera.fov=this.cameraProfile.fov||60;this.camera.updateProjectionMatrix();
+        this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.chaseCamera=true;this.camPos=null;this.camLook=null;
+        const camPreset=CAMERA_MODES[save.settings.cameraMode]||CAMERA_MODES.chase;
+        this.cameraProfile=camPreset;this.camera.fov=camPreset.fov;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
         // fallback length with the recovered Unity route length, which removes the
         // half-speed feeling caused by normalising every course to 720 units.
         const exactTarget=(this.curves.p1.getLength()+this.curves.p2.getLength())*.5;
-        race.speedScale=manifest.speedScale||1;race.lapLength=exactTarget;race.target=exactTarget*race.laps;race.cogMarks=[.25,.56,.84].map(x=>exactTarget*x);race.obsMarks=[.20,.48,.76].map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
-        this.cogMeshes.forEach((g,i)=>{g.userData.mark=race.cogMarks[i];const t=clamp(g.userData.mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t),up=this.curves.p1.getUpAt(t);g.position.copy(p).addScaledVector(up,2.1)});
-        this.obstacleMeshes.forEach(o=>{const frac=[.20,.48,.76][o.idx],curve=this.curves[o.who];if(!curve)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac),up=curve.getUpAt(frac),right=new THREE.Vector3().crossVectors(up,tan).normalize();o.group.position.copy(p).addScaledVector(up,.22);o.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,tan))});
+        race.speedScale=manifest.speedScale||1;race.lapLength=exactTarget;race.target=exactTarget*race.laps;race.cogMarks=race.cogFracs.map(x=>exactTarget*x);race.obsMarks=race.obsFracs.map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
+        this.cogMeshes.forEach((g,i)=>{const mark=race.cogMarks[i];if(mark===undefined){g.visible=false;return;}g.userData.mark=mark;const t=clamp(mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t),up=this.curves.p1.getUpAt(t);g.position.copy(p).addScaledVector(up,2.2);g.userData.basePos=g.position.clone();g.userData.up=up.clone()});
+        this.obstacleMeshes.forEach(o=>{const frac=race.obsFracs[o.idx],curve=this.curves[o.who];if(!curve||frac===undefined)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac),up=curve.getUpAt(frac),right=new THREE.Vector3().crossVectors(up,tan).normalize();o.group.position.copy(p).addScaledVector(up,.22);o.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,tan))});
         updateRaceControls();
       }).catch(err=>console.warn('Original Unity track fallback:',c.id,err));
     }
-    buildWorld(c,target) {
+    buildWorld(c,target,cogFracs=[.13,.27,.41,.56,.71,.86]) {
       const colors={funneltunnel:0x4b8d38,roaringfalls:0x3b7b48,chillycastle:0x627c90,daringdocks:0x4e6778,thomas:0x4d8739,percy:0x3b7b48,james:0x58634f,emily:0x806444,toby:0x50743a};
       const groundMat=new THREE.MeshStandardMaterial({color:colors[c.id]||0x4d8739,roughness:.98});
       const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,240),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-92);ground.receiveShadow=true;this.scene.add(ground);
@@ -801,7 +833,7 @@
       });
       this.buildScenery(c);
       const finishZ=-target*this.worldScale;this.buildFinish(finishZ);
-      [180,405,625].forEach(mark=>this.buildCog(-2.45,2.2,-mark*this.worldScale,mark));
+      cogFracs.forEach(f=>{const mark=target*f;this.buildCog(-2.45,2.2,-mark*this.worldScale,mark)});
     }
     buildScenery(c) {
       const rnd=this.seeded(c.id);for(let i=0;i<42;i++){
@@ -830,12 +862,13 @@
     buildCog(x,y,z,mark) {
       const shape=new THREE.Shape();for(let i=0;i<32;i++){const a=i*Math.PI/16,r=i%2?1:.78;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?shape.lineTo(px,py):shape.moveTo(px,py)}shape.closePath();
       const hole=new THREE.Path();hole.absarc(0,0,.28,0,Math.PI*2,true);shape.holes.push(hole);
-      const gear=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.3,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:1}),new THREE.MeshStandardMaterial({color:0xffc400,metalness:.55,roughness:.28,emissive:0x7a4500,emissiveIntensity:.18}));
-      gear.position.set(x,y,z);gear.castShadow=true;gear.userData.mark=mark;this.scene.add(gear);this.cogMeshes.push(gear);
+      const gear=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.3,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:1}),new THREE.MeshStandardMaterial({color:0xffc400,metalness:.55,roughness:.28,emissive:0x7a4500,emissiveIntensity:.22}));
+      gear.scale.setScalar(1.18);
+      gear.position.set(x,y,z);gear.castShadow=true;gear.userData.mark=mark;gear.userData.basePos=gear.position.clone();gear.userData.up=new THREE.Vector3(0,1,0);this.scene.add(gear);this.cogMeshes.push(gear);
     }
     makeSmokeTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(235,240,239,.55)');g.addColorStop(1,'rgba(220,230,230,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
     makeFxTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.85)');g.addColorStop(.7,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
-    buildObstacles(track,lapLen) {
+    buildObstacles(track,lapLen,obsFracs=[.20,.50,.80]) {
       const theme={
         funneltunnel:{kind:'leaves',colors:[0xf59e0b,0xea580c,0x84cc16,0xfacc15],sfx:'sfx-leaves'},
         roaringfalls:{kind:'rocks', colors:[0x78716c,0x57534e,0x84cc16,0xa8a29e],sfx:'sfx-smash'},
@@ -847,7 +880,7 @@
         emily: {kind:'rocks', colors:[0x9a6b4c,0x7c5138,0xb88664],sfx:'sfx-smash'},
         toby:  {kind:'crates',colors:[0xd4a348,0xa16207,0x854d0e],sfx:'sfx-gatecrash'}
       }[track.id]||{kind:'leaves',colors:[0xf59e0b,0xea580c],sfx:'sfx-leaves'};
-      const fracs=[.20,.48,.76];
+      const fracs=obsFracs;
       ['p1','p2'].forEach((who,li)=>{
         const laneX=li===0?-2.45:2.45;
         fracs.forEach((f,idx)=>{
@@ -1001,27 +1034,29 @@
           (root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);
           (root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48});
         });
+        const camMode=save.settings.cameraMode==='wide'?'wide':'chase';
         const camT=currentRace.mode==='one'?lapFrac(currentRace.p1.distance):clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1);
-        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
+        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
+        const laneGap=a.distanceTo(b);
+        const focusWeight=currentRace.mode==='one'?(camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45))):(laneGap>24?.25:.5);
+        const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
         const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
         const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
-        const cp=this.cameraProfile||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0]},co=cp.offset,cl=cp.lookOffset;
+        const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
         const desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]),look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
         this.sun.position.copy(focus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(focus);
-        if(this.chaseCamera){
-          const alpha=this.camPos?1-Math.exp(-8.5*Math.max(dt,.001)):1;
-          if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
-          else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
-          this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
-        }else{
-          this.camera.position.copy(desired);this.camera.lookAt(look);
-        }
+        const alpha=this.camPos?1-Math.exp(-8.5*Math.max(dt,.001)):1;
+        if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
+        else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
+        if(Math.abs(this.camera.fov-cp.fov)>.05){this.camera.fov+=(cp.fov-this.camera.fov)*alpha;this.camera.updateProjectionMatrix();}
+        this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
         this.trackCameraReady=true;
       }else{
         ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;const ld=r.distance>=currentRace.target?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
-        this.camera.position.set(9.2,8.2,cz+20);this.camera.lookAt(0,1.7,cz-10);
+        const isWide=save.settings.cameraMode==='wide';
+        this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
       }
-      this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.p1.collectedLap.has(i);g.rotation.z=time*2.4+i;g.rotation.y=Math.sin(time+i)*.22});
+      this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.p1.collectedLap.has(i);g.rotation.z=time*2.6+i;g.rotation.y=Math.sin(time*1.3+i)*.28;if(g.userData.basePos&&g.userData.up)g.position.copy(g.userData.basePos).addScaledVector(g.userData.up,Math.sin(time*3.2+i)*.26)});
       this.obstacleMeshes.forEach(o=>{o.group.visible=!currentRace[o.who].smashedLap.has(o.idx)});
       this.debris.forEach(d=>{d.age+=dt;d.vy-=26*dt;d.mesh.position.x+=d.vx*dt;d.mesh.position.y+=d.vy*dt;d.mesh.position.z+=d.vz*dt;d.mesh.rotation.x+=d.rx*dt;d.mesh.rotation.y+=d.ry*dt;const sc=Math.max(.01,1-d.age/.9);d.mesh.scale.setScalar(sc)});
       this.debris=this.debris.filter(d=>{if(d.age<.9)return true;this.scene.remove(d.mesh);d.mesh.geometry.dispose();d.mesh.material.dispose();return false});
@@ -1062,8 +1097,26 @@
 
   function makeRacer(charIndex, human=true) {
     return { char:CHARACTERS[charIndex], human, distance:0, velocity:0, acceleration:0, boostReady:true, boostCooldown:0, boostMaxCooldown:3, boostFx:0, bumpFx:0, taps:0,
-      lap:1, collectedLap:new Set(), smashedLap:new Set(), combo:0, comboTimer:0, starCogs:0, wasBoostReady:true,
+      lap:1, collectedLap:new Set(), smashedLap:new Set(), combo:0, comboTimer:0, holdTimer:0, starCogs:0, wasBoostReady:true,
       inputDeltas:[.5,.5,.5,.5,.5],inputIndex:0,lastInputTime:0 };
+  }
+
+  function getTrackFracs(track) {
+    return track?.isNew
+      ? { cogFracs:[.09,.19,.29,.39,.49,.59,.69,.79,.89], obsFracs:[.15,.34,.53,.72,.85] }
+      : { cogFracs:[.13,.27,.41,.56,.71,.86], obsFracs:[.20,.50,.80] };
+  }
+
+  const heldSteam = { p1:false, p2:false };
+  const holdKeys = { p1:new Set(), p2:new Set() };
+  function setHeldSteam(who, active) {
+    heldSteam[who] = active;
+    const btn = $(`.steam-control[data-player="${who}"]`);
+    if (btn) btn.classList.toggle('holding', active);
+  }
+  function clearHeldInputs() {
+    holdKeys.p1.clear(); holdKeys.p2.clear();
+    setHeldSteam('p1', false); setHeldSteam('p2', false);
   }
 
   function clearCountdown() { countdownTimers.forEach(clearTimeout); countdownTimers=[]; $('#countdown').textContent=''; }
@@ -1073,16 +1126,19 @@
   }
 
   function startRace() {
-    result3D.stop();clearCountdown(); raceSession++; const session=raceSession;
+    result3D.stop();clearCountdown();clearHeldInputs();raceSession++; const session=raceSession;
     const opponentIndex = state.mode === 'one' ? (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length : state.p2;
     const laps = clamp(save.racePrefs.laps || 1, 1, 3);
     const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
+    const track = getTrack();
+    const { cogFracs, obsFracs } = getTrackFracs(track);
     race = {
-      session, mode:state.mode, track:getTrack(), laps, diff, lapLength:720, target:720*laps, speedScale:1,
+      session, mode:state.mode, track, laps, diff, lapLength:720, target:720*laps, speedScale:1,
       p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
       running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
-      cogs:0, cogMarks:[180,405,625], obsMarks:[144,345,547], particles:[], lastAccelSound:0, winner:null
+      cogs:0, cogFracs, obsFracs, cogMarks:cogFracs.map(f=>720*f), obsMarks:obsFracs.map(f=>720*f), particles:[], lastAccelSound:0, winner:null
     };
+    syncCameraButton();
     $('#raceScreen').classList.toggle('two-player', state.mode==='two');
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
@@ -1117,23 +1173,28 @@
     const session=race?.session;setTimeout(()=>{if(race?.session===session)el.classList.remove('show')},duration);
   }
 
-  function accelerate(who, visualButton=null) {
+  function accelerate(who, visualButton=null, fromHold=false) {
     if(!race?.running||race.paused||race.over)return;
     const r=race[who]; if(!r?.human)return;
     const inputNow=performance.now()/1000;
     const delta=r.lastInputTime?(inputNow-r.lastInputTime):1;
     if(r.lastInputTime){r.inputDeltas[r.inputIndex%5]=clamp(delta,.04,2);r.inputIndex++}
     r.lastInputTime=inputNow;
-    r.combo = delta<=.45 ? r.combo+1 : 1;
-    r.comboTimer = .6;
     const baseAccel = UPGRADE_CONFIG[1].values[(save.upgrades.steam||1)-1] || 9;
-    const comboBonus = r.combo>=5 ? Math.min(2.2, (r.combo-4)*.25) : 0;
-    r.acceleration += baseAccel + comboBonus; r.taps++;
-    const comboEl = $(`#${who}Combo`);
-    if(comboEl){ if(r.combo>=5){comboEl.hidden=false; comboEl.textContent=`🔥 x${r.combo}`} else comboEl.hidden=true; }
+    let accelAdd = baseAccel * (fromHold ? 0.92 : 1);
+    if(!fromHold){
+      r.combo = delta<=.45 ? r.combo+1 : 1;
+      r.comboTimer = .6;
+      const comboBonus = r.combo>=5 ? Math.min(2.2, (r.combo-4)*.25) : 0;
+      accelAdd += comboBonus;
+      const comboEl = $(`#${who}Combo`);
+      if(comboEl){ if(r.combo>=5){comboEl.hidden=false; comboEl.textContent=`🔥 x${r.combo}`} else comboEl.hidden=true; }
+    }
+    r.acceleration += accelAdd; r.taps++;
     race.particles.push({who,age:0,size:12+Math.random()*12,drift:(Math.random()-.5)*18});
-    if(performance.now()-race.lastAccelSound>105){sfx(`accelerate-${1+Math.floor(Math.random()*5)}`,.42);race.lastAccelSound=performance.now()}
-    const btn=visualButton||$(`.steam-control[data-player="${who}"]`);btn?.classList.add('pressed');setTimeout(()=>btn?.classList.remove('pressed'),85);
+    const minSoundGap = fromHold ? 185 : 105;
+    if(performance.now()-race.lastAccelSound>minSoundGap){sfx(`accelerate-${1+Math.floor(Math.random()*5)}`,fromHold?.32:.42);race.lastAccelSound=performance.now()}
+    if(!fromHold){const btn=visualButton||$(`.steam-control[data-player="${who}"]`);btn?.classList.add('pressed');setTimeout(()=>btn?.classList.remove('pressed'),85)}
   }
 
   function useBoost(who) {
@@ -1172,19 +1233,40 @@
     announce(L('hornMsg')(r.char.name.toUpperCase()), 900);
   }
 
-  $$('.steam-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();accelerate(b.dataset.player,b)}));
+  $('#raceControls')?.addEventListener('contextmenu', e => e.preventDefault());
+  $$('.steam-control').forEach(b=>{
+    const who = b.dataset.player;
+    const release = () => { if (!holdKeys[who].size) setHeldSteam(who, false); };
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      setHeldSteam(who, true);
+      if (race?.[who]) race[who].holdTimer = 0.22;
+      accelerate(who, b, false);
+    });
+    b.addEventListener('pointerup', release);
+    b.addEventListener('pointercancel', release);
+    b.addEventListener('lostpointercapture', release);
+  });
   $$('.boost-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();useBoost(b.dataset.player)}));
   $$('.horn-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();blowHorn(b.dataset.player)}));
   window.addEventListener('keydown', e => {
-    if(state.currentScreen!=='raceScreen'||e.repeat)return;
+    if(state.currentScreen!=='raceScreen')return;
     if(['Space','ArrowRight','ArrowDown'].includes(e.code))e.preventDefault();
-    if(e.code==='Space'||e.code==='KeyA')accelerate('p1');
+    if(e.repeat)return;
+    if(e.code==='Space'||e.code==='KeyA'){ holdKeys.p1.add(e.code); setHeldSteam('p1', true); if(race?.p1)race.p1.holdTimer=0.22; accelerate('p1',null,false); }
     else if(e.code==='KeyS'||e.code==='KeyW')useBoost('p1');
     else if(e.code==='KeyH'||e.code==='KeyE')blowHorn('p1');
-    else if(e.code==='Enter'||e.code==='KeyL'||e.code==='ArrowRight')accelerate('p2');
+    else if(e.code==='KeyC')toggleCameraMode();
+    else if(e.code==='Enter'||e.code==='KeyL'||e.code==='ArrowRight'){ holdKeys.p2.add(e.code); setHeldSteam('p2', true); if(race?.p2)race.p2.holdTimer=0.22; accelerate('p2',null,false); }
     else if(e.code==='KeyK'||e.code==='ArrowDown')useBoost('p2');
     else if(e.code==='Escape')togglePause(true);
   });
+  window.addEventListener('keyup', e => {
+    if(e.code==='Space'||e.code==='KeyA'){ holdKeys.p1.delete(e.code); if(!holdKeys.p1.size)setHeldSteam('p1',false); }
+    else if(e.code==='Enter'||e.code==='KeyL'||e.code==='ArrowRight'){ holdKeys.p2.delete(e.code); if(!holdKeys.p2.size)setHeldSteam('p2',false); }
+  });
+  window.addEventListener('blur', clearHeldInputs);
 
   function updateRacer(r,dt,who) {
     r.velocity += r.acceleration; r.acceleration=0;
@@ -1216,6 +1298,13 @@
   function updateRace(dt) {
     if(!race.running||race.paused||race.over)return;
     race.elapsed+=dt;if(race.mode==='one')updateAI(dt);
+    ['p1','p2'].forEach(who=>{
+      const r=race[who];
+      if(r?.human&&heldSteam[who]){
+        r.holdTimer-=dt;
+        if(r.holdTimer<=0){ r.holdTimer=0.22; accelerate(who,null,true); }
+      }
+    });
     updateRacer(race.p1,dt,'p1');updateRacer(race.p2,dt,'p2');
     ['p1','p2'].forEach(who=>{
       const r=race[who];
@@ -1257,7 +1346,7 @@
     });
     updateRaceControls();
     if(race.p1.distance>=race.target||race.p2.distance>=race.target){
-      race.over=true;race.running=false;race.winner=race.p1.distance>=race.p2.distance?'p1':'p2';
+      race.over=true;race.running=false;clearHeldInputs();race.winner=race.p1.distance>=race.p2.distance?'p1':'p2';
       const session=race.session;setTimeout(()=>{if(race?.session===session)showResult()},800);
     }
   }
@@ -1333,6 +1422,7 @@
   function togglePause(force=false) {
     if(!race||race.over||state.currentScreen!=='raceScreen')return;
     race.paused=force?!race.paused:!race.paused;
+    if(race.paused)clearHeldInputs();
     $('#pauseModal').hidden=!race.paused;
     if(race.paused)pauseMusic();else{race.last=performance.now();resumeMusic()}
   }
@@ -1340,7 +1430,7 @@
   $('#resumeButton').addEventListener('click',()=>{tapSound();togglePause()});
   $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;startRace()});
   $('#quitRaceButton').addEventListener('click',()=>{tapSound();quitRace()});
-  function quitRace(){clearCountdown();raceSession++;race=null;$('#pauseModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
+  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#pauseModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
 
   function makeConfetti(active=true) {
     const wrap=$('#confetti');wrap.innerHTML='';if(!active||!save.settings.motion)return;
@@ -1376,6 +1466,13 @@
   $('#raceAgain').addEventListener('click',()=>{tapSound();startRace()});
   $('#resultHome').addEventListener('click',()=>{tapSound();result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen')});
 
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.currentScreen==='raceScreen'&&race&&!race.paused&&!race.over)togglePause()});
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearHeldInputs();if(state.currentScreen==='raceScreen'&&race&&!race.paused&&!race.over)togglePause()}});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    if (hadController) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    }
+  }
 })();

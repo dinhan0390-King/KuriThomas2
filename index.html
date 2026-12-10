@@ -126,7 +126,10 @@
       </div>
       <div class="race-vignette"></div>
       <div class="race-topbar">
-        <button id="pauseButton" class="round-ui pause" type="button" aria-label="Pause">Ⅱ</button>
+        <div class="race-top-left">
+          <button id="pauseButton" class="round-ui pause" type="button" aria-label="Pause">Ⅱ</button>
+          <button id="cameraButton" class="round-ui camera-btn" type="button" aria-label="Switch camera">🎥</button>
+        </div>
         <div class="progress-track" aria-label="Race progress">
           <div class="finish-flag">🏁</div>
           <div id="p1Marker" class="progress-marker p1-marker"><img src="assets/images/portrait-thomas.png" alt="Player 1"></div>
@@ -143,13 +146,13 @@
           <span id="p1Combo" class="combo-pill" hidden>🔥 x5</span>
           <button class="horn-control" data-player="p1" type="button" aria-label="Train horn">📣</button>
           <button class="boost-control" data-player="p1" type="button" aria-label="Player 1 boost"><span>⚡</span><i></i></button>
-          <button class="steam-control" data-player="p1" type="button"><b class="tap-label">BẤM!</b><small class="steam-label">TĂNG TỐC</small></button>
+          <button class="steam-control" data-player="p1" type="button"><b class="tap-label">CHẠY!</b><small class="steam-label">GIỮ / BẤM</small></button>
         </div>
         <div class="control-cluster p2-controls">
           <span class="control-label">P2</span>
           <span id="p2Combo" class="combo-pill" hidden>🔥 x5</span>
           <button class="boost-control" data-player="p2" type="button" aria-label="Player 2 boost"><span>⚡</span><i></i></button>
-          <button class="steam-control" data-player="p2" type="button"><b class="tap-label">BẤM!</b><small class="steam-label">TĂNG TỐC</small></button>
+          <button class="steam-control" data-player="p2" type="button"><b class="tap-label">CHẠY!</b><small class="steam-label">GIỮ / BẤM</small></button>
         </div>
       </div>
     </section>
