@@ -48,6 +48,7 @@
           </button>
         </div>
         <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> COGS</span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">90</span> TROPHIES</span></div>
+        <button id="homeGarageBtn" class="garage-open-btn" type="button">🔧 GARAGE UPGRADES <span class="upgrade-dot" hidden>●</span></button>
       </div>
       <img class="menu-engine" src="assets/images/train-thomas.png" alt="Thomas">
     </section>
@@ -57,7 +58,10 @@
       <header class="screen-toolbar">
         <button class="round-ui back-to-mode" type="button" aria-label="Back">‹</button>
         <div><p class="eyebrow" id="selectKicker">ONE PLAYER</p><h1>CHOOSE YOUR ENGINE</h1></div>
-        <button class="round-ui settings-open" type="button" aria-label="Open settings">⚙</button>
+        <div class="toolbar-actions">
+          <button class="round-ui garage-open" type="button" aria-label="Open Garage upgrades">🔧<span class="upgrade-dot" hidden></span></button>
+          <button class="round-ui settings-open" type="button" aria-label="Open settings">⚙</button>
+        </div>
       </header>
 
       <div id="onePlayerPicker" class="one-player-picker">
@@ -68,7 +72,11 @@
           <span id="heroNewBadge" class="new-badge" hidden>★ NEW 2025</span>
           <div class="engine-nameplate"><span id="heroName">THOMAS</span><small id="heroTrackName">SODOR COUNTRYSIDE</small></div>
           <img id="heroTrain" class="hero-train" src="assets/images/train-thomas.png" alt="Thomas">
-          <button id="trackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="trackBtnLabel">SODOR COUNTRYSIDE</span> ↻</button>
+          <div class="hero-pills">
+            <button id="trackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="trackBtnLabel">SODOR COUNTRYSIDE</span> ↻</button>
+            <button id="diffCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change AI difficulty">⚡ NORMAL</button>
+            <button id="lapCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change number of laps">🏁 1 LAP</button>
+          </div>
           <div id="heroBoost" class="boost-label">⚡ STEAM BOOST</div>
         </article>
         <button class="carousel-arrow next-character" type="button" aria-label="Next engine">›</button>
@@ -97,7 +105,10 @@
             <small>ENTER / L TO STEAM</small>
           </article>
         </div>
-        <button id="twoTrackCycleBtn" class="track-cycle-btn two-track-btn" type="button" aria-label="Change race track">🗺 <span id="twoTrackLabel">SODOR COUNTRYSIDE</span> ↻</button>
+        <div class="two-top-pills">
+          <button id="twoTrackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="twoTrackLabel">SODOR COUNTRYSIDE</span> ↻</button>
+          <button id="twoLapCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change number of laps">🏁 1 LAP</button>
+        </div>
         <button id="twoPlayerGo" class="big-go two-go" type="button"><img src="assets/images/go-button.png" alt=""><span>GO!</span></button>
       </div>
     </section>
@@ -120,16 +131,19 @@
         </div>
         <div class="race-cogs">⚙ <span id="raceCogCount">0</span></div>
       </div>
+      <div id="lapBadge" class="lap-badge" hidden>LAP 1 / 2</div>
       <div id="countdown" class="countdown" aria-live="assertive"></div>
       <div id="raceAnnouncement" class="race-announcement"></div>
       <div id="raceControls" class="race-controls">
         <div class="control-cluster p1-controls">
           <span class="control-label">P1</span>
+          <span id="p1Combo" class="combo-pill" hidden>🔥 x5</span>
           <button class="boost-control" data-player="p1" type="button" aria-label="Player 1 boost"><span>⚡</span><i></i></button>
           <button class="steam-control" data-player="p1" type="button"><b>TAP!</b><small>STEAM</small></button>
         </div>
         <div class="control-cluster p2-controls">
           <span class="control-label">P2</span>
+          <span id="p2Combo" class="combo-pill" hidden>🔥 x5</span>
           <button class="boost-control" data-player="p2" type="button" aria-label="Player 2 boost"><span>⚡</span><i></i></button>
           <button class="steam-control" data-player="p2" type="button"><b>TAP!</b><small>STEAM</small></button>
         </div>
@@ -150,6 +164,7 @@
         <div class="result-stats"><span>TIME <b id="resultTime">0:00</b></span><span>COGS <b id="resultCogs">+0</b></span></div>
         <div class="result-actions">
           <button id="raceAgain" class="action-button red" type="button">↻ RACE AGAIN</button>
+          <button id="resultGarage" class="action-button yellow garage-open" type="button">🔧 GARAGE</button>
           <button id="resultHome" class="action-button green" type="button">⌂ HOME</button>
         </div>
       </div>
@@ -164,6 +179,17 @@
         <label class="switch-row"><span>✨ MOTION FX</span><input id="motionToggle" type="checkbox" checked><i></i></label>
         <button id="fullscreenButton" class="wide-button" type="button">⛶ FULL SCREEN</button>
         <p class="about-copy">A browser preservation remake of the 2014 Android release, rebuilt from the supplied APK's gameplay configuration and original art/audio assets.</p>
+      </div>
+    </div>
+
+    <div id="garageModal" class="modal" hidden>
+      <div class="modal-card garage-card paper-panel" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+        <button class="modal-close" data-close="garageModal" type="button" aria-label="Close">×</button>
+        <p class="eyebrow">TIDMOUTH SHEDS</p>
+        <h2 id="garageTitle">ENGINE GARAGE</h2>
+        <div class="garage-balance">⚙ <b id="garageCogs">0</b> COGS AVAILABLE</div>
+        <div id="garageList" class="garage-list"></div>
+        <p class="about-copy">Earn cogs from races, smashing obstacles while boosting, and Shooting Star boosts!</p>
       </div>
     </div>
 

@@ -14,27 +14,49 @@
   ].map(t => ({ ...t, trackImage:`assets/images/track-${t.id}.jpg` }));
   const TRACK_BY_ID = Object.fromEntries(TRACKS.map(t => [t.id, t]));
 
+  const BOOST_STYLES = {
+    fire:    { icon:'🔥', color:'#ff5a1f', hex:0xff5a1f, tip:'+22% Surge' },
+    thunder: { icon:'⚡', color:'#25d4ff', hex:0x25d4ff, tip:'Fast Recharge' },
+    water:   { icon:'🌊', color:'#00c8ff', hex:0x00c8ff, tip:'Wheelie Smash' },
+    wind:    { icon:'🌪️', color:'#4ef278', hex:0x4ef278, tip:'Gust & Magnet' },
+    star:    { icon:'⭐', color:'#ffe033', hex:0xffe033, tip:'Bonus Cog' }
+  };
+
+  const UPGRADE_COSTS = [0, 5, 10, 18, 28];
+  const UPGRADE_CONFIG = [
+    { key:'start', title:'🚀 START BOOST', desc:'Auto launch surge on GO!', values:[0, 6, 11, 16, 22], fmt: v => v ? `+${v} Launch` : 'Standard' },
+    { key:'steam', title:'💨 STEAM POWER', desc:'More speed per tap', values:[9.0, 9.7, 10.4, 11.2, 12.0], fmt: v => `${v.toFixed(1)} Power` },
+    { key:'boost', title:'⚡ SUPER BOOST', desc:'Stronger boost & faster cooldown', values:[18, 20.5, 23, 25.5, 28.5], cooldowns:[3.0, 2.75, 2.5, 2.25, 2.0], fmt: (v, i) => `+${v} / ${[3.0,2.75,2.5,2.25,2.0][i]}s` }
+  ];
+
+  const DIFF_ORDER = ['easy', 'normal', 'pro'];
+  const DIFFICULTIES = {
+    easy:   { id:'easy',   label:'😊 EASY',   minInterval:0.38, boostChance:0.05, accel:7.5 },
+    normal: { id:'normal', label:'⚡ NORMAL', minInterval:0.25, boostChance:0.12, accel:9.0 },
+    pro:    { id:'pro',    label:'🔥 PRO',    minInterval:0.17, boostChance:0.24, accel:10.5 }
+  };
+
   const CHARACTERS = [
     /* Original 2014 engines */
-    { id:'thomas',    name:'Thomas',    color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostSfx:'boost-thomas',  scenic:'left',  isNew:false },
-    { id:'percy',     name:'Percy',     color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostSfx:'boost-percy',   scenic:'right', isNew:false },
-    { id:'james',     name:'James',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostSfx:'boost-james',   scenic:'right', isNew:false },
-    { id:'emily',     name:'Emily',     color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostSfx:'boost-emily',   scenic:'right', isNew:false },
-    { id:'toby',      name:'Toby',      color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostSfx:'boost-toby',    scenic:'right', isNew:false },
+    { id:'thomas',    name:'Thomas',    color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostType:'water',   boostSfx:'boost-thomas',  scenic:'left',  isNew:false },
+    { id:'percy',     name:'Percy',     color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostType:'wind',    boostSfx:'boost-percy',   scenic:'right', isNew:false },
+    { id:'james',     name:'James',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   scenic:'right', isNew:false },
+    { id:'emily',     name:'Emily',     color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   scenic:'right', isNew:false },
+    { id:'toby',      name:'Toby',      color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    scenic:'right', isNew:false },
     /* 13 new 3D engines from 2025.3.2 */
-    { id:'diesel',    name:'Diesel',    color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'gordon',    name:'Gordon',    color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'hiro',      name:'Hiro',      color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'nia',       name:'Nia',       color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostSfx:'boost-wind',    scenic:'right', isNew:true },
-    { id:'kana',      name:'Kana',      color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
-    { id:'kenji',     name:'Kenji',     color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true },
-    { id:'bruno',     name:'Bruno',     color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostSfx:'boost-water',   scenic:'right', isNew:true },
-    { id:'carly',     name:'Carly',     color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostSfx:'boost-wind',    scenic:'right', isNew:true },
-    { id:'sandy',     name:'Sandy',     color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true },
-    { id:'farona',    name:'Farona',    color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'frederico', name:'Frederico', color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
-    { id:'jiff',      name:'Jiff',      color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostSfx:'boost-water',   scenic:'right', isNew:true },
-    { id:'riff',      name:'Riff',      color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true }
+    { id:'diesel',    name:'Diesel',    color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'gordon',    name:'Gordon',    color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'hiro',      name:'Hiro',      color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'nia',       name:'Nia',       color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
+    { id:'kana',      name:'Kana',      color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'kenji',     name:'Kenji',     color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true },
+    { id:'bruno',     name:'Bruno',     color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
+    { id:'carly',     name:'Carly',     color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
+    { id:'sandy',     name:'Sandy',     color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true },
+    { id:'farona',    name:'Farona',    color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'frederico', name:'Frederico', color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'jiff',      name:'Jiff',      color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
+    { id:'riff',      name:'Riff',      color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
     track: TRACK_BY_ID[c.defaultTrack].name,
@@ -48,6 +70,8 @@
     cogs: 0,
     trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
     best: {},
+    upgrades: { start:1, steam:1, boost:1 },
+    racePrefs: { difficulty:'normal', laps:1 },
     settings: { music:true, sound:true, motion:true }
   };
 
@@ -57,6 +81,8 @@
       return {
         ...defaults, ...saved,
         trophies: { ...defaults.trophies, ...(saved.trophies || {}) },
+        upgrades: { ...defaults.upgrades, ...(saved.upgrades || {}) },
+        racePrefs: { ...defaults.racePrefs, ...(saved.racePrefs || {}) },
         settings: { ...defaults.settings, ...(saved.settings || {}) },
         best: { ...(saved.best || {}) }
       };
@@ -104,6 +130,10 @@
     const a = new Audio(src); a.volume = volume; a.play().catch(() => {});
   }
   function tapSound() { sfx('tap', .52); }
+  function vibrate(pattern) { try { if (save.settings.motion && navigator.vibrate) navigator.vibrate(pattern); } catch (_) {} }
+  function canAffordAnyUpgrade() {
+    return UPGRADE_CONFIG.some(u => { const lv = save.upgrades[u.key] || 1; return lv < 5 && save.cogs >= UPGRADE_COSTS[lv]; });
+  }
 
   /* Image cache */
   const imageCache = new Map();
@@ -123,6 +153,8 @@
     $('#cogTotal').textContent = save.cogs;
     $('#trophyTotal').textContent = Object.values(save.trophies).reduce((a,b) => a + b, 0);
     const maxEl = $('#trophyMax'); if (maxEl) maxEl.textContent = CHARACTERS.length * 5;
+    const canBuy = canAffordAnyUpgrade();
+    $$('.upgrade-dot').forEach(dot => { dot.hidden = !canBuy; });
   }
 
   /* Original startup flow recovered from SplashView, TitleView and IntroView. */
@@ -176,7 +208,8 @@
     $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = tr.name.toUpperCase();
     $('#trackBtnLabel').textContent = tr.name.toUpperCase();
     $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = c.name;
-    $('#heroBoost').textContent = `⚡ ${c.boost.toUpperCase()}`;
+    const bs = BOOST_STYLES[c.boostType] || BOOST_STYLES.fire;
+    $('#heroBoost').textContent = `${bs.icon} ${c.boost.toUpperCase()} • ${bs.tip}`;
     if (state.mode === 'one') $('#selectKicker').textContent = `ONE PLAYER • ${state.selected + 1} / ${CHARACTERS.length}`;
     $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     $('.engine-nameplate').style.background = `linear-gradient(100deg,${c.color},${c.dark})`;
@@ -198,6 +231,26 @@
   }
   $('#trackCycleBtn').addEventListener('click', cycleTrack);
   $('#twoTrackCycleBtn').addEventListener('click', cycleTrack);
+  function syncRacePrefs() {
+    const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
+    const laps = clamp(save.racePrefs.laps || 1, 1, 3);
+    save.racePrefs.difficulty = diff.id; save.racePrefs.laps = laps;
+    const lapLabel = `🏁 ${laps} ${laps === 1 ? 'LAP' : 'LAPS'}`;
+    $('#diffCycleBtn').textContent = diff.label;
+    $('#lapCycleBtn').textContent = lapLabel;
+    $('#twoLapCycleBtn').textContent = lapLabel;
+  }
+  $('#diffCycleBtn').addEventListener('click', () => {
+    const i = DIFF_ORDER.indexOf(save.racePrefs.difficulty);
+    save.racePrefs.difficulty = DIFF_ORDER[(i + 1) % DIFF_ORDER.length];
+    storeSave(); syncRacePrefs(); tapSound();
+  });
+  function cycleLaps() {
+    save.racePrefs.laps = (save.racePrefs.laps % 3) + 1;
+    storeSave(); syncRacePrefs(); tapSound();
+  }
+  $('#lapCycleBtn').addEventListener('click', cycleLaps);
+  $('#twoLapCycleBtn').addEventListener('click', cycleLaps);
   function cycleSelected(delta) {
     state.selected = (state.selected + delta + CHARACTERS.length) % CHARACTERS.length;
     state.manualTrack = false;
@@ -229,6 +282,40 @@
   $('.p2-next').addEventListener('click', () => cyclePlayer('p2',1));
   $('#twoPlayerGo').addEventListener('click', () => { tapSound(); startRace(); });
 
+  /* Garage Upgrade Shop */
+  function renderGarage(highlightKey = null) {
+    $('#garageCogs').textContent = save.cogs;
+    const list = $('#garageList'); list.innerHTML = '';
+    UPGRADE_CONFIG.forEach(u => {
+      const lv = clamp(save.upgrades[u.key] || 1, 1, 5);
+      const isMax = lv >= 5;
+      const cost = isMax ? 0 : UPGRADE_COSTS[lv];
+      const row = document.createElement('div');
+      row.className = 'garage-row' + (highlightKey === u.key ? ' upgraded' : '');
+      const pips = Array.from({ length: 5 }, (_, i) => `<i class="${i < lv ? 'filled' : ''}"></i>`).join('');
+      const curText = u.fmt(u.values[lv - 1], lv - 1);
+      const nextText = isMax ? 'MAXED!' : `→ ${u.fmt(u.values[lv], lv)}`;
+      row.innerHTML = `<div class="garage-info"><strong>${u.title} (Lv.${lv})</strong><small>${u.desc} • ${curText} ${nextText}</small><div class="level-pips">${pips}</div></div>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'garage-buy-btn' + (isMax ? ' maxed' : '');
+      btn.textContent = isMax ? '★ MAX' : `⚙ ${cost}`;
+      btn.disabled = isMax || save.cogs < cost;
+      btn.addEventListener('click', () => {
+        if (isMax || save.cogs < cost) return;
+        save.cogs -= cost;
+        save.upgrades[u.key] = lv + 1;
+        storeSave(); updateStats(); renderGarage(u.key);
+        sfx('sfx-upgrade', .88); vibrate([20, 20, 40]);
+      });
+      row.append(btn);
+      list.append(row);
+    });
+  }
+  function openGarage() { tapSound(); renderGarage(); $('#garageModal').hidden = false; }
+  $('#homeGarageBtn').addEventListener('click', openGarage);
+  $$('.garage-open').forEach(b => b.addEventListener('click', openGarage));
+
   /* Settings */
   function syncSettings() {
     $('#musicToggle').checked = save.settings.music;
@@ -248,7 +335,7 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
     else document.exitFullscreen?.();
   });
-  syncSettings(); updateStats(); updateCharacterPicker(false); updateTwoPlayerPicker(false);
+  syncSettings(); syncRacePrefs(); updateStats(); updateCharacterPicker(false); updateTwoPlayerPicker(false);
 
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
@@ -264,8 +351,8 @@
     constructor(host) {
       this.host=host; this.renderer=null; this.scene=null; this.camera=null; this.active=false;
       this.modelCache=new Map();this.trackCache=new Map();this.trackTextureCache=new Map();this.skyboxCache=new Map();
-      this.trainRoots={};this.cogMeshes=[];this.smoke=[];this.curves=null;this.syntheticObjects=[];
-      this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.prefetchTimer=0;this.mobileGPU=/iPad|iPhone|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&screen.width<1400);
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.syntheticObjects=[];
+      this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.fxTexture=null;this.prefetchTimer=0;this.mobileGPU=/iPad|iPhone|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&screen.width<1400);
     }
     init() {
       if(this.renderer)return true;
@@ -278,7 +365,7 @@
         this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=this.mobileGPU?1:1.08;
         this.host.appendChild(this.renderer.domElement);
         this.loader=new THREE.OBJLoader();this.textureLoader=new THREE.TextureLoader();if(location.protocol==='file:')this.textureLoader.crossOrigin=undefined;
-        this.smokeTexture=this.makeSmokeTexture();
+        this.smokeTexture=this.makeSmokeTexture();this.fxTexture=this.makeFxTexture();
         this.active=true;$('#raceScreen').classList.add('webgl-ready');this.resize();return true;
       } catch(err) { console.warn('Three.js fallback:',err);this.active=false;return false; }
     }
@@ -297,16 +384,17 @@
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
       this.camera=new THREE.PerspectiveCamera(46,1,.1,260);this.camera.position.set(9,8,20);
-      this.trainRoots={};this.cogMeshes=[];this.smoke=[];this.curves=null;this.cameraProfile=null;this.originalTrack=null;this.trackCameraReady=false;
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.originalTrack=null;this.trackCameraReady=false;
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
       this.buildScenicBackground(currentRace.track);
-      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.track,currentRace.target);
+      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.track,currentRace.lapLength);
       this.syntheticObjects=this.scene.children.filter(o=>!beforeWorld.has(o)&&!this.cogMeshes.includes(o));
+      this.buildObstacles(currentRace.track,currentRace.lapLength);
       this.addEngine('p1',currentRace.p1.char,-2.45);
       this.addEngine('p2',currentRace.p2.char,2.45);
-      this.trackReadyPromise=this.loadOriginalTrack(currentRace.track,currentRace.target,currentRace.session);
+      this.trackReadyPromise=this.loadOriginalTrack(currentRace.track,currentRace.lapLength,currentRace.session);
     }
     buildScenicBackground(c) {
       const im=image(c.trackImage),apply=()=>{
@@ -387,8 +475,10 @@
         // fallback length with the recovered Unity route length, which removes the
         // half-speed feeling caused by normalising every course to 720 units.
         const exactTarget=(this.curves.p1.getLength()+this.curves.p2.getLength())*.5;
-        race.target=exactTarget;race.cogMarks=[.25,.56,.84].map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
-        this.cogMeshes.forEach((g,i)=>{g.userData.mark=race.cogMarks[i];const t=clamp(g.userData.mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t);g.position.copy(p);g.position.y+=2.1});updateRaceControls();
+        race.lapLength=exactTarget;race.target=exactTarget*race.laps;race.cogMarks=[.25,.56,.84].map(x=>exactTarget*x);race.obsMarks=[.20,.48,.76].map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
+        this.cogMeshes.forEach((g,i)=>{g.userData.mark=race.cogMarks[i];const t=clamp(g.userData.mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t);g.position.copy(p);g.position.y+=2.1});
+        this.obstacleMeshes.forEach(o=>{const frac=[.20,.48,.76][o.idx],curve=this.curves[o.who];if(!curve)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac).normalize();o.group.position.copy(p);o.group.position.y+=.22;o.group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan)});
+        updateRaceControls();
       }).catch(err=>console.warn('Original Unity track fallback:',c.id,err));
     }
     buildWorld(c,target) {
@@ -439,6 +529,72 @@
       gear.position.set(x,y,z);gear.castShadow=true;gear.userData.mark=mark;this.scene.add(gear);this.cogMeshes.push(gear);
     }
     makeSmokeTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(235,240,239,.55)');g.addColorStop(1,'rgba(220,230,230,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
+    makeFxTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.85)');g.addColorStop(.7,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
+    buildObstacles(track,lapLen) {
+      const theme={
+        thomas:{kind:'leaves',colors:[0xf59e0b,0xea580c,0x84cc16,0xfacc15],sfx:'sfx-leaves'},
+        percy: {kind:'leaves',colors:[0x22c55e,0xf59e0b,0xeab308,0xd97706],sfx:'sfx-leaves'},
+        james: {kind:'crates',colors:[0xb45309,0xd97706,0x78350f],sfx:'sfx-gatecrash'},
+        emily: {kind:'rocks', colors:[0x9a6b4c,0x7c5138,0xb88664],sfx:'sfx-smash'},
+        toby:  {kind:'crates',colors:[0xd4a348,0xa16207,0x854d0e],sfx:'sfx-gatecrash'}
+      }[track.id]||{kind:'leaves',colors:[0xf59e0b,0xea580c],sfx:'sfx-leaves'};
+      const fracs=[.20,.48,.76];
+      ['p1','p2'].forEach((who,li)=>{
+        const laneX=li===0?-2.45:2.45;
+        fracs.forEach((f,idx)=>{
+          const g=new THREE.Group();
+          if(theme.kind==='crates'){
+            for(let k=0;k<3;k++){
+              const m=new THREE.Mesh(new THREE.BoxGeometry(1.15,.95,1.05),new THREE.MeshLambertMaterial({color:theme.colors[k%theme.colors.length]}));
+              m.position.set(k===2?0:(k===0?-.6:.6),k===2?1.4:.5,k===2?0:(k===0?.15:-.15));m.rotation.y=(k-1)*.18;g.add(m);
+            }
+          }else if(theme.kind==='rocks'){
+            for(let k=0;k<5;k++){
+              const r=.45+(k%3)*.22,m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),new THREE.MeshLambertMaterial({color:theme.colors[k%theme.colors.length]}));
+              m.position.set((k-2)*.42,r*.75,(k%2?-.28:.28));m.rotation.set(k,k*1.3,0);g.add(m);
+            }
+          }else{
+            for(let k=0;k<7;k++){
+              const a=k*1.1,rad=k<2?.2:.85,m=new THREE.Mesh(new THREE.DodecahedronGeometry(.58-(k%2)*.14,0),new THREE.MeshLambertMaterial({color:theme.colors[k%theme.colors.length]}));
+              m.scale.set(1.25,.55,1.25);m.position.set(Math.cos(a)*rad,.32+(k<2?.42:0),Math.sin(a)*rad*.7);m.rotation.y=a;g.add(m);
+            }
+          }
+          g.position.set(laneX,.2,-lapLen*f*this.worldScale);
+          this.scene.add(g);
+          this.obstacleMeshes.push({who,idx,group:g,colors:theme.colors,sfx:theme.sfx});
+        });
+      });
+    }
+    smashObstacle(who,idx) {
+      const obs=this.obstacleMeshes.find(o=>o.who===who&&o.idx===idx);if(!obs)return null;
+      obs.group.visible=false;
+      const origin=obs.group.position.clone();
+      const count=this.mobileGPU?8:12;
+      for(let i=0;i<count;i++){
+        const col=obs.colors[i%obs.colors.length];
+        const mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.42),new THREE.MeshLambertMaterial({color:col}));
+        mesh.position.copy(origin).add(new THREE.Vector3((Math.random()-.5)*1.4,.4+Math.random()*.7,(Math.random()-.5)*1.2));
+        this.scene.add(mesh);
+        this.debris.push({mesh,vx:(Math.random()-.5)*14,vy:6+Math.random()*9,vz:(Math.random()-.5)*14,rx:(Math.random()-.5)*12,ry:(Math.random()-.5)*12,age:0});
+      }
+      return obs.sfx;
+    }
+    spawnBoostVfx(key,r,dt) {
+      const root=this.trainRoots[key];if(!root||this.fxParticles.length>(this.mobileGPU?40:80))return;
+      if(Math.random()>Math.min(1,dt*34))return;
+      const type=r.char.boostType||'fire';
+      const palette={fire:[0xff4500,0xff9900,0xffe033],thunder:[0x25d4ff,0xfff266,0xffffff],water:[0x00c8ff,0x7ce8ff,0xffffff],wind:[0x4ef278,0xb6ffca,0xffffff],star:[0xffe033,0xff66cc,0xffffff]}[type]||[0xffe033];
+      const col=palette[Math.floor(Math.random()*palette.length)];
+      const mat=new THREE.SpriteMaterial({map:this.fxTexture,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.92});
+      const sp=new THREE.Sprite(mat);
+      const back=new THREE.Vector3(0,0,-1).applyQuaternion(root.quaternion),right=new THREE.Vector3(1,0,0).applyQuaternion(root.quaternion);
+      const side=(Math.random()-.5)*2.4;
+      sp.position.copy(root.position).addScaledVector(back,1.6+Math.random()*1.4).addScaledVector(right,side);
+      sp.position.y+=type==='water'?.6+Math.random()*.7:1.2+Math.random()*1.8;
+      const sz=type==='star'?.95:.75+Math.random()*.55;sp.scale.set(sz,sz,sz);
+      this.scene.add(sp);
+      this.fxParticles.push({sprite:sp,vx:back.x*4+right.x*side*(type==='water'?2.4:.8),vy:type==='water'?3.5+Math.random()*2.5:1.5+Math.random()*2.2,vz:back.z*4+right.z*side*(type==='water'?2.4:.8),age:0,life:.52,grav:type==='water'?12:0});
+    }
     placeholder(c) {
       const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:c.color,roughness:.52,metalness:.08}),black=new THREE.MeshStandardMaterial({color:0x17222b,roughness:.62});
       const boiler=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,3.8,18),mat);boiler.rotation.x=Math.PI/2;boiler.position.set(0,1.55,.4);g.add(boiler);
@@ -448,7 +604,11 @@
     }
     addEngine(key,c,laneX) {
       const root=new THREE.Group(),holder=new THREE.Group();root.add(holder);holder.add(this.placeholder(c));
-      const glow=new THREE.PointLight(c.color,0,9);glow.position.set(0,2,1);root.add(glow);root.userData={holder,glow};root.position.set(laneX,.18,0);this.scene.add(root);this.trainRoots[key]=root;
+      const bs=BOOST_STYLES[c.boostType]||BOOST_STYLES.fire;
+      const glow=new THREE.PointLight(bs.hex,0,12);glow.position.set(0,2.2,1);root.add(glow);
+      const aura=new THREE.Mesh(new THREE.TorusGeometry(2.15,.14,8,28),new THREE.MeshBasicMaterial({color:bs.hex,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false}));
+      aura.rotation.x=Math.PI/2;aura.position.set(0,1.5,0);aura.visible=false;root.add(aura);
+      root.userData={holder,glow,aura,boostType:c.boostType||'fire'};root.position.set(laneX,.18,0);this.scene.add(root);this.trainRoots[key]=root;
       this.loadEngine(c).then(proto=>{
         if(!this.trainRoots[key]||this.trainRoots[key]!==root)return;
         holder.clear();const instance=proto.clone(true);holder.add(instance);root.userData.eyes=[];root.userData.eyelids=[];root.userData.wheels=[];
@@ -497,27 +657,54 @@
     }
     render(currentRace,time,dt) {
       if(!this.active||!this.scene||!this.renderer)return;
-      const center=(currentRace.p1.distance+currentRace.p2.distance)/2,cz=-center*this.worldScale;
+      const lapLen=currentRace.lapLength||720;
+      const lapFrac=d=>d>=currentRace.target?1:clamp((d%lapLen)/lapLen,0,1);
+      const p1LapDist=currentRace.p1.distance>=currentRace.target?lapLen:(currentRace.p1.distance%lapLen);
+      const p2LapDist=currentRace.p2.distance>=currentRace.target?lapLen:(currentRace.p2.distance%lapLen);
+      const center=(p1LapDist+p2LapDist)/2,cz=-center*this.worldScale;
+      const animateBoostAura=(key,r,root,i)=>{
+        const h=root.userData.holder;
+        const wheelie=(r.char.boostType==='water'&&r.boostFx>0)?-Math.sin(clamp(r.boostFx/.85,0,1)*Math.PI)*.22:0;
+        const bump=r.bumpFx>0?Math.sin(time*55)*r.bumpFx*.16:0;
+        h.rotation.x=wheelie+bump;
+        root.userData.glow.intensity=r.boostFx*9;
+        const aura=root.userData.aura;
+        if(aura){
+          aura.visible=r.boostFx>0;
+          if(r.boostFx>0){
+            const s=1+Math.sin(time*18)*.14;aura.scale.set(s,s,1);
+            aura.rotation.z=time*(r.char.boostType==='wind'?14:7);
+            aura.rotation.x=Math.PI/2+(r.char.boostType==='thunder'?Math.sin(time*38)*.35:0);
+            this.spawnBoostVfx(key,r,dt);
+          }
+        }
+      };
       if(this.curves){
         ['p1','p2'].forEach((key,i)=>{
           const r=currentRace[key],root=this.trainRoots[key],curve=this.curves[key];if(!root||!curve)return;
-          const t=clamp(r.distance/currentRace.target,0,1),p=curve.getPointAt(t),tangent=curve.getTangentAt(t).normalize();
+          const t=lapFrac(r.distance),p=curve.getPointAt(t),tangent=curve.getTangentAt(t).normalize();
           root.position.copy(p);root.position.y+=.22;root.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tangent);
-          root.userData.holder.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.userData.holder.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003);root.userData.glow.intensity=r.boostFx*7;
+          root.userData.holder.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.userData.holder.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003);
+          animateBoostAura(key,r,root,i);
           (root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);
           (root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48});
         });
-        const cameraDistance=currentRace.mode==='one'?currentRace.p1.distance:center,t=clamp(cameraDistance/currentRace.target,0,1),a=this.curves.p1.getPointAt(t),b=this.curves.p2.getPointAt(t),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(t).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(forward,up).normalize();
-        // Rotate the recovered Unity SideViewCamera offset with the current rail tangent.
+        const camT=currentRace.mode==='one'?lapFrac(currentRace.p1.distance):clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1);
+        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(camT).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(forward,up).normalize();
         const cp=this.cameraProfile||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0]},co=cp.offset,cl=cp.lookOffset;
         const desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]),look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
         this.sun.position.copy(focus).add(new THREE.Vector3(-20,30,18));this.sunTarget.position.copy(focus);
         this.camera.position.copy(desired);this.trackCameraReady=true;this.camera.lookAt(look);
       }else{
-        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;root.position.z=-r.distance*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));root.userData.glow.intensity=r.boostFx*7;(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
+        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;const ld=r.distance>=currentRace.target?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.camera.position.set(9.2,8.2,cz+20);this.camera.lookAt(0,1.7,cz-10);
       }
-      this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.collected.has(g.userData.mark);g.rotation.z=time*2.4+i;g.rotation.y=Math.sin(time+i)*.22});
+      this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.p1.collectedLap.has(i);g.rotation.z=time*2.4+i;g.rotation.y=Math.sin(time+i)*.22});
+      this.obstacleMeshes.forEach(o=>{o.group.visible=!currentRace[o.who].smashedLap.has(o.idx)});
+      this.debris.forEach(d=>{d.age+=dt;d.vy-=26*dt;d.mesh.position.x+=d.vx*dt;d.mesh.position.y+=d.vy*dt;d.mesh.position.z+=d.vz*dt;d.mesh.rotation.x+=d.rx*dt;d.mesh.rotation.y+=d.ry*dt;const sc=Math.max(.01,1-d.age/.9);d.mesh.scale.setScalar(sc)});
+      this.debris=this.debris.filter(d=>{if(d.age<.9)return true;this.scene.remove(d.mesh);d.mesh.geometry.dispose();d.mesh.material.dispose();return false});
+      this.fxParticles.forEach(f=>{f.age+=dt;f.vy-=f.grav*dt;f.sprite.position.x+=f.vx*dt;f.sprite.position.y+=f.vy*dt;f.sprite.position.z+=f.vz*dt;f.sprite.scale.multiplyScalar(1+dt*.6);f.sprite.material.opacity=Math.max(0,.92*(1-f.age/f.life))});
+      this.fxParticles=this.fxParticles.filter(f=>{if(f.age<f.life)return true;this.scene.remove(f.sprite);f.sprite.material.dispose();return false});
       currentRace.particles.forEach(p=>{if(!p.spawned3D)this.spawnSmoke(p)});
       this.smoke.forEach(s=>{s.age+=dt;s.sprite.position.y+=dt*1.9;s.sprite.position.x+=s.drift;s.sprite.position.z+=dt*.35;s.sprite.scale.multiplyScalar(1+dt*.75);s.sprite.material.opacity=Math.max(0,.68-s.age*.55)});
       this.smoke=this.smoke.filter(s=>{if(s.age<1.22)return true;this.scene.remove(s.sprite);s.sprite.material.dispose();return false});
@@ -552,7 +739,8 @@
   window.addEventListener('resize',resizeCanvas);
 
   function makeRacer(charIndex, human=true) {
-    return { char:CHARACTERS[charIndex], human, distance:0, velocity:0, acceleration:0, boostReady:true, boostCooldown:0, boostFx:0, taps:0,
+    return { char:CHARACTERS[charIndex], human, distance:0, velocity:0, acceleration:0, boostReady:true, boostCooldown:0, boostMaxCooldown:3, boostFx:0, bumpFx:0, taps:0,
+      lap:1, collectedLap:new Set(), smashedLap:new Set(), combo:0, comboTimer:0, starCogs:0, wasBoostReady:true,
       inputDeltas:[.5,.5,.5,.5,.5],inputIndex:0,lastInputTime:0 };
   }
 
@@ -565,15 +753,21 @@
   function startRace() {
     result3D.stop();clearCountdown(); raceSession++; const session=raceSession;
     const opponentIndex = state.mode === 'one' ? (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length : state.p2;
+    const laps = clamp(save.racePrefs.laps || 1, 1, 3);
+    const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
     race = {
-      session, mode:state.mode, track:getTrack(), p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
-      target:720, running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
-      cogs:0, cogMarks:[180,405,625], collected:new Set(), particles:[], lastAccelSound:0, winner:null
+      session, mode:state.mode, track:getTrack(), laps, diff, lapLength:720, target:720*laps,
+      p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
+      running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
+      cogs:0, cogMarks:[180,405,625], obsMarks:[144,345,547], particles:[], lastAccelSound:0, winner:null
     };
     $('#raceScreen').classList.toggle('two-player', state.mode==='two');
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
-    $('#raceCogCount').textContent='0'; updateRaceControls();
+    $('#raceCogCount').textContent='0';
+    const lapEl=$('#lapBadge'); lapEl.hidden=laps<=1; lapEl.textContent=`LAP 1 / ${laps}`;
+    $('#p1Combo').hidden=true; $('#p2Combo').hidden=true;
+    updateRaceControls();
     showScreen('raceScreen'); resizeCanvas(); const trackReady=threeRace.start(race); setMusic('race');
     if (!raceFrame) raceFrame=requestAnimationFrame(raceLoop);
     const loading=$('#gameLoading'),loadingBar=$('.original-loading-bar i',loading);loadingBar.style.animation='';loadingBar.style.width='';loading.hidden=false;
@@ -584,7 +778,14 @@
       schedule(1650,()=>{if(race?.session===session)countdownPop('1')});
       schedule(2350,()=>{
         if(race?.session!==session)return;countdownPop('GO!');sfx('go',.95);race.running=true;race.last=performance.now();
-        announce(state.mode==='one'?'TAP FAST TO BUILD SPEED!':'P1: SPACE / P2: ENTER',1700);
+        const startBurst = UPGRADE_CONFIG[0].values[(save.upgrades.start||1)-1] || 0;
+        if(startBurst>0){
+          race.p1.acceleration+=startBurst; race.p1.boostFx=.45;
+          if(race.p2.human){race.p2.acceleration+=startBurst; race.p2.boostFx=.45;}
+          announce(`🚀 START BOOST! (+${startBurst})`,1500);
+        } else {
+          announce(state.mode==='one'?'TAP FAST & SMASH OBSTACLES!':'P1: SPACE / P2: ENTER',1700);
+        }
       });
     });
   }
@@ -598,8 +799,16 @@
     if(!race?.running||race.paused||race.over)return;
     const r=race[who]; if(!r?.human)return;
     const inputNow=performance.now()/1000;
-    if(r.lastInputTime){r.inputDeltas[r.inputIndex%5]=clamp(inputNow-r.lastInputTime,.04,2);r.inputIndex++}r.lastInputTime=inputNow;
-    r.acceleration+=9;r.taps++;
+    const delta=r.lastInputTime?(inputNow-r.lastInputTime):1;
+    if(r.lastInputTime){r.inputDeltas[r.inputIndex%5]=clamp(delta,.04,2);r.inputIndex++}
+    r.lastInputTime=inputNow;
+    r.combo = delta<=.45 ? r.combo+1 : 1;
+    r.comboTimer = .6;
+    const baseAccel = UPGRADE_CONFIG[1].values[(save.upgrades.steam||1)-1] || 9;
+    const comboBonus = r.combo>=5 ? Math.min(2.2, (r.combo-4)*.25) : 0;
+    r.acceleration += baseAccel + comboBonus; r.taps++;
+    const comboEl = $(`#${who}Combo`);
+    if(comboEl){ if(r.combo>=5){comboEl.hidden=false; comboEl.textContent=`🔥 x${r.combo}`} else comboEl.hidden=true; }
     race.particles.push({who,age:0,size:12+Math.random()*12,drift:(Math.random()-.5)*18});
     if(performance.now()-race.lastAccelSound>105){sfx(`accelerate-${1+Math.floor(Math.random()*5)}`,.42);race.lastAccelSound=performance.now()}
     const btn=visualButton||$(`.steam-control[data-player="${who}"]`);btn?.classList.add('pressed');setTimeout(()=>btn?.classList.remove('pressed'),85);
@@ -608,9 +817,24 @@
   function useBoost(who) {
     if(!race?.running||race.paused||race.over)return;
     const r=race[who];if(!r||!r.human||!r.boostReady)return;
-    r.acceleration+=18;r.boostReady=false;r.boostCooldown=3;r.boostFx=.7;
-    sfx('boost',.72);if(r.char.boostSfx)sfx(r.char.boostSfx,.88);announce(`${r.char.name.toUpperCase()} — ${r.char.boost.toUpperCase()}!`,1150);
-    const flash=document.createElement('i');flash.className='boost-flash';$('#raceScreen').append(flash);setTimeout(()=>flash.remove(),500);
+    const bLv = (save.upgrades.boost||1)-1;
+    let power = UPGRADE_CONFIG[2].values[bLv] || 18;
+    let cd = UPGRADE_CONFIG[2].cooldowns[bLv] || 3;
+    const bType = r.char.boostType || 'fire';
+    const bs = BOOST_STYLES[bType] || BOOST_STYLES.fire;
+    let extraMsg = '';
+    if(bType==='fire'){ power*=1.22; }
+    else if(bType==='thunder'){ cd*=0.85; }
+    else if(bType==='wind'){
+      const rival = race[who==='p1'?'p2':'p1'];
+      if(rival && Math.abs(rival.distance-r.distance)<58){ rival.velocity*=.82; rival.bumpFx=.3; extraMsg=' • GUST!'; }
+    } else if(bType==='star'){
+      if(r.starCogs<2){ r.starCogs++; race.cogs++; $('#raceCogCount').textContent=race.cogs; extraMsg=' • +1 ⚙!'; }
+    }
+    r.acceleration+=power; r.boostReady=false; r.wasBoostReady=false; r.boostCooldown=cd; r.boostMaxCooldown=cd; r.boostFx=.85;
+    sfx('boost',.68); if(r.char.boostSfx)sfx(r.char.boostSfx,.88); vibrate([30,20,45]);
+    announce(`${bs.icon} ${r.char.name.toUpperCase()} — ${r.char.boost.toUpperCase()}!${extraMsg}`,1250);
+    const flash=document.createElement('i');flash.className='boost-flash';flash.style.setProperty('--boost-color',bs.color);$('#raceScreen').append(flash);setTimeout(()=>flash.remove(),520);
     updateRaceControls();
   }
 
@@ -626,30 +850,74 @@
     else if(e.code==='Escape')togglePause(true);
   });
 
-  function updateRacer(r,dt) {
+  function updateRacer(r,dt,who) {
     r.velocity += r.acceleration; r.acceleration=0;
     r.distance += r.velocity*dt;
     r.velocity = Math.max(0,r.velocity-r.velocity*dt);
     r.boostFx=Math.max(0,r.boostFx-dt);
-    if(!r.boostReady){r.boostCooldown-=dt;if(r.boostCooldown<=0){r.boostCooldown=0;r.boostReady=true}}
+    r.bumpFx=Math.max(0,r.bumpFx-dt);
+    if(r.comboTimer>0){ r.comboTimer-=dt; if(r.comboTimer<=0){ r.combo=0; const el=$(`#${who}Combo`); if(el)el.hidden=true; } }
+    if(!r.boostReady){
+      r.boostCooldown-=dt;
+      if(r.boostCooldown<=0){
+        r.boostCooldown=0; r.boostReady=true;
+        if(who==='p1' && !r.wasBoostReady){ r.wasBoostReady=true; sfx('sfx-boost-ready',.38); }
+      }
+    }
   }
   function updateAI(dt) {
     race.aiTimer-=dt;if(race.aiTimer>0)return;
-    const ai=race.p2,human=race.p1,lead=human.distance-ai.distance;
-    ai.acceleration+=9;
-    // Assembly-CSharp ComputerPlayer samples HumanPlayer's five recent input
-    // intervals and never bursts faster than the configured ComputerMinSpeed (.25s).
+    const ai=race.p2,human=race.p1,lead=human.distance-ai.distance,d=race.diff||DIFFICULTIES.normal;
+    ai.acceleration+=d.accel;
     const humanRate=human.inputDeltas.reduce((a,b)=>a+b,0)/human.inputDeltas.length;
-    race.aiTimer=lead>0?Math.max(.25,humanRate):(.25*(.5+Math.random()));
-    if(ai.boostReady&&(lead>18||Math.random()<.12)){ai.acceleration+=18;ai.boostReady=false;ai.boostCooldown=3;ai.boostFx=.7}
+    const targetRate = lead>0 ? Math.max(d.minInterval, humanRate*(d.id==='easy'?1.28:d.id==='pro'?.82:1)) : (d.minInterval*(.6+Math.random()*.9));
+    race.aiTimer=Math.max(d.minInterval,targetRate);
+    if(ai.boostReady&&(lead>(d.id==='easy'?42:18)||Math.random()<d.boostChance)){
+      ai.acceleration+=d.id==='pro'?21:18; ai.boostReady=false; ai.boostCooldown=3; ai.boostMaxCooldown=3; ai.boostFx=.8;
+    }
   }
 
   function updateRace(dt) {
     if(!race.running||race.paused||race.over)return;
     race.elapsed+=dt;if(race.mode==='one')updateAI(dt);
-    updateRacer(race.p1,dt);updateRacer(race.p2,dt);
-    race.cogMarks.forEach(mark=>{
-      if(race.p1.distance>=mark&&!race.collected.has(mark)){race.collected.add(mark);race.cogs++;$('#raceCogCount').textContent=race.cogs;announce('GOLDEN COGWHEEL! +1',700)}
+    updateRacer(race.p1,dt,'p1');updateRacer(race.p2,dt,'p2');
+    ['p1','p2'].forEach(who=>{
+      const r=race[who];
+      const curLap=Math.min(race.laps, Math.floor(r.distance/race.lapLength)+1);
+      if(curLap>r.lap){
+        r.lap=curLap; r.collectedLap.clear(); r.smashedLap.clear();
+        if(who==='p1' || (race.mode==='two' && curLap>race.p1.lap)){
+          const lapEl=$('#lapBadge'); if(lapEl&&race.laps>1)lapEl.textContent=`LAP ${curLap} / ${race.laps}`;
+          const isFinal=curLap===race.laps;
+          announce(isFinal?'🔥 FINAL LAP!':'🏁 LAP '+curLap+' / '+race.laps+'!',1300);
+          sfx(isFinal?'sfx-lastlap':'sfx-lap',.85); vibrate(isFinal?[40,30,60]:35);
+        }
+      }
+      const lapDist = r.distance - (r.lap-1)*race.lapLength;
+      if(who==='p1'){
+        const magnet = (r.char.boostType==='wind'&&r.boostFx>0)?48:6;
+        race.cogMarks.forEach((mark,i)=>{
+          if(lapDist>=mark-magnet&&!r.collectedLap.has(i)){
+            r.collectedLap.add(i);race.cogs++;$('#raceCogCount').textContent=race.cogs;
+            sfx('sfx-cog',.7);announce('⚙ GOLDEN COGWHEEL! +1',750);
+          }
+        });
+      }
+      race.obsMarks.forEach((mark,idx)=>{
+        if(lapDist>=mark&&!r.smashedLap.has(idx)){
+          r.smashedLap.add(idx);
+          const smashSfx=threeRace.smashObstacle(who,idx);
+          if(r.human&&smashSfx)sfx(smashSfx,.65);
+          const cleanSmash = r.boostFx>0 || r.velocity>=26 || r.char.boostType==='water';
+          if(r.human&&r.boostFx>0){
+            race.cogs++;$('#raceCogCount').textContent=race.cogs;
+            announce('💥 SMASH BONUS! +1 ⚙',900); vibrate([25,15,35]);
+          }else if(!cleanSmash){
+            r.velocity*=.82; r.bumpFx=.35;
+            if(r.human)vibrate(25);
+          }
+        }
+      });
     });
     updateRaceControls();
     if(race.p1.distance>=race.target||race.p2.distance>=race.target){
@@ -662,7 +930,8 @@
     if(!race)return;
     ['p1','p2'].forEach(who=>{
       const b=$(`.boost-control[data-player="${who}"]`),r=race[who];if(!b||!r)return;
-      b.classList.toggle('ready',r.boostReady);$('i',b).style.height=`${r.boostReady?100:clamp(1-r.boostCooldown/3,0,1)*100}%`;
+      const maxCd=r.boostMaxCooldown||3;
+      b.classList.toggle('ready',r.boostReady);$('i',b).style.height=`${r.boostReady?100:clamp(1-r.boostCooldown/maxCd,0,1)*100}%`;
     });
     $('#p1Marker').style.left=`${clamp(race.p1.distance/race.target*91,1,91)}%`;
     $('#p2Marker').style.left=`${clamp(race.p2.distance/race.target*91,1,91)}%`;
@@ -719,7 +988,7 @@
     ctx.fillStyle='rgba(255,255,255,.28)';for(let i=0;i<6;i++){const x=((i*260-race.p1.distance*.45)%(canvasW+300))-100;ctx.beginPath();ctx.ellipse(x,horizon-35-(i%2)*22,75,16,0,0,Math.PI*2);ctx.fill()}
     const p2Y=canvasH*.59,p1Y=canvasH*.81,center=(race.p1.distance+race.p2.distance)/2;
     drawTrackLane(p2Y,center,c.color);drawTrackLane(p1Y,center,c.dark);
-    race.cogMarks.forEach(mark=>{if(!race.collected.has(mark)){const x=canvasW*.5+(mark-center)*2.2;if(x>-40&&x<canvasW+40)drawGear(x,p1Y-canvasH*.11,clamp(canvasH*.026,10,22),.92)}});
+    race.cogMarks.forEach((mark,i)=>{if(!race.p1.collectedLap.has(i)){const x=canvasW*.5+(mark-center)*2.2;if(x>-40&&x<canvasW+40)drawGear(x,p1Y-canvasH*.11,clamp(canvasH*.026,10,22),.92)}});
     if(race.p2.distance>race.p1.distance){drawRacer('p1',p1Y,center,time);drawRacer('p2',p2Y,center,time)}else{drawRacer('p2',p2Y,center,time);drawRacer('p1',p1Y,center,time)}
     race.particles.forEach(p=>p.age+=1/60);race.particles=race.particles.filter(p=>p.age<1);
   }
@@ -747,22 +1016,26 @@
   function showResult() {
     if(!race)return;clearCountdown();const humanWon=race.winner==='p1',winner=race[race.winner],c=winner.char;
     const key=race.p1.char.id;
+    const finishBonus = race.mode==='one' ? (humanWon ? 3 : 1) : 2;
+    const totalEarned = race.cogs + finishBonus;
     if(race.mode==='one'){
       if(humanWon){save.trophies[key]=Math.min(5,(save.trophies[key]||0)+1);save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed)}
-      save.cogs+=race.cogs;
-    } else save.cogs+=race.cogs;
+      save.cogs+=totalEarned;
+    } else save.cogs+=totalEarned;
     storeSave();updateStats();
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
     $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
+    const upHint = canAffordAnyUpgrade() ? ' 🔧 Upgrade ready in Garage!' : '';
     if(race.mode==='one'){
       $('#resultKicker').textContent=humanWon?'PHOTO FINISH!':'SO CLOSE!';$('#resultTitle').textContent=humanWon?'YOU WIN!':'TRY AGAIN!';
-      $('#resultSummary').textContent=humanWon?`${race.p1.char.name} earns a shiny new trophy!`:`${race.p2.char.name} wins this time. Tap faster and use your boost!`;
+      $('#resultSummary').textContent=(humanWon?`${race.p1.char.name} earns a shiny trophy (+${finishBonus} bonus cogs)!`:`${race.p2.char.name} wins this time (+${finishBonus} cog for trying).`)+upHint;
     } else {
-      $('#resultKicker').textContent='PHOTO FINISH!';$('#resultTitle').textContent=race.winner==='p1'?'PLAYER 1 WINS!':'PLAYER 2 WINS!';$('#resultSummary').textContent=`${c.name} races over the line first!`;
+      $('#resultKicker').textContent='PHOTO FINISH!';$('#resultTitle').textContent=race.winner==='p1'?'PLAYER 1 WINS!':'PLAYER 2 WINS!';$('#resultSummary').textContent=`${c.name} races over the line first!${upHint}`;
     }
-    $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${race.cogs}`;
-    makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(c);setMusic(null);sfx('win',.92);if(humanWon)setTimeout(()=>sfx('youWin',.9),430);
+    $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${totalEarned}`;
+    makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(c);setMusic(null);sfx('win',.92);
+    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx('youWin',.9),430);}
   }
   $('#raceAgain').addEventListener('click',()=>{tapSound();startRace()});
   $('#resultHome').addEventListener('click',()=>{tapSound();result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen')});
