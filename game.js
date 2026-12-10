@@ -5,15 +5,40 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+  const TRACKS = [
+    { id:'thomas', name:'Sodor Countryside', groundColor:0x4d8739 },
+    { id:'percy',  name:'The Big Bridge',    groundColor:0x3b7b48 },
+    { id:'james',  name:'Brendam Docks',     groundColor:0x58634f },
+    { id:'emily',  name:'The Canyon',        groundColor:0x806444 },
+    { id:'toby',   name:'Castle Run',        groundColor:0x50743a }
+  ].map(t => ({ ...t, trackImage:`assets/images/track-${t.id}.jpg` }));
+  const TRACK_BY_ID = Object.fromEntries(TRACKS.map(t => [t.id, t]));
+
   const CHARACTERS = [
-    { id:'thomas', name:'Thomas', color:'#0ba7e7', dark:'#075c9d', track:'Sodor Countryside', boost:'Steam Boost', scenic:'left' },
-    { id:'percy',  name:'Percy',  color:'#32b74b', dark:'#13742d', track:'The Big Bridge', boost:'Rocket Boost', scenic:'right' },
-    { id:'james',  name:'James',  color:'#ef3539', dark:'#a71428', track:'Brendam Docks', boost:'Firecracker', scenic:'right' },
-    { id:'emily',  name:'Emily',  color:'#8c3ea6', dark:'#52256c', track:'The Canyon', boost:'Lightning Boost', scenic:'right' },
-    { id:'toby',   name:'Toby',   color:'#f0a31d', dark:'#9c5d11', track:'Castle Run', boost:'Rapid Fire', scenic:'right' }
+    /* Original 2014 engines */
+    { id:'thomas',    name:'Thomas',    color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostSfx:'boost-thomas',  scenic:'left',  isNew:false },
+    { id:'percy',     name:'Percy',     color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostSfx:'boost-percy',   scenic:'right', isNew:false },
+    { id:'james',     name:'James',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostSfx:'boost-james',   scenic:'right', isNew:false },
+    { id:'emily',     name:'Emily',     color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostSfx:'boost-emily',   scenic:'right', isNew:false },
+    { id:'toby',      name:'Toby',      color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostSfx:'boost-toby',    scenic:'right', isNew:false },
+    /* 13 new 3D engines from 2025.3.2 */
+    { id:'diesel',    name:'Diesel',    color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'gordon',    name:'Gordon',    color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'hiro',      name:'Hiro',      color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'nia',       name:'Nia',       color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostSfx:'boost-wind',    scenic:'right', isNew:true },
+    { id:'kana',      name:'Kana',      color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'percy',  boost:'Thunder Drive',   boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'kenji',     name:'Kenji',     color:'#78909c', dark:'#37474f', defaultTrack:'thomas', boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true },
+    { id:'bruno',     name:'Bruno',     color:'#d83333', dark:'#881515', defaultTrack:'toby',   boost:'Wheelie Surf',    boostSfx:'boost-water',   scenic:'right', isNew:true },
+    { id:'carly',     name:'Carly',     color:'#f4b400', dark:'#9e6d00', defaultTrack:'james',  boost:'Whirly Wind',     boostSfx:'boost-wind',    scenic:'right', isNew:true },
+    { id:'sandy',     name:'Sandy',     color:'#e040a0', dark:'#8e1c61', defaultTrack:'emily',  boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true },
+    { id:'farona',    name:'Farona',    color:'#f0a500', dark:'#995c00', defaultTrack:'emily',  boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'frederico', name:'Frederico', color:'#2979ff', dark:'#10439f', defaultTrack:'toby',   boost:'Flash Fire',      boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'jiff',      name:'Jiff',      color:'#00acc1', dark:'#006064', defaultTrack:'james',  boost:'Wheelie Surf',    boostSfx:'boost-water',   scenic:'right', isNew:true },
+    { id:'riff',      name:'Riff',      color:'#ec407a', dark:'#9c1949', defaultTrack:'percy',  boost:'Shooting Star',   boostSfx:'boost-star',    scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
-    trackImage:`assets/images/track-${c.id}.jpg`,
+    track: TRACK_BY_ID[c.defaultTrack].name,
+    trackImage: TRACK_BY_ID[c.defaultTrack].trackImage,
     trainImage:`assets/images/train-${c.id}.png`,
     portraitImage:`assets/images/portrait-${c.id}.png`,
     trophyImage:`assets/images/trophy-${c.id}.png`
@@ -21,7 +46,7 @@
 
   const defaults = {
     cogs: 0,
-    trophies: { thomas:0, percy:0, james:0, emily:0, toby:0 },
+    trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
     best: {},
     settings: { music:true, sound:true, motion:true }
   };
@@ -39,7 +64,8 @@
   }
 
   const save = loadSave();
-  const state = { mode:'one', selected:0, p1:0, p2:1, currentScreen:'bootScreen', openingStarted:false };
+  const state = { mode:'one', selected:0, p1:0, p2:1, trackId:'thomas', manualTrack:false, currentScreen:'bootScreen', openingStarted:false };
+  const getTrack = () => TRACK_BY_ID[state.trackId] || TRACKS[0];
   let race = null;
   let requestTrackPrefetch=()=>{};
   let raceFrame = 0;
@@ -85,7 +111,8 @@
     if (!imageCache.has(src)) { const im = new Image(); im.src = src; imageCache.set(src, im); }
     return imageCache.get(src);
   }
-  CHARACTERS.forEach(c => [c.trackImage,c.trainImage,c.portraitImage,c.trophyImage].forEach(image));
+  TRACKS.forEach(t => image(t.trackImage));
+  CHARACTERS.forEach(c => [c.portraitImage].forEach(image));
 
   function showScreen(id) {
     $$('.screen').forEach(el => el.classList.toggle('active', el.id === id));
@@ -95,6 +122,7 @@
   function updateStats() {
     $('#cogTotal').textContent = save.cogs;
     $('#trophyTotal').textContent = Object.values(save.trophies).reduce((a,b) => a + b, 0);
+    const maxEl = $('#trophyMax'); if (maxEl) maxEl.textContent = CHARACTERS.length * 5;
   }
 
   /* Original startup flow recovered from SplashView, TitleView and IntroView. */
@@ -106,7 +134,7 @@
     let finished=false;const finish=()=>{if(finished)return;finished=true;stopOpeningMedia();onDone()};openingVideo.onended=finish;openingVideo.onerror=finish;openingFallback=setTimeout(finish,video.includes('budge-splash')?12000:90000);
     openingVideo.play().catch(finish);if(save.settings.sound)openingAudio.play().catch(()=>{});
   }
-  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected]);sfx('mainmenu-intro',.88)}
+  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());sfx('mainmenu-intro',.88)}
   function showOriginalTitle(){showScreen('titleScreen');titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4','assets/audio/intro-en.mp3',finishOriginalOpening,true),3000)}
   $('#bootStart').addEventListener('click',()=>{if(state.openingStarted)return;state.openingStarted=true;tapSound();playOpeningMovie('assets/video/budge-splash.mp4','assets/audio/budge-splash.mp3',showOriginalTitle,false)});
   $('#skipOpening').addEventListener('click',()=>{tapSound();const done=openingDone;stopOpeningMedia();done?.()});
@@ -127,10 +155,10 @@
     const strip = $('#characterStrip'); strip.innerHTML = '';
     CHARACTERS.forEach((c, index) => {
       const button = document.createElement('button');
-      button.type = 'button'; button.className = 'character-chip'; button.dataset.index = index;
+      button.type = 'button'; button.className = 'character-chip' + (c.isNew ? ' is-new' : ''); button.dataset.index = index;
       button.setAttribute('role','option'); button.setAttribute('aria-label',c.name);
-      button.innerHTML = `<img src="${c.portraitImage}" alt="">`;
-      button.addEventListener('click', () => { state.selected = index; tapSound(); updateCharacterPicker(true); });
+      button.innerHTML = `<img src="${c.portraitImage}" alt="${c.name}">`;
+      button.addEventListener('click', () => { state.selected = index; state.manualTrack = false; tapSound(); updateCharacterPicker(true); });
       strip.append(button);
     });
   }
@@ -138,21 +166,41 @@
 
   function updateCharacterPicker(withVoice = true) {
     const c = CHARACTERS[state.selected];
+    if (!state.manualTrack) state.trackId = c.defaultTrack;
+    const tr = getTrack();
     const card = $('#heroCard'); card.classList.add('switching');
     setTimeout(() => card.classList.remove('switching'), 170);
-    $('#heroTrack').src = c.trackImage; $('#heroTrack').alt = `${c.name}'s ${c.track} track`;
-    $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = c.track.toUpperCase();
+    card.classList.toggle('show-hero-train', Boolean(c.isNew || tr.id !== c.id));
+    $('#heroNewBadge').hidden = !c.isNew;
+    $('#heroTrack').src = tr.trackImage; $('#heroTrack').alt = `${tr.name} track`;
+    $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = tr.name.toUpperCase();
+    $('#trackBtnLabel').textContent = tr.name.toUpperCase();
     $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = c.name;
     $('#heroBoost').textContent = `⚡ ${c.boost.toUpperCase()}`;
-    $('.select-backdrop').style.backgroundImage = `url("${c.trackImage}")`;
+    if (state.mode === 'one') $('#selectKicker').textContent = `ONE PLAYER • ${state.selected + 1} / ${CHARACTERS.length}`;
+    $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     $('.engine-nameplate').style.background = `linear-gradient(100deg,${c.color},${c.dark})`;
-    $$('.character-chip').forEach((chip,i) => { chip.classList.toggle('selected', i === state.selected); chip.setAttribute('aria-selected', i === state.selected); });
+    const chips = $$('.character-chip');
+    chips.forEach((chip,i) => { chip.classList.toggle('selected', i === state.selected); chip.setAttribute('aria-selected', i === state.selected); });
+    chips[state.selected]?.scrollIntoView({ behavior: withVoice ? 'smooth' : 'auto', inline:'center', block:'nearest' });
     const trophyWrap = $('#heroTrophies'); trophyWrap.innerHTML = '';
-    for (let i=0;i<5;i++) { const pip=document.createElement('i'); if(i < save.trophies[c.id]) pip.className='won'; trophyWrap.append(pip); }
-    requestTrackPrefetch(c);if (withVoice) sfx(`select-${c.id}`, .9);
+    const wonCount = save.trophies[c.id] || 0;
+    for (let i=0;i<5;i++) { const pip=document.createElement('i'); if(i < wonCount) pip.className='won'; trophyWrap.append(pip); }
+    requestTrackPrefetch(c, tr); if (withVoice) sfx(`select-${c.id}`, .9);
   }
+  function cycleTrack() {
+    const idx = TRACKS.findIndex(t => t.id === state.trackId);
+    state.trackId = TRACKS[(idx + 1) % TRACKS.length].id;
+    state.manualTrack = true;
+    tapSound();
+    if (state.mode === 'one') updateCharacterPicker(false);
+    else updateTwoPlayerPicker(false);
+  }
+  $('#trackCycleBtn').addEventListener('click', cycleTrack);
+  $('#twoTrackCycleBtn').addEventListener('click', cycleTrack);
   function cycleSelected(delta) {
     state.selected = (state.selected + delta + CHARACTERS.length) % CHARACTERS.length;
+    state.manualTrack = false;
     tapSound(); updateCharacterPicker(true);
   }
   $('.prev-character').addEventListener('click', () => cycleSelected(-1));
@@ -162,9 +210,13 @@
   function updateTwoPlayerPicker(withVoice = false, player = 'p1') {
     if (state.p1 === state.p2) state.p2 = (state.p2 + 1) % CHARACTERS.length;
     const p1 = CHARACTERS[state.p1], p2 = CHARACTERS[state.p2];
+    if (!state.manualTrack) state.trackId = p1.defaultTrack;
+    const tr = getTrack();
     $('#p1Portrait').src = p1.portraitImage; $('#p1Portrait').alt = p1.name; $('#p1Name').textContent = p1.name.toUpperCase();
     $('#p2Portrait').src = p2.portraitImage; $('#p2Portrait').alt = p2.name; $('#p2Name').textContent = p2.name.toUpperCase();
-    requestTrackPrefetch(p1);if (withVoice) sfx(`select-${CHARACTERS[state[player]].id}`, .9);
+    $('#twoTrackLabel').textContent = tr.name.toUpperCase();
+    $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
+    requestTrackPrefetch(p1, tr); if (withVoice) sfx(`select-${CHARACTERS[state[player]].id}`, .9);
   }
   function cyclePlayer(player, delta) {
     const other = player === 'p1' ? 'p2' : 'p1';
@@ -241,7 +293,7 @@
     start(currentRace) {
       if(!this.init())return Promise.resolve(false);this.buildScene(currentRace);this.resize();return this.trackReadyPromise||Promise.resolve(true);
     }
-    prefetch(c){if(!this.init())return;clearTimeout(this.prefetchTimer);this.prefetchTimer=setTimeout(()=>{this.loadTrackPrototype(c).catch(()=>{});this.loadEngine(c).catch(()=>{})},220)}
+    prefetch(c,tr){if(!this.init())return;const track=tr||TRACK_BY_ID[c.defaultTrack]||TRACKS[0];clearTimeout(this.prefetchTimer);this.prefetchTimer=setTimeout(()=>{this.loadTrackPrototype(track).catch(()=>{});this.loadEngine(c).catch(()=>{})},220)}
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
       this.camera=new THREE.PerspectiveCamera(46,1,.1,260);this.camera.position.set(9,8,20);
@@ -249,12 +301,12 @@
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
-      this.buildScenicBackground(currentRace.p1.char);
-      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.p1.char,currentRace.target);
+      this.buildScenicBackground(currentRace.track);
+      const beforeWorld=new Set(this.scene.children);this.buildWorld(currentRace.track,currentRace.target);
       this.syntheticObjects=this.scene.children.filter(o=>!beforeWorld.has(o)&&!this.cogMeshes.includes(o));
       this.addEngine('p1',currentRace.p1.char,-2.45);
       this.addEngine('p2',currentRace.p2.char,2.45);
-      this.trackReadyPromise=this.loadOriginalTrack(currentRace.p1.char,currentRace.target,currentRace.session);
+      this.trackReadyPromise=this.loadOriginalTrack(currentRace.track,currentRace.target,currentRace.session);
     }
     buildScenicBackground(c) {
       const im=image(c.trackImage),apply=()=>{
@@ -328,7 +380,7 @@
       const sceneAtStart=this.scene;
       return this.loadTrackPrototype(c).then(({root,manifest,skybox})=>{
         if(!race||race.session!==session||this.scene!==sceneAtStart)return;
-        if(skybox)this.scene.background=skybox;this.scene.fog=null;const instance=root.clone(true);instance.name=`Original ${c.track} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
+        if(skybox)this.scene.background=skybox;this.scene.fog=null;const instance=root.clone(true);instance.name=`Original ${c.name} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
         const curveFrom=points=>new PolylineRoute(points);
         this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.cameraProfile=manifest.camera||{offset:[16,11.5,15],lookOffset:[1.5,1.2,0],fov:60};this.camera.fov=this.cameraProfile.fov||60;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
@@ -399,8 +451,8 @@
       const glow=new THREE.PointLight(c.color,0,9);glow.position.set(0,2,1);root.add(glow);root.userData={holder,glow};root.position.set(laneX,.18,0);this.scene.add(root);this.trainRoots[key]=root;
       this.loadEngine(c).then(proto=>{
         if(!this.trainRoots[key]||this.trainRoots[key]!==root)return;
-        holder.clear();const instance=proto.clone(true);holder.add(instance);root.userData.eyes=[];root.userData.eyelids=[];
-        instance.traverse(part=>{if(part.userData?.isEye)root.userData.eyes.push(part);if(part.userData?.isEyelid)root.userData.eyelids.push(part)});
+        holder.clear();const instance=proto.clone(true);holder.add(instance);root.userData.eyes=[];root.userData.eyelids=[];root.userData.wheels=[];
+        instance.traverse(part=>{if(part.userData?.isEye)root.userData.eyes.push(part);if(part.userData?.isEyelid)root.userData.eyelids.push(part);if(part.userData?.isWheel)root.userData.wheels.push(part)});
       }).catch(err=>console.warn('Engine model fallback:',c.id,err));
     }
     loadEngine(c) {
@@ -410,7 +462,7 @@
         this.fetchGzipText(`assets/models/${c.id}.obj.gz`).then(text=>this.loader.parse(text)),
         this.loadTrackTexture(`assets/textures3d/${c.id}.jpg`)
       ])).then(([obj,texture])=>{
-        texture.encoding=THREE.sRGBEncoding;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=Math.min(this.mobileGPU?4:8,this.renderer.capabilities.getMaxAnisotropy());
+        texture.encoding=THREE.sRGBEncoding;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=Math.min(this.mobileGPU?4:8,this.renderer.capabilities.getMaxAnisotropy());
         // Unity material is AlphaTest-Diffuse. Lambert lighting and the recovered
         // per-engine tint reproduce that legacy mobile shader more closely than PBR.
         const tint={thomas:0xd9d9d9,james:0xcacaca}[c.id]||0xffffff;
@@ -425,6 +477,9 @@
           }else if(/^EyeLids/i.test(child.name)){
             child.geometry.computeBoundingBox();const lidCenter=child.geometry.boundingBox.getCenter(new THREE.Vector3());
             child.geometry.translate(-lidCenter.x,-lidCenter.y,-lidCenter.z);child.position.copy(lidCenter);child.userData.isEyelid=true;
+          }else if(/^Wheel_\d+/i.test(child.name)){
+            child.geometry.computeBoundingBox();const wCenter=child.geometry.boundingBox.getCenter(new THREE.Vector3());
+            child.geometry.translate(-wCenter.x,-wCenter.y,-wCenter.z);child.position.copy(wCenter);child.userData.isWheel=true;
           }
         });
         // The prefab hierarchy (including the separate left eye, right eye and eyelid
@@ -450,6 +505,7 @@
           root.position.copy(p);root.position.y+=.22;root.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tangent);
           root.userData.holder.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.userData.holder.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003);root.userData.glow.intensity=r.boostFx*7;
           (root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);
+          (root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48});
         });
         const cameraDistance=currentRace.mode==='one'?currentRace.p1.distance:center,t=clamp(cameraDistance/currentRace.target,0,1),a=this.curves.p1.getPointAt(t),b=this.curves.p2.getPointAt(t),focus=a.clone().add(b).multiplyScalar(.5),forward=this.curves.p1.getTangentAt(t).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(forward,up).normalize();
         // Rotate the recovered Unity SideViewCamera offset with the current rail tangent.
@@ -458,7 +514,7 @@
         this.sun.position.copy(focus).add(new THREE.Vector3(-20,30,18));this.sunTarget.position.copy(focus);
         this.camera.position.copy(desired);this.trackCameraReady=true;this.camera.lookAt(look);
       }else{
-        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;root.position.z=-r.distance*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));root.userData.glow.intensity=r.boostFx*7;(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35)});
+        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;root.position.z=-r.distance*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));root.userData.glow.intensity=r.boostFx*7;(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.camera.position.set(9.2,8.2,cz+20);this.camera.lookAt(0,1.7,cz-10);
       }
       this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.collected.has(g.userData.mark);g.rotation.z=time*2.4+i;g.rotation.y=Math.sin(time+i)*.22});
@@ -469,16 +525,16 @@
       this.renderer.render(this.scene,this.camera);
     }
   }
-  const threeRace=new ThreeRaceView($('#threeRace'));requestTrackPrefetch=c=>threeRace.prefetch(c);
+  const threeRace=new ThreeRaceView($('#threeRace'));requestTrackPrefetch=(c,tr)=>threeRace.prefetch(c,tr);
   window.addEventListener('resize',()=>threeRace.resize());
 
   class ThreeResultView {
     constructor(host){this.host=host;this.renderer=null;this.scene=null;this.camera=null;this.model=null;this.eyes=[];this.eyelids=[];this.active=false;this.raf=0}
     init(){if(this.renderer)return;this.renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(threeRace.mobileGPU?1:2,devicePixelRatio||1));this.renderer.shadowMap.enabled=!threeRace.mobileGPU;this.renderer.outputEncoding=THREE.sRGBEncoding;this.host.appendChild(this.renderer.domElement)}
     resize(){if(!this.renderer)return;const r=this.host.getBoundingClientRect();this.renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);if(this.camera){this.camera.aspect=Math.max(1,r.width)/Math.max(1,r.height);this.camera.updateProjectionMatrix()}}
-    start(c){this.init();this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,1,.1,100);this.camera.position.set(7,5.2,10);this.camera.lookAt(0,1.35,0);this.scene.add(new THREE.HemisphereLight(0xe8f8ff,0x3d5431,1.55));const sun=new THREE.DirectionalLight(0xfff1d2,2);sun.position.set(-5,10,8);sun.castShadow=true;this.scene.add(sun);const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.ShadowMaterial({opacity:.24}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;this.scene.add(floor);this.model=null;this.eyes=[];this.eyelids=[];this.active=true;this.resize();$('#resultScreen').classList.remove('result-3d-ready');
-      threeRace.loadEngine(c).then(proto=>{if(!this.active)return;this.model=proto.clone(true);this.model.rotation.y=-.5;this.model.traverse(x=>{if(x.userData?.isEye)this.eyes.push(x);if(x.userData?.isEyelid)this.eyelids.push(x)});this.scene.add(this.model);$('#resultScreen').classList.add('result-3d-ready')}).catch(()=>{});if(!this.raf)this.raf=requestAnimationFrame(t=>this.tick(t))}
-    tick(ms){this.raf=requestAnimationFrame(t=>this.tick(t));if(!this.active||!this.scene||state.currentScreen!=='resultScreen')return;const t=ms/1000;if(this.model){this.model.position.y=.08+Math.sin(t*2.2)*.08;this.model.rotation.y=-.5+Math.sin(t*.8)*.08;this.eyes.forEach((e,i)=>{e.rotation.y=Math.sin(t*.9+i)*.09;e.rotation.z=Math.sin(t*.55+i)*.025});const p=t%3.8,b=p<.15?Math.sin(p/.15*Math.PI):0;this.eyelids.forEach(l=>l.scale.y=1+b*1.35)}this.renderer.render(this.scene,this.camera)}
+    start(c){this.init();this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,1,.1,100);this.camera.position.set(7,5.2,10);this.camera.lookAt(0,1.35,0);this.scene.add(new THREE.HemisphereLight(0xe8f8ff,0x3d5431,1.55));const sun=new THREE.DirectionalLight(0xfff1d2,2);sun.position.set(-5,10,8);sun.castShadow=true;this.scene.add(sun);const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.ShadowMaterial({opacity:.24}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;this.scene.add(floor);this.model=null;this.eyes=[];this.eyelids=[];this.wheels=[];this.active=true;this.resize();$('#resultScreen').classList.remove('result-3d-ready');
+      threeRace.loadEngine(c).then(proto=>{if(!this.active)return;this.model=proto.clone(true);const sz=new THREE.Box3().setFromObject(this.model).getSize(new THREE.Vector3());const fit=Math.min(1,7.4/Math.max(sz.x,sz.y*1.5,sz.z,1));this.model.scale.setScalar(fit);this.model.rotation.y=-.5;this.model.traverse(x=>{if(x.userData?.isEye)this.eyes.push(x);if(x.userData?.isEyelid)this.eyelids.push(x);if(x.userData?.isWheel)this.wheels.push(x)});this.scene.add(this.model);$('#resultScreen').classList.add('result-3d-ready')}).catch(()=>{});if(!this.raf)this.raf=requestAnimationFrame(t=>this.tick(t))}
+    tick(ms){this.raf=requestAnimationFrame(t=>this.tick(t));if(!this.active||!this.scene||state.currentScreen!=='resultScreen')return;const t=ms/1000;if(this.model){this.model.position.y=.08+Math.sin(t*2.2)*.08;this.model.rotation.y=-.5+Math.sin(t*.8)*.08;this.eyes.forEach((e,i)=>{e.rotation.y=Math.sin(t*.9+i)*.09;e.rotation.z=Math.sin(t*.55+i)*.025});const p=t%3.8,b=p<.15?Math.sin(p/.15*Math.PI):0;this.eyelids.forEach(l=>l.scale.y=1+b*1.35);this.wheels.forEach(w=>w.rotation.z+=.025)}this.renderer.render(this.scene,this.camera)}
     stop(){this.active=false;$('#resultScreen').classList.remove('result-3d-ready')}
   }
   const result3D=new ThreeResultView($('#resultThree'));window.addEventListener('resize',()=>result3D.resize());
@@ -508,9 +564,9 @@
 
   function startRace() {
     result3D.stop();clearCountdown(); raceSession++; const session=raceSession;
-    const opponentIndex = state.mode === 'one' ? (state.p1 + 1 + Math.floor(Math.random()*3)) % CHARACTERS.length : state.p2;
+    const opponentIndex = state.mode === 'one' ? (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length : state.p2;
     race = {
-      session, mode:state.mode, p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
+      session, mode:state.mode, track:getTrack(), p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
       target:720, running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
       cogs:0, cogMarks:[180,405,625], collected:new Set(), particles:[], lastAccelSound:0, winner:null
     };
@@ -553,7 +609,7 @@
     if(!race?.running||race.paused||race.over)return;
     const r=race[who];if(!r||!r.human||!r.boostReady)return;
     r.acceleration+=18;r.boostReady=false;r.boostCooldown=3;r.boostFx=.7;
-    sfx('boost',.72);sfx(`boost-${r.char.id}`,.88);announce(`${r.char.name.toUpperCase()} — ${r.char.boost.toUpperCase()}!`,1150);
+    sfx('boost',.72);if(r.char.boostSfx)sfx(r.char.boostSfx,.88);announce(`${r.char.name.toUpperCase()} — ${r.char.boost.toUpperCase()}!`,1150);
     const flash=document.createElement('i');flash.className='boost-flash';$('#raceScreen').append(flash);setTimeout(()=>flash.remove(),500);
     updateRaceControls();
   }
@@ -653,7 +709,7 @@
   }
 
   function drawRace(time) {
-    if(!canvasW||!canvasH)resizeCanvas();const c=race.p1.char,bg=image(c.trackImage);
+    if(!canvasW||!canvasH)resizeCanvas();const c=race.p1.char,bg=image(race.track.trackImage);
     ctx.fillStyle='#75c8ee';ctx.fillRect(0,0,canvasW,canvasH);
     if(bg.complete&&bg.naturalWidth){
       const sx=bg.naturalWidth*.22,sw=bg.naturalWidth*.68;
@@ -692,11 +748,11 @@
     if(!race)return;clearCountdown();const humanWon=race.winner==='p1',winner=race[race.winner],c=winner.char;
     const key=race.p1.char.id;
     if(race.mode==='one'){
-      if(humanWon){save.trophies[key]=Math.min(5,save.trophies[key]+1);save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed)}
+      if(humanWon){save.trophies[key]=Math.min(5,(save.trophies[key]||0)+1);save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed)}
       save.cogs+=race.cogs;
     } else save.cogs+=race.cogs;
     storeSave();updateStats();
-    $('#resultScreen').style.backgroundImage=`url("${race.p1.char.trackImage}")`;
+    $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
     $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
     if(race.mode==='one'){

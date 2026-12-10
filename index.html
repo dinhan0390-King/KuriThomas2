@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Go Go Thomas">
-  <title>Go Go Thomas! — Web Preservation Port</title>
+  <meta name="apple-mobile-web-app-title" content="KuriThomas">
+  <title>KuriThomas — Go Go Thomas!</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
   <link rel="icon" href="assets/images/app-icon-192.png">
@@ -47,7 +47,7 @@
             <img src="assets/images/two-player-button.png" alt="2 Players">
           </button>
         </div>
-        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> COGS</span><span>🏆 <b id="trophyTotal">0</b>/25 TROPHIES</span></div>
+        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> COGS</span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">90</span> TROPHIES</span></div>
       </div>
       <img class="menu-engine" src="assets/images/train-thomas.png" alt="Thomas">
     </section>
@@ -65,8 +65,10 @@
         <article class="hero-card" id="heroCard">
           <img id="heroTrack" src="assets/images/track-thomas.jpg" alt="Thomas's countryside track">
           <div class="card-gloss"></div>
+          <span id="heroNewBadge" class="new-badge" hidden>★ NEW 2025</span>
           <div class="engine-nameplate"><span id="heroName">THOMAS</span><small id="heroTrackName">SODOR COUNTRYSIDE</small></div>
           <img id="heroTrain" class="hero-train" src="assets/images/train-thomas.png" alt="Thomas">
+          <button id="trackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="trackBtnLabel">SODOR COUNTRYSIDE</span> ↻</button>
           <div id="heroBoost" class="boost-label">⚡ STEAM BOOST</div>
         </article>
         <button class="carousel-arrow next-character" type="button" aria-label="Next engine">›</button>
@@ -95,6 +97,7 @@
             <small>ENTER / L TO STEAM</small>
           </article>
         </div>
+        <button id="twoTrackCycleBtn" class="track-cycle-btn two-track-btn" type="button" aria-label="Change race track">🗺 <span id="twoTrackLabel">SODOR COUNTRYSIDE</span> ↻</button>
         <button id="twoPlayerGo" class="big-go two-go" type="button"><img src="assets/images/go-button.png" alt=""><span>GO!</span></button>
       </div>
     </section>
