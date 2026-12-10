@@ -1,4 +1,5 @@
-const CACHE = 'kuri-thomas-v12';
+const CACHE_PREFIX = 'kuri-thomas-2-';
+const CACHE = 'kuri-thomas-2-v1';
 const SHELL = [
   './', './index.html', './styles.css', './game.js', './manifest.webmanifest',
   './assets/offline-manifest.json',
@@ -8,7 +9,7 @@ const SHELL = [
 ];
 const CORE_RE = /\/($|index\.html$|styles\.css$|game\.js$|manifest\.webmanifest$|assets\/offline-manifest\.json$)/i;
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
-self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -17,13 +18,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request, { cache: 'no-cache' }).then(response => {
       if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }
       return response;
-    }).catch(() => caches.match(request).then(c => c || caches.match('./index.html') || new Response('', { status: 503, statusText: 'Offline' }))));
+    }).catch(() => caches.open(CACHE).then(cache => cache.match(request).then(c => c || cache.match('./index.html') || new Response('', { status: 503, statusText: 'Offline' })))));
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(request).then(cached => cached || fetch(request).then(response => {
     if (response.ok && !request.headers.has('range')) {
-      const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy));
+      const copy = response.clone(); cache.put(request, copy);
     }
     return response;
-  }).catch(() => new Response('', { status: 503, statusText: 'Offline' }))));
+  }).catch(() => new Response('', { status: 503, statusText: 'Offline' })))));
 });

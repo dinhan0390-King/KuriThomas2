@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-v12';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v1';
 
   const I18N = {
     vi: {
@@ -206,7 +206,7 @@
 
   function loadSave() {
     try {
-      const saved = JSON.parse(localStorage.getItem('gogo-thomas-web-v1') || '{}');
+      const saved = JSON.parse(localStorage.getItem('kurithomas-2-v1') || '{}');
       const mergedSettings = { ...defaults.settings, ...(saved.settings || {}) };
       mergedSettings.cameraMode = mergedSettings.cameraMode === 'wide' ? 'wide' : 'chase';
       return {
@@ -232,7 +232,7 @@
   let countdownTimers = [];
 
   function storeSave() {
-    try { localStorage.setItem('gogo-thomas-web-v1', JSON.stringify(save)); } catch (_) {}
+    try { localStorage.setItem('kurithomas-2-v1', JSON.stringify(save)); } catch (_) {}
   }
 
   /* Audio from the original APK */

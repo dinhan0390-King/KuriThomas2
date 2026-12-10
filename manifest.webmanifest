@@ -1,7 +1,8 @@
 {
-  "name": "KuriThomas — Go Go Thomas!",
-  "short_name": "KuriThomas",
-  "description": "Offline-capable Go Go Thomas web edition for Kuri with 18 3D engines.",
+  "id": "./",
+  "name": "KuriThomas 2 — Go Go Thomas!",
+  "short_name": "KuriThomas 2",
+  "description": "KuriThomas 2 sandbox edition for testing new ideas offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
