@@ -1,0 +1,9 @@
+﻿# Keep large original Android APK/XAPK/OBB locally for asset extraction (not needed by web app)
+*.apk
+*.xapk
+*.obb
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
