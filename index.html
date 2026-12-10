@@ -52,7 +52,7 @@
           <span class="free-copy"><strong id="freeModeTitle">LÁI TỰ DO (FREE DRIVE)</strong><small id="freeModeSub">Ngắm cảnh, đổi thời tiết, kéo toa & nhặt bánh răng!</small></span>
           <span class="free-go">▶</span>
         </button>
-        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span><span id="raceQuotaPill">🚂 <b id="raceQuotaCount">0</b>/<span id="raceQuotaLimit">5</span> <span id="statRacesLabel">TRẬN</span></span></div>
+        <div class="menu-stats"><span>🔓 <b id="unlockedTotal">1</b>/<span id="unlockedMax">22</span> <span id="statTrainsLabel">TÀU</span></span><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span><span id="raceQuotaPill">🚂 <b id="raceQuotaCount">0</b>/<span id="raceQuotaLimit">5</span> <span id="statRacesLabel">TRẬN</span></span></div>
         <div class="home-actions">
           <button id="homeGarageBtn" class="garage-open-btn" type="button"><span id="homeGarageLabel">🔧 XƯỞNG NÂNG CẤP</span> <span class="upgrade-dot" hidden>●</span></button>
           <button id="homeOfflineBtn" class="offline-quick-btn" type="button"><span id="homeOfflineLabel">📥 OFFLINE</span></button>
@@ -80,7 +80,9 @@
           <span id="heroNewBadge" class="new-badge" hidden>★ NEW 2025</span>
           <div class="engine-nameplate"><span id="heroName">THOMAS</span><small id="heroTrackName">SODOR COUNTRYSIDE</small></div>
           <img id="heroTrain" class="hero-train" src="assets/images/train-thomas.png" alt="Thomas">
-          <div class="hero-pills">
+          <div id="starterBanner" class="starter-banner" hidden>🎁 CHỌN 1 BẠN LÀM TÀU ĐẦU TIÊN — THẮNG 21 BẠN CÒN LẠI ĐỂ MỞ KHÓA HẾT!</div>
+          <div id="heroPills" class="hero-pills">
+            <button id="rivalChallengeBtn" class="track-cycle-btn rival-pill" type="button" aria-label="Choose locked rival to challenge" hidden><img id="rivalMiniImg" src="assets/images/portrait-percy.png" alt=""><span id="rivalBtnLabel">🎯 THÁCH ĐẤU: 🔒 PERCY</span> ↻</button>
             <button id="trackCycleBtn" class="track-cycle-btn" type="button" aria-label="Change race track">🗺 <span id="trackBtnLabel">SODOR COUNTRYSIDE</span> ↻</button>
             <button id="weatherCycleBtn" class="track-cycle-btn weather-pill" type="button" aria-label="Change weather">☀️ NẮNG ĐẸP</button>
             <button id="diffCycleBtn" class="track-cycle-btn pref-pill" type="button" aria-label="Change AI difficulty">⚡ NORMAL</button>
@@ -175,6 +177,11 @@
         <img id="resultTrain" class="result-train" src="assets/images/train-thomas.png" alt="Thomas">
         <div class="podium-glow"></div>
         <img id="resultTrophy" class="result-trophy" src="assets/images/trophy-thomas.png" alt="Gold Thomas trophy">
+        <div id="resultUnlockBanner" class="result-unlock-banner" hidden>
+          <img id="unlockBannerImg" src="assets/images/portrait-percy.png" alt="">
+          <span id="unlockBannerText">🎉 MỞ KHÓA TÀU MỚI: PERCY! (2/22)</span>
+          <button id="driveUnlockedBtn" class="unlock-drive-btn" type="button">🚂 LÁI NGAY!</button>
+        </div>
         <p id="resultSummary">A brilliant race!</p>
         <div class="result-stats"><span><span id="resTimeLabel">THỜI GIAN</span> <b id="resultTime">0:00</b></span><span><span id="resCogsLabel">BÁNH RĂNG</span> <b id="resultCogs">+0</b></span></div>
         <div class="result-actions">
@@ -218,6 +225,10 @@
               <button id="savePinBtn" class="lang-pill green-pill" type="button">💾 ĐỔI PIN</button>
             </div>
             <button id="resetQuotaBtn" class="wide-button yellow compact-btn" type="button">↻ ĐẶT LẠI 0/5 TRẬN</button>
+            <div class="parent-unlock-row">
+              <button id="resetUnlocksBtn" class="wide-button red compact-btn" type="button">↻ CHƠI LẠI TỪ 1 TÀU</button>
+              <button id="unlockAllBtn" class="wide-button green compact-btn" type="button">🔓 MỞ HẾT 22 TÀU</button>
+            </div>
             <small id="parentAdminMsg" class="parent-msg"></small>
           </div>
         </div>

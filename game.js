@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v10';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v11';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -18,7 +18,7 @@
       bootStart: 'CHÀO KURI! BẤM ĐỂ CHƠI',
       homeEyebrow: 'CHÀO KURI! SẴN SÀNG ĐUA NÀO!',
       homeTitle: 'CHỌN CHẾ ĐỘ ĐUA',
-      cogs: 'BÁNH RĂNG', trophies: 'CÚP', races: 'TRẬN',
+      cogs: 'BÁNH RĂNG', trophies: 'CÚP', races: 'TRẬN', trains: 'TÀU',
       homeGarage: '🔧 XƯỞNG NÂNG CẤP',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
       onePlayer: '1 NGƯỜI CHƠI', twoPlayers: '2 NGƯỜI CHƠI', freePlayer: '🎄 LÁI TỰ DO GIÁNG SINH',
@@ -122,13 +122,31 @@
       resetQuotaBtn: n => `↻ ĐẶT LẠI 0/${n} TRẬN`,
       pinFormatErr: 'Mã PIN phải gồm đúng 4 chữ số (0-9).',
       pinSavedOk: '✅ Đã đổi mã PIN phụ huynh thành công!',
-      quotaResetOk: '✅ Đã đặt lại bộ đếm lượt đua về 0!'
+      quotaResetOk: '✅ Đã đặt lại bộ đếm lượt đua về 0!',
+      starterKicker: (i, n) => `🎁 KHỞI ĐẦU • CHỌN 1 / ${n} ĐẦU TÀU (${i}/${n})`,
+      starterTitle: 'CHỌN TÀU ĐẦU TIÊN CỦA KURI!',
+      starterBanner: '🎁 CHỌN 1 BẠN LÀM TÀU ĐẦU TIÊN — THẮNG 21 BẠN CÒN LẠI ĐỂ MỞ KHÓA HẾT!',
+      starterGo: 'CHỌN!',
+      starterChosenToast: (name, n) => `🎉 Kuri đã chọn ${name} làm tàu đầu tiên (1/${n})! Thắng các bạn khác để mở khóa hết nhé!`,
+      rivalPill: name => `🎯 THÁCH ĐẤU: 🔒 ${name}`,
+      allUnlockedPill: n => `👑 ĐÃ MỞ ĐỦ ${n}/${n} TÀU!`,
+      lockedChallengeToast: name => `🎯 Đã chọn ${name} làm đối thủ! Thắng trận để mở khóa ${name} nhé!`,
+      lockedFreeToast: name => `🔒 Thắng ${name} ở chế độ 1 Người Chơi để mở khóa ${name} nhé!`,
+      onlyOneTrainToast: '🔒 Kuri mới có 1 tàu — Thắng đối thủ để mở khóa thêm bạn mới nhé!',
+      unlockNewBanner: (name, cnt, max) => `🎉 MỞ KHÓA TÀU MỚI: ${name.toUpperCase()}! (${cnt}/${max})`,
+      unlockAllBanner: max => `👑 CHÚC MỪNG KURI! ĐÃ MỞ KHÓA ĐỦ ${max}/${max} TÀU!`,
+      driveNowBtn: '🚂 LÁI NGAY!',
+      rematchHint: name => ` 💪 Cố lên! Thắng ${name} để mở khóa bạn ấy nhé!`,
+      resetUnlocksBtn: '↻ CHƠI LẠI TỪ 1 TÀU',
+      unlockAllBtn: n => `🔓 MỞ HẾT ${n} TÀU`,
+      resetUnlocksOk: '✅ Đã đặt lại về 0 tàu — Kuri hãy chọn 1 tàu đầu tiên nhé!',
+      unlockAllOk: n => `✅ Đã mở khóa toàn bộ ${n}/${n} đầu tàu!`
     },
     en: {
       bootStart: 'HI KURI! TAP TO PLAY',
       homeEyebrow: 'HI KURI! FULL STEAM AHEAD!',
       homeTitle: 'CHOOSE A RACE',
-      cogs: 'COGS', trophies: 'TROPHIES', races: 'RACES',
+      cogs: 'COGS', trophies: 'TROPHIES', races: 'RACES', trains: 'TRAINS',
       homeGarage: '🔧 GARAGE UPGRADES',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
       onePlayer: 'ONE PLAYER', twoPlayers: 'TWO PLAYERS', freePlayer: '🎄 CHRISTMAS FREE DRIVE',
@@ -232,7 +250,25 @@
       resetQuotaBtn: n => `↻ RESET TO 0/${n} RACES`,
       pinFormatErr: 'PIN must be exactly 4 digits (0-9).',
       pinSavedOk: '✅ Parent PIN updated!',
-      quotaResetOk: '✅ Race counter reset to 0!'
+      quotaResetOk: '✅ Race counter reset to 0!',
+      starterKicker: (i, n) => `🎁 START • PICK 1 OF ${n} ENGINES (${i}/${n})`,
+      starterTitle: 'PICK YOUR FIRST ENGINE!',
+      starterBanner: '🎁 PICK 1 STARTER ENGINE — BEAT THE OTHER 21 FRIENDS TO UNLOCK ALL!',
+      starterGo: 'PICK!',
+      starterChosenToast: (name, n) => `🎉 ${name} is your first engine (1/${n})! Beat rivals to unlock the rest!`,
+      rivalPill: name => `🎯 CHALLENGE: 🔒 ${name}`,
+      allUnlockedPill: n => `👑 ALL ${n}/${n} UNLOCKED!`,
+      lockedChallengeToast: name => `🎯 ${name} set as next rival! Beat ${name} to unlock!`,
+      lockedFreeToast: name => `🔒 Beat ${name} in 1-Player mode to unlock!`,
+      onlyOneTrainToast: '🔒 You have 1 engine — win a race to unlock new friends!',
+      unlockNewBanner: (name, cnt, max) => `🎉 NEW ENGINE UNLOCKED: ${name.toUpperCase()}! (${cnt}/${max})`,
+      unlockAllBanner: max => `👑 AMAZING KURI! ALL ${max}/${max} ENGINES UNLOCKED!`,
+      driveNowBtn: '🚂 DRIVE NOW!',
+      rematchHint: name => ` 💪 Keep trying! Beat ${name} to unlock!`,
+      resetUnlocksBtn: '↻ RESTART FROM 1 ENGINE',
+      unlockAllBtn: n => `🔓 UNLOCK ALL ${n}`,
+      resetUnlocksOk: '✅ Reset roster — pick 1 starter engine!',
+      unlockAllOk: n => `✅ Unlocked all ${n}/${n} engines!`
     }
   };
 
@@ -318,6 +354,8 @@
   const LOCK_DURATION_OPTIONS = [30, 60, 120];
   const defaults = {
     cogs: 0,
+    unlocked: [],
+    starterPicked: false,
     trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
     best: {},
     upgrades: { start:1, steam:1, boost:1 },
@@ -361,8 +399,13 @@
         mergedParent.locked = true;
         mergedParent.lockedUntil = Date.now() + mergedParent.lockMinutes * 60000;
       }
+      const validCharIds = new Set(CHARACTERS.map(c => c.id));
+      const mergedUnlocked = [...new Set((Array.isArray(saved.unlocked) ? saved.unlocked : []).filter(id => validCharIds.has(id)))];
+      const starterPicked = Boolean(saved.starterPicked && mergedUnlocked.length > 0);
       return {
         ...defaults, ...saved,
+        unlocked: starterPicked ? mergedUnlocked : [],
+        starterPicked,
         trophies: { ...defaults.trophies, ...(saved.trophies || {}) },
         upgrades: { ...defaults.upgrades, ...(saved.upgrades || {}) },
         decor: mergedDecor,
@@ -377,7 +420,34 @@
   const save = loadSave();
   const L = key => (I18N[save.settings.lang] || I18N.vi)[key] ?? I18N.en[key] ?? key;
   const trackLabel = tr => L(`track_${tr.id}`) || tr.name;
-  const state = { mode:'one', selected:0, p1:0, p2:1, trackId:'thomas', manualTrack:false, currentScreen:'bootScreen', openingStarted:false };
+  const state = { mode:'one', selected:0, p1:0, p2:1, challenger:null, starterPicking:false, pendingMode:null, lastUnlockedIdx:null, trackId:'thomas', manualTrack:false, currentScreen:'bootScreen', openingStarted:false };
+  const isEngineUnlocked = id => save.unlocked.includes(id);
+  const getUnlockedIndices = () => CHARACTERS.map((c, i) => i).filter(i => save.unlocked.includes(CHARACTERS[i].id));
+  const getLockedIndices = (excludeIdx = -1) => CHARACTERS.map((c, i) => i).filter(i => !save.unlocked.includes(CHARACTERS[i].id) && i !== excludeIdx);
+  function ensureValidDriver() {
+    if (!save.starterPicked) return;
+    const pool = getUnlockedIndices();
+    if (!pool.length) return;
+    if (!pool.includes(state.selected)) state.selected = pool[0];
+    if (!pool.includes(state.p1)) state.p1 = pool[0];
+    if (!pool.includes(state.p2)) state.p2 = pool.length > 1 ? pool.find(i => i !== state.p1) : pool[0];
+  }
+  function ensureValidChallenger() {
+    const locked = getLockedIndices(state.p1);
+    if (!locked.length) { state.challenger = null; return null; }
+    if (state.challenger === null || !locked.includes(state.challenger)) {
+      state.challenger = locked[Math.floor(Math.random() * locked.length)];
+    }
+    return state.challenger;
+  }
+  function unlockEngine(id) {
+    if (save.unlocked.includes(id)) return false;
+    save.unlocked.push(id);
+    storeSave();
+    return true;
+  }
+  ensureValidDriver();
+  ensureValidChallenger();
   const getTrack = () => TRACK_BY_ID[state.trackId] || TRACKS[0];
   let race = null;
   let requestTrackPrefetch=()=>{};
@@ -445,6 +515,8 @@
 
   function updateStats() {
     $('#cogTotal').textContent = save.cogs;
+    if ($('#unlockedTotal')) $('#unlockedTotal').textContent = save.unlocked.length;
+    if ($('#unlockedMax')) $('#unlockedMax').textContent = CHARACTERS.length;
     $('#trophyTotal').textContent = Object.values(save.trophies).reduce((a,b) => a + b, 0);
     const maxEl = $('#trophyMax'); if (maxEl) maxEl.textContent = CHARACTERS.length * 5;
     const pl = save.parentLock;
@@ -467,7 +539,43 @@
     let finished=false;const finish=()=>{if(finished)return;finished=true;stopOpeningMedia();onDone()};openingVideo.onended=finish;openingVideo.onerror=finish;openingFallback=setTimeout(finish,video.includes('budge-splash')?12000:90000);
     openingVideo.play().catch(finish);if(save.settings.sound)openingAudio.play().catch(()=>{});
   }
-  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85);if(isBreakLocked())openBreakModal()}
+  function openStarterPicker(nextMode = null) {
+    state.starterPicking = true;
+    state.pendingMode = nextMode;
+    state.mode = 'one';
+    $('#onePlayerPicker').hidden = false;
+    $('#twoPlayerPicker').hidden = true;
+    if ($('#heroPills')) $('#heroPills').hidden = true;
+    if ($('#starterBanner')) { $('#starterBanner').hidden = false; $('#starterBanner').textContent = L('starterBanner'); }
+    if ($('#selectTitle')) $('#selectTitle').textContent = L('starterTitle');
+    $('#onePlayerGo').classList.add('starter-go');
+    $('#oneGoLabel').textContent = L('starterGo');
+    $('.back-to-mode').hidden = !nextMode;
+    updateCharacterPicker(false);
+    showScreen('selectScreen');
+  }
+  function enterModeSelect(mode) {
+    if (!save.starterPicked) { openStarterPicker(mode); return; }
+    state.starterPicking = false;
+    state.pendingMode = null;
+    state.mode = mode;
+    ensureValidDriver();
+    ensureValidChallenger();
+    const isTwo = state.mode === 'two', isFree = state.mode === 'free';
+    if ($('#selectTitle')) $('#selectTitle').textContent = L('selectTitle');
+    $('#selectKicker').textContent = isTwo ? L('twoPlayers') : (isFree ? L('freePlayer') : L('onePlayer'));
+    $('#onePlayerPicker').hidden = isTwo;
+    $('#twoPlayerPicker').hidden = !isTwo;
+    if ($('#heroPills')) $('#heroPills').hidden = false;
+    if ($('#starterBanner')) $('#starterBanner').hidden = true;
+    $('#onePlayerGo').classList.remove('starter-go');
+    $('.back-to-mode').hidden = false;
+    $('#diffCycleBtn').hidden = isFree;
+    $('#lapCycleBtn').hidden = isFree;
+    $('#oneGoLabel').textContent = isFree ? L('freeGo') : L('go');
+    updateCharacterPicker(false); updateTwoPlayerPicker(false); showScreen('selectScreen');
+  }
+  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();if(!save.starterPicked){openStarterPicker(null);}else{showScreen('modeScreen');}requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85);if(isBreakLocked())openBreakModal()}
   function showOriginalTitle(){showScreen('titleScreen');titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4','assets/audio/intro-en.mp3',finishOriginalOpening,true),3000)}
   $('#bootStart').addEventListener('click',()=>{
     if(state.openingStarted)return;state.openingStarted=true;tapSound();
@@ -479,17 +587,9 @@
   /* Main navigation */
   $$('.mode-card').forEach(button => button.addEventListener('click', () => {
     tapSound();
-    state.mode = button.dataset.mode;
-    const isTwo = state.mode === 'two', isFree = state.mode === 'free';
-    $('#selectKicker').textContent = isTwo ? L('twoPlayers') : (isFree ? L('freePlayer') : L('onePlayer'));
-    $('#onePlayerPicker').hidden = isTwo;
-    $('#twoPlayerPicker').hidden = !isTwo;
-    $('#diffCycleBtn').hidden = isFree;
-    $('#lapCycleBtn').hidden = isFree;
-    $('#oneGoLabel').textContent = isFree ? L('freeGo') : L('go');
-    updateCharacterPicker(false); updateTwoPlayerPicker(false); showScreen('selectScreen');
+    enterModeSelect(button.dataset.mode);
   }));
-  $('.back-to-mode').addEventListener('click', () => { tapSound(); showScreen('modeScreen'); });
+  $('.back-to-mode').addEventListener('click', () => { tapSound(); state.starterPicking = false; state.pendingMode = null; showScreen('modeScreen'); });
 
   /* Character selection */
   function buildCharacterStrip() {
@@ -498,14 +598,58 @@
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'character-chip' + (c.isNew ? ' is-new' : ''); button.dataset.index = index;
       button.setAttribute('role','option'); button.setAttribute('aria-label',c.name);
-      button.innerHTML = `<img src="${c.portraitImage}" alt="${c.name}">`;
-      button.addEventListener('click', () => { state.selected = index; state.manualTrack = false; tapSound(); updateCharacterPicker(true); });
+      button.innerHTML = `<img src="${c.portraitImage}" alt="${c.name}"><span class="lock-badge" aria-hidden="true">🔒</span>`;
+      button.addEventListener('click', () => {
+        if (!state.starterPicking && !isEngineUnlocked(c.id)) {
+          tapSound();
+          if (state.mode === 'one') {
+            state.challenger = index;
+            updateCharacterPicker(false);
+            showToast(L('lockedChallengeToast')(c.name), 2600);
+          } else {
+            showToast(L('lockedFreeToast')(c.name), 2600);
+          }
+          return;
+        }
+        state.selected = index; state.p1 = index; state.manualTrack = false; tapSound(); updateCharacterPicker(true);
+      });
       strip.append(button);
     });
   }
   buildCharacterStrip();
 
+  function syncRivalPill() {
+    const btn = $('#rivalChallengeBtn'); if (!btn) return;
+    if (state.starterPicking || state.mode !== 'one') { btn.hidden = true; return; }
+    btn.hidden = false;
+    const chal = ensureValidChallenger();
+    const img = $('#rivalMiniImg'), lbl = $('#rivalBtnLabel');
+    if (chal === null) {
+      btn.classList.add('all-unlocked');
+      if (img) img.hidden = true;
+      if (lbl) lbl.textContent = L('allUnlockedPill')(CHARACTERS.length);
+    } else {
+      const rc = CHARACTERS[chal];
+      btn.classList.remove('all-unlocked');
+      if (img) { img.hidden = false; img.src = rc.portraitImage; img.alt = rc.name; }
+      if (lbl) lbl.textContent = L('rivalPill')(rc.name.toUpperCase());
+    }
+  }
+  $('#rivalChallengeBtn')?.addEventListener('click', () => {
+    if (state.starterPicking || state.mode !== 'one') return;
+    const locked = getLockedIndices(state.p1);
+    if (!locked.length) { tapSound(); showToast(L('allUnlockedPill')(CHARACTERS.length), 2200); return; }
+    const curPos = locked.indexOf(state.challenger);
+    state.challenger = locked[(curPos + 1) % locked.length];
+    tapSound();
+    updateCharacterPicker(false);
+    const rc = CHARACTERS[state.challenger];
+    sfx(`select-${rc.id}`, .85);
+    showToast(L('lockedChallengeToast')(rc.name), 2300);
+  });
+
   function updateCharacterPicker(withVoice = true) {
+    if (!state.starterPicking) ensureValidDriver();
     const c = CHARACTERS[state.selected];
     if (!state.manualTrack) state.trackId = c.defaultTrack;
     const tr = getTrack();
@@ -520,11 +664,29 @@
     $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = c.name;
     const bs = BOOST_STYLES[c.boostType] || BOOST_STYLES.fire;
     $('#heroBoost').textContent = `${bs.icon} ${c.boost.toUpperCase()} • ${L('tip_' + (c.boostType || 'fire'))}`;
-    if (state.mode === 'one' || state.mode === 'free') $('#selectKicker').textContent = `${state.mode === 'free' ? L('freePlayer') : L('onePlayer')} • ${state.selected + 1} / ${CHARACTERS.length}`;
+    if (state.starterPicking) {
+      $('#selectKicker').textContent = L('starterKicker')(state.selected + 1, CHARACTERS.length);
+      if ($('#selectTitle')) $('#selectTitle').textContent = L('starterTitle');
+      if ($('#starterBanner')) $('#starterBanner').textContent = L('starterBanner');
+      $('#oneGoLabel').textContent = L('starterGo');
+    } else if (state.mode === 'one' || state.mode === 'free') {
+      $('#selectKicker').textContent = `${state.mode === 'free' ? L('freePlayer') : L('onePlayer')} • 🔓 ${save.unlocked.length}/${CHARACTERS.length} ${L('trains')}`;
+    }
+    syncRivalPill();
     $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     $('.engine-nameplate').style.background = `linear-gradient(100deg,${c.color},${c.dark})`;
     const chips = $$('.character-chip');
-    chips.forEach((chip,i) => { chip.classList.toggle('selected', i === state.selected); chip.setAttribute('aria-selected', i === state.selected); });
+    chips.forEach((chip,i) => {
+      const ch = CHARACTERS[i];
+      const locked = !state.starterPicking && !isEngineUnlocked(ch.id);
+      const isRival = !state.starterPicking && state.mode === 'one' && i === state.challenger && locked;
+      chip.classList.toggle('selected', i === state.selected);
+      chip.classList.toggle('is-locked', locked);
+      chip.classList.toggle('is-rival', isRival);
+      const badge = $('.lock-badge', chip);
+      if (badge) badge.textContent = isRival ? '🎯' : '🔒';
+      chip.setAttribute('aria-selected', i === state.selected);
+    });
     chips[state.selected]?.scrollIntoView({ behavior: withVoice ? 'smooth' : 'auto', inline:'center', block:'nearest' });
     const trophyWrap = $('#heroTrophies'); trophyWrap.innerHTML = '';
     const wonCount = save.trophies[c.id] || 0;
@@ -591,16 +753,62 @@
   $('#twoWeatherCycleBtn')?.addEventListener('click', cycleWeather);
   $('#weatherButton')?.addEventListener('click', cycleWeather);
   function cycleSelected(delta) {
-    state.selected = (state.selected + delta + CHARACTERS.length) % CHARACTERS.length;
+    if (state.starterPicking) {
+      state.selected = (state.selected + delta + CHARACTERS.length) % CHARACTERS.length;
+      state.manualTrack = false;
+      tapSound(); updateCharacterPicker(true);
+      return;
+    }
+    const pool = getUnlockedIndices();
+    if (pool.length <= 1) {
+      tapSound();
+      showToast(L('onlyOneTrainToast'), 2400);
+      return;
+    }
+    const pos = Math.max(0, pool.indexOf(state.selected));
+    state.selected = pool[(pos + delta + pool.length) % pool.length];
+    state.p1 = state.selected;
     state.manualTrack = false;
     tapSound(); updateCharacterPicker(true);
   }
   $('.prev-character').addEventListener('click', () => cycleSelected(-1));
   $('.next-character').addEventListener('click', () => cycleSelected(1));
-  $('#onePlayerGo').addEventListener('click', () => { tapSound(); state.p1 = state.selected; launchWithOptionalQuiz(); });
+  $('#onePlayerGo').addEventListener('click', () => {
+    tapSound();
+    if (state.starterPicking) {
+      const chosen = CHARACTERS[state.selected];
+      save.starterPicked = true;
+      save.unlocked = [chosen.id];
+      storeSave();
+      state.starterPicking = false;
+      state.p1 = state.selected;
+      state.p2 = state.selected;
+      state.challenger = null;
+      ensureValidChallenger();
+      updateStats();
+      sfx('win', .85);
+      setTimeout(() => sfx(chosen.whistle || 'whistle-thomas', .85), 250);
+      showToast(L('starterChosenToast')(chosen.name, CHARACTERS.length), 3600);
+      const next = state.pendingMode;
+      state.pendingMode = null;
+      if (next) enterModeSelect(next);
+      else showScreen('modeScreen');
+      return;
+    }
+    state.p1 = state.selected;
+    launchWithOptionalQuiz();
+  });
 
   function updateTwoPlayerPicker(withVoice = false, player = 'p1') {
-    if (state.p1 === state.p2) state.p2 = (state.p2 + 1) % CHARACTERS.length;
+    const pool = getUnlockedIndices();
+    if (pool.length === 1) {
+      state.p1 = pool[0]; state.p2 = pool[0];
+    } else if (pool.length > 1) {
+      if (!pool.includes(state.p1)) state.p1 = pool[0];
+      if (!pool.includes(state.p2) || state.p1 === state.p2) state.p2 = pool.find(i => i !== state.p1) ?? pool[0];
+    } else if (state.p1 === state.p2) {
+      state.p2 = (state.p2 + 1) % CHARACTERS.length;
+    }
     const p1 = CHARACTERS[state.p1], p2 = CHARACTERS[state.p2];
     if (!state.manualTrack) state.trackId = p1.defaultTrack;
     const tr = getTrack();
@@ -611,8 +819,20 @@
     requestTrackPrefetch(p1, tr); if (withVoice) sfx(`select-${CHARACTERS[state[player]].id}`, .9);
   }
   function cyclePlayer(player, delta) {
+    const pool = getUnlockedIndices();
+    if (pool.length <= 1) {
+      tapSound();
+      showToast(L('onlyOneTrainToast'), 2400);
+      return;
+    }
     const other = player === 'p1' ? 'p2' : 'p1';
-    do { state[player] = (state[player] + delta + CHARACTERS.length) % CHARACTERS.length; } while (state[player] === state[other]);
+    if (pool.length === 2) {
+      const tmp = state.p1; state.p1 = state.p2; state.p2 = tmp;
+      tapSound(); updateTwoPlayerPicker(true, player);
+      return;
+    }
+    let pos = Math.max(0, pool.indexOf(state[player]));
+    do { pos = (pos + delta + pool.length) % pool.length; state[player] = pool[pos]; } while (state[player] === state[other]);
     tapSound(); updateTwoPlayerPicker(true, player);
   }
   $('.p1-prev').addEventListener('click', () => cyclePlayer('p1',-1));
@@ -722,7 +942,7 @@
     const set = (sel, key) => { const el = $(sel); if (el) el.textContent = L(key); };
     set('#bootStartLabel', 'bootStart');
     set('#homeEyebrow', 'homeEyebrow'); set('#homeTitle', 'homeTitle');
-    set('#statCogsLabel', 'cogs'); set('#statTrophiesLabel', 'trophies'); set('#statRacesLabel', 'races');
+    set('#statCogsLabel', 'cogs'); set('#statTrophiesLabel', 'trophies'); set('#statRacesLabel', 'races'); set('#statTrainsLabel', 'trains');
     set('#homeGarageLabel', 'homeGarage');
     set('#freeModeTitle', 'freeModeTitle'); set('#freeModeSub', 'freeModeSub');
     set('#selectTitle', 'selectTitle'); set('#bestTrophiesLabel', 'bestTrophies');
@@ -972,6 +1192,8 @@
     const nIn = $('#newPinInput'); if (nIn) nIn.placeholder = L('newPinPh');
     setTxt('#savePinBtn', L('savePinBtn'));
     setTxt('#resetQuotaBtn', L('resetQuotaBtn')(pl.limit));
+    setTxt('#resetUnlocksBtn', L('resetUnlocksBtn'));
+    setTxt('#unlockAllBtn', L('unlockAllBtn')(CHARACTERS.length));
     const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
   }
   function openBreakModal() {
@@ -1119,6 +1341,27 @@
     const msg = $('#parentAdminMsg');
     if (msg) { msg.textContent = L('quotaResetOk'); msg.classList.add('ok'); }
     sfx('sfx-upgrade', .82);
+  });
+  $('#resetUnlocksBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    save.starterPicked = false;
+    save.unlocked = [];
+    state.selected = 0; state.p1 = 0; state.p2 = 0; state.challenger = null;
+    storeSave(); updateStats(); syncParentUI();
+    closeModal('settingsModal');
+    openStarterPicker(null);
+    showToast(L('resetUnlocksOk'), 3000);
+    sfx('sfx-upgrade', .82);
+  });
+  $('#unlockAllBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    save.starterPicked = true;
+    save.unlocked = CHARACTERS.map(c => c.id);
+    state.challenger = null;
+    storeSave(); updateStats(); syncParentUI(); updateCharacterPicker(false); updateTwoPlayerPicker(false);
+    const msg = $('#parentAdminMsg');
+    if (msg) { msg.textContent = L('unlockAllOk')(CHARACTERS.length); msg.classList.add('ok'); }
+    sfx('win', .88);
   });
 
   /* Settings */
@@ -2441,7 +2684,9 @@
       opponentIndex = pool[Math.floor(Math.random() * pool.length)];
       tourBuddies.push(opponentIndex);
     } else {
-      opponentIndex = (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length;
+      ensureValidDriver();
+      const chal = ensureValidChallenger();
+      opponentIndex = chal !== null ? chal : ((state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length);
     }
     const laps = isFree ? 1 : clamp(save.racePrefs.laps || 1, 1, 3);
     const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
@@ -2887,8 +3132,19 @@
     const cargoObj = (DECOR_SHOP.cargo || []).find(x => x.id === save.decor.cargo);
     const cargoBonus = (race.mode !== 'two' && cargoObj?.bonus) ? cargoObj.bonus : 0;
     const totalEarned = race.cogs + finishBonus + cargoBonus;
+    let newlyUnlockedChar = null;
+    state.lastUnlockedIdx = null;
     if(race.mode==='one'){
-      if(humanWon){save.trophies[key]=Math.min(5,(save.trophies[key]||0)+1);save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed)}
+      if(humanWon){
+        save.trophies[key]=Math.min(5,(save.trophies[key]||0)+1);
+        save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed);
+        if(unlockEngine(race.p2.char.id)){
+          newlyUnlockedChar = race.p2.char;
+          state.lastUnlockedIdx = CHARACTERS.findIndex(x => x.id === newlyUnlockedChar.id);
+          state.challenger = null;
+          ensureValidChallenger();
+        }
+      }
       save.cogs+=totalEarned;
     } else save.cogs+=totalEarned;
     if(save.parentLock.enabled){
@@ -2902,22 +3158,45 @@
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
     $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
+    const ub = $('#resultUnlockBanner');
+    if (ub) {
+      if (newlyUnlockedChar) {
+        ub.hidden = false;
+        $('#unlockBannerImg').src = newlyUnlockedChar.portraitImage;
+        $('#unlockBannerImg').alt = newlyUnlockedChar.name;
+        const allDone = save.unlocked.length >= CHARACTERS.length;
+        $('#unlockBannerText').textContent = allDone ? L('unlockAllBanner')(CHARACTERS.length) : L('unlockNewBanner')(newlyUnlockedChar.name, save.unlocked.length, CHARACTERS.length);
+        $('#driveUnlockedBtn').textContent = L('driveNowBtn');
+      } else {
+        ub.hidden = true;
+      }
+    }
     const upHint = canAffordAnyUpgrade() ? L('upHint') : '';
     const cargoTag = cargoBonus ? L('cargoBonusTag')(cargoBonus) : '';
+    const rematchTag = (race.mode==='one' && !humanWon && !isEngineUnlocked(race.p2.char.id)) ? L('rematchHint')(race.p2.char.name) : '';
     if(race.mode==='one'){
       $('#resultKicker').textContent=humanWon?L('kickerWin'):L('kickerLose');$('#resultTitle').textContent=humanWon?L('titleWin'):L('titleLose');
-      $('#resultSummary').textContent=(humanWon?L('sumWin')(race.p1.char.name,finishBonus):L('sumLose')(race.p2.char.name,finishBonus))+cargoTag+upHint;
+      $('#resultSummary').textContent=(humanWon?L('sumWin')(race.p1.char.name,finishBonus):L('sumLose')(race.p2.char.name,finishBonus))+cargoTag+rematchTag+upHint;
     } else {
       $('#resultKicker').textContent=L('kickerWin');$('#resultTitle').textContent=race.winner==='p1'?L('p1Wins'):L('p2Wins');$('#resultSummary').textContent=L('sum2P')(c.name)+upHint;
     }
     $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${totalEarned}`;
-    makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(c);setMusic(null);sfx('win',.92);
-    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx(c.whistle||'youWin',.9),430);}
+    makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(newlyUnlockedChar || c);setMusic(null);sfx('win',.92);
+    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx((newlyUnlockedChar||c).whistle||'youWin',.9),430);}
     if(isBreakLocked()){
       clearTimeout(breakAutoTimer);
       breakAutoTimer=setTimeout(()=>{ if(isBreakLocked()&&state.currentScreen==='resultScreen') openBreakModal(); }, 2500);
     }
   }
+  $('#driveUnlockedBtn')?.addEventListener('click', () => {
+    tapSound();
+    if (state.lastUnlockedIdx !== null && state.lastUnlockedIdx >= 0) {
+      state.selected = state.p1 = state.lastUnlockedIdx;
+      state.manualTrack = false;
+      ensureValidChallenger();
+    }
+    launchWithOptionalQuiz();
+  });
   $('#raceAgain').addEventListener('click',()=>{tapSound();launchWithOptionalQuiz()});
   $('#resultHome').addEventListener('click',()=>{tapSound();clearTimeout(breakAutoTimer);result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen');if(isBreakLocked())openBreakModal()});
 
