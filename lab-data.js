@@ -6,7 +6,7 @@ window.KURI_LAB = (() => {
     sunny:  { id:'sunny',  icon:'☀️', vi:'NẮNG ĐẸP',  en:'SUNNY',  sky:0x7bc8ed, fog:null,     fogDensity:0,      hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4,  sunCol:0xfff4d7, sunInt:2.15, headlight:0,    exposure:1.08 },
     sunset: { id:'sunset', icon:'🌅', vi:'HOÀNG HÔN', en:'SUNSET', sky:0xf5844e, fog:0xf2875c, fogDensity:0.0038, hemiSky:0xffcba4, hemiGround:0x4b2442, hemiInt:1.25, sunCol:0xff8f40, sunInt:2.3,  headlight:0.55, exposure:1.02 },
     night:  { id:'night',  icon:'🌙', vi:'BAN ĐÊM',   en:'NIGHT',  sky:0x071329, fog:0x091933, fogDensity:0.0052, hemiSky:0x36548c, hemiGround:0x0c1526, hemiInt:0.62, sunCol:0x7aa4e8, sunInt:0.55, headlight:1.0,  exposure:0.96 },
-    snow:   { id:'snow',   icon:'❄️', vi:'TUYẾT RƠI', en:'SNOW',   sky:0xbcd7ee, fog:0xd7e7f5, fogDensity:0.0044, hemiSky:0xeaf6ff, hemiGround:0x668299, hemiInt:1.5,  sunCol:0xf0f8ff, sunInt:1.85, headlight:0.25, exposure:1.06 }
+    snow:   { id:'snow',   icon:'❄️', vi:'TUYẾT RƠI', en:'SNOW',   sky:0x89c4eb, fog:0xcce3f5, fogDensity:0.0014, hemiSky:0xeaf6ff, hemiGround:0x668299, hemiInt:1.5,  sunCol:0xf0f8ff, sunInt:1.85, headlight:0.25, exposure:1.06 }
   };
 
   const DECOR_SHOP = {

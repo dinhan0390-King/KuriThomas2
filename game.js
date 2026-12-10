@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v5';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v6';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -21,11 +21,19 @@
       cogs: 'BÁNH RĂNG', trophies: 'CÚP', races: 'TRẬN',
       homeGarage: '🔧 XƯỞNG NÂNG CẤP',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
-      onePlayer: '1 NGƯỜI CHƠI', twoPlayers: '2 NGƯỜI CHƠI', freePlayer: '🌿 LÁI TỰ DO',
-      freeModeTitle: 'LÁI TỰ DO (FREE DRIVE)', freeModeSub: 'Ngắm cảnh, đổi thời tiết, kéo toa & nhặt bánh răng!',
-      freeGo: 'CHẠY!', freeLapMsg: n => `🌿 LÁI TỰ DO • VÒNG ${n}!`,
+      onePlayer: '1 NGƯỜI CHƠI', twoPlayers: '2 NGƯỜI CHƠI', freePlayer: '🎄 LÁI TỰ DO GIÁNG SINH',
+      freeModeTitle: 'LÁI TỰ DO NGẮM CẢNH ❄️', freeModeSub: 'Chạy chậm chill, tuyết rơi, nhặt quà Giáng Sinh & chọn ngã rẽ 9 đường!',
+      freeGo: 'CHẠY CHILL!', freeLapMsg: (n, name) => `🎄 ${name} (${n}/9) • CHẠY CHẬM NGẮM CẢNH!`,
+      giftMsg: '🎄 CHÚC MỪNG GIÁNG SINH KURI! 🎁✨',
+      junctionEyebrow: (n, t) => `🎄 NGÃ RẼ GIÁNG SINH SODOR • ${n} / ${t} ĐƯỜNG`,
+      junctionTitle: 'CHỌN NGÃ RẼ TIẾP THEO!',
+      junctionSub: 'Hết đường rồi! Kuri muốn rẽ Trái hay rẽ Phải đi tiếp nào?',
+      junctionDoneTitle: '🏆 HOÀN THÀNH CẢ 9 ĐƯỜNG SODOR!',
+      junctionDoneSub: 'Giỏi quá Kuri ơi (+10 ⚙ thưởng Giáng Sinh)! Chọn ngã rẽ đi chơi tiếp nhé!',
+      forkLeft: '⬅️ RẼ TRÁI', forkRight: '➡️ RẼ PHẢI', forkNew: '★ CHƯA ĐI',
+      junctionStop: n => `🏁 DỪNG NGHỈ & NHẬN +${n} ⚙ BÁNH RĂNG`,
       finishFreeBtn: '🏁 DỪNG & NHẬN BÁNH RĂNG',
-      freeSavedToast: n => n > 0 ? `🌿 Tuyệt vời! Đã lưu +${n} ⚙ bánh răng vào Xưởng tàu!` : '🌿 Chuyến lái tự do thật vui!',
+      freeSavedToast: n => n > 0 ? `🎄 Tuyệt vời! Đã lưu +${n} ⚙ bánh răng vào Xưởng tàu!` : '🎄 Chuyến đi ngắm cảnh thật chill!',
       weatherMsg: (ico, name) => `${ico} THỜI TIẾT: ${name}`,
       tabUpgrades: '⚡ NÂNG CẤP', tabDecor: '🎨 TRANG TRÍ & TOA',
       secSmoke: '💨 MÀU KHÓI ỐNG KHÓI', secHat: '👑 PHỤ KIỆN & SƠN ĐẦU TÀU', secCargo: '🎁 KÉO TOA HÀNG PHÍA SAU',
@@ -122,11 +130,19 @@
       cogs: 'COGS', trophies: 'TROPHIES', races: 'RACES',
       homeGarage: '🔧 GARAGE UPGRADES',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
-      onePlayer: 'ONE PLAYER', twoPlayers: 'TWO PLAYERS', freePlayer: '🌿 FREE DRIVE',
-      freeModeTitle: 'FREE DRIVE (EXPLORE)', freeModeSub: 'Cruise all 9 tracks, change weather, pull cargo & collect cogs!',
-      freeGo: 'DRIVE!', freeLapMsg: n => `🌿 FREE DRIVE • LAP ${n}!`,
+      onePlayer: 'ONE PLAYER', twoPlayers: 'TWO PLAYERS', freePlayer: '🎄 CHRISTMAS FREE DRIVE',
+      freeModeTitle: 'CHRISTMAS SCENIC DRIVE ❄️', freeModeSub: 'Slow chill cruise, snow, falling gifts & 2-way track forks!',
+      freeGo: 'CRUISE!', freeLapMsg: (n, name) => `🎄 ${name} (${n}/9) • CHILL CRUISE!`,
+      giftMsg: '🎄 MERRY CHRISTMAS KURI! 🎁✨',
+      junctionEyebrow: (n, t) => `🎄 SODOR JUNCTION • ${n} / ${t} TRACKS`,
+      junctionTitle: 'CHOOSE YOUR NEXT TRACK!',
+      junctionSub: 'End of the line! Turn Left or Right for your next scenic ride?',
+      junctionDoneTitle: '🏆 ALL 9 SODOR TRACKS COMPLETE!',
+      junctionDoneSub: 'Amazing Kuri (+10 ⚙ Christmas bonus)! Pick another track to keep cruising!',
+      forkLeft: '⬅️ TURN LEFT', forkRight: '➡️ TURN RIGHT', forkNew: '★ NEW',
+      junctionStop: n => `🏁 FINISH & KEEP +${n} ⚙ COGS`,
       finishFreeBtn: '🏁 FINISH & KEEP COGS',
-      freeSavedToast: n => n > 0 ? `🌿 Awesome! Saved +${n} ⚙ cogs to your Garage!` : '🌿 Fun scenic cruise!',
+      freeSavedToast: n => n > 0 ? `🎄 Awesome! Saved +${n} ⚙ cogs to your Garage!` : '🎄 Lovely scenic cruise!',
       weatherMsg: (ico, name) => `${ico} WEATHER: ${name}`,
       tabUpgrades: '⚡ UPGRADES', tabDecor: '🎨 DECOR & CARGO',
       secSmoke: '💨 CHIMNEY SMOKE TRAIL', secHat: '👑 HATS & GOLDEN PAINT', secCargo: '🎁 CARGO WAGONS',
@@ -1318,7 +1334,7 @@
     constructor(host) {
       this.host=host; this.renderer=null; this.scene=null; this.camera=null; this.active=false;
       this.modelCache=new Map();this.trackCache=new Map();this.trackTextureCache=new Map();this.skyboxCache=new Map();
-      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.syntheticObjects=[];
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.giftSpawnTimer=0;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.syntheticObjects=[];
       this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.bubbleTexture=null;this.starTexture=null;this.fxTexture=null;this.prefetchTimer=0;this.mobileGPU=IS_MOBILE_GPU;
       this.weatherTintUniform={value:new THREE.Color(1,1,1)};this.hemi=null;this.trackSkybox=null;this.trackScenicBg=null;this.nightSkyGroup=null;this.snowPoints=null;this.rainbowIdx=0;
     }
@@ -1352,7 +1368,7 @@
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
       this.camera=new THREE.PerspectiveCamera(46,1,.2,950);this.camera.position.set(9,8,20);
-      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.giftSpawnTimer=.9;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.hemi=hemi;this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
@@ -1394,7 +1410,7 @@
       const snowN=this.mobileGPU?240:420, pArr=new Float32Array(snowN*3);
       for(let i=0;i<snowN;i++){ pArr[i*3]=(Math.random()-.5)*72; pArr[i*3+1]=Math.random()*40; pArr[i*3+2]=(Math.random()-.5)*72; }
       const snowGeo=new THREE.BufferGeometry(); snowGeo.setAttribute('position',new THREE.BufferAttribute(pArr,3));
-      const snowMat=new THREE.PointsMaterial({map:this.smokeTexture,color:0xffffff,size:1.05,transparent:true,opacity:.9,depthWrite:false});
+      const snowMat=new THREE.PointsMaterial({map:this.smokeTexture,color:0xffffff,size:1.4,transparent:true,opacity:.94,depthWrite:false});
       const snow=new THREE.Points(snowGeo,snowMat); snow.visible=false; snow.frustumCulled=false;
       this.scene.add(snow); this.snowPoints=snow;
     }
@@ -1423,6 +1439,103 @@
         hl.spot.intensity=lv*7.2;
         hl.cone.visible=lv>0; hl.cone.material.opacity=lv*.38;
         hl.bulb.visible=lv>0;
+      });
+    }
+    makeGiftBoxMesh() {
+      const g=new THREE.Group();
+      const palettes=[[0xe5253c,0xffd740],[0x16a34a,0xff4155],[0xfacc15,0xe5253c],[0x0ea5e9,0xffffff]];
+      const [boxCol,ribCol]=palettes[Math.floor(Math.random()*palettes.length)];
+      const box=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,1.25),new THREE.MeshStandardMaterial({color:boxCol,roughness:.38,emissive:boxCol,emissiveIntensity:.14}));
+      g.add(box);
+      const ribMat=new THREE.MeshBasicMaterial({color:ribCol});
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(1.31,1.31,.24),ribMat));
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(.24,1.31,1.31),ribMat));
+      const bow=new THREE.Mesh(new THREE.TorusKnotGeometry(.26,.08,24,6),ribMat);
+      bow.position.y=.72; g.add(bow);
+      // Cute floating snow parachute canopy above the falling present
+      const chute=new THREE.Group();
+      const dome=new THREE.Mesh(new THREE.SphereGeometry(1.15,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xdcf2ff,emissiveIntensity:.25,side:THREE.DoubleSide,transparent:true,opacity:.88}));
+      dome.position.y=2.25; chute.add(dome);
+      const strMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.65});
+      [[-.85,0],[.85,0],[0,-.85],[0,.85]].forEach(([x,z])=>{
+        const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.68,0),new THREE.Vector3(x,2.25,z)]);
+        chute.add(new THREE.Line(lg,strMat));
+      });
+      g.add(chute);
+      g.userData.chute=chute;
+      return g;
+    }
+    spawnFallingGift(currentRace) {
+      const maxGifts=this.mobileGPU?5:8;
+      if(this.fallingGifts.length>=maxGifts)return;
+      const lapLen=currentRace.lapLength||720;
+      const aheadDist=currentRace.p1.distance+(18+Math.random()*28)*(currentRace.speedScale||1);
+      let basePos, rightVec;
+      if(this.curves?.p1){
+        const t=clamp(aheadDist/lapLen,0,.97);
+        basePos=this.curves.p1.getPointAt(t);
+        const tan=this.curves.p1.getTangentAt(t), up=this.curves.p1.getUpAt(t);
+        rightVec=new THREE.Vector3().crossVectors(up,tan).normalize();
+      }else{
+        basePos=new THREE.Vector3(-2.45,0,-aheadDist*this.worldScale);
+        rightVec=new THREE.Vector3(1,0,0);
+      }
+      // 65% land right near the rails so Kuri can catch them; 35% drift beside the track for festive scenery
+      const lateral=Math.random()<.65?(Math.random()-.5)*2.0:(Math.random()<.5?-1:1)*(3.5+Math.random()*6.5);
+      const mesh=this.makeGiftBoxMesh();
+      mesh.scale.setScalar(1.3);
+      const startY=basePos.y+13+Math.random()*7;
+      mesh.position.copy(basePos).addScaledVector(rightVec,lateral);
+      mesh.position.y=startY;
+      this.scene.add(mesh);
+      this.fallingGifts.push({mesh,groundY:basePos.y+.75,vy:-(3.6+Math.random()*1.6),sway:Math.random()*6.28,age:0,landed:false,collected:false});
+    }
+    burstGiftSparkles(pos) {
+      const cols=[0xe5253c,0x16a34a,0xffd740,0x38bdf8,0xffffff];
+      const count=this.mobileGPU?14:22;
+      for(let i=0;i<count;i++){
+        const a=(i/count)*Math.PI*2+Math.random()*.4, spd=5+Math.random()*9;
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:this.starTexture||this.fxTexture,color:cols[i%cols.length],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.98}));
+        sp.position.copy(pos).add(new THREE.Vector3(0,.8,0)); sp.scale.setScalar(.95+Math.random()*.45); this.scene.add(sp);
+        this.fxParticles.push({sprite:sp,vx:Math.cos(a)*spd,vy:7+Math.random()*9,vz:Math.sin(a)*spd,age:0,life:.92,grav:10.5});
+      }
+    }
+    updateFallingGifts(currentRace,dt,time) {
+      const festive=(currentRace.mode==='free'||save.settings.weather==='snow')&&currentRace.running&&!currentRace.paused&&!currentRace.over;
+      if(festive){
+        this.giftSpawnTimer-=dt;
+        if(this.giftSpawnTimer<=0){
+          this.giftSpawnTimer=currentRace.mode==='free'?1.45:2.4;
+          this.spawnFallingGift(currentRace);
+        }
+      }
+      const p1Root=this.trainRoots.p1;
+      this.fallingGifts.forEach(g=>{
+        g.age+=dt;
+        if(!g.landed){
+          g.mesh.position.y+=g.vy*dt;
+          g.mesh.position.x+=Math.sin(time*2.2+g.sway)*.9*dt;
+          g.mesh.rotation.y+=dt*1.2;
+          g.mesh.rotation.z=Math.sin(time*2.4+g.sway)*.16;
+          if(g.mesh.position.y<=g.groundY){
+            g.mesh.position.y=g.groundY; g.landed=true; g.mesh.rotation.z=0;
+            if(g.mesh.userData.chute)g.mesh.userData.chute.visible=false;
+          }
+        }else{
+          g.mesh.rotation.y+=dt*1.8;
+          g.mesh.position.y=g.groundY+Math.sin(time*3.2+g.sway)*.16;
+        }
+        if(!g.collected&&p1Root&&currentRace.running&&g.mesh.position.distanceTo(p1Root.position)<4.5){
+          g.collected=true;
+          this.burstGiftSparkles(g.mesh.position);
+          sfx('sfx-cog',.62); vibrate(20);
+          announce(L('giftMsg'),1350);
+        }
+      });
+      this.fallingGifts=this.fallingGifts.filter(g=>{
+        if(!g.collected&&g.age<16)return true;
+        this.scene.remove(g.mesh);
+        return false;
       });
     }
     updateWeather(focus,dt,time) {
@@ -1839,8 +1952,8 @@
       if(!this.active||!this.scene||!this.renderer)return;
       const lapLen=currentRace.lapLength||720;
       const isFree=currentRace.mode==='free';
-      const lapFrac=d=>(!isFree&&d>=currentRace.target)?1:clamp((d%lapLen)/lapLen,0,1);
-      const p1LapDist=(!isFree&&currentRace.p1.distance>=currentRace.target)?lapLen:(currentRace.p1.distance%lapLen);
+      const lapFrac=d=>d>=(isFree?lapLen:currentRace.target)?1:clamp((d%lapLen)/lapLen,0,1);
+      const p1LapDist=currentRace.p1.distance>=(isFree?lapLen:currentRace.target)?lapLen:(currentRace.p1.distance%lapLen);
       const p2LapDist=(!isFree&&currentRace.p2.distance>=currentRace.target)?lapLen:(currentRace.p2.distance%lapLen);
       const center=isFree?p1LapDist:(p1LapDist+p2LapDist)/2,cz=-center*this.worldScale;
       const animateBoostAura=(key,r,root,i)=>{
@@ -1901,6 +2014,7 @@
         const desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]),look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
         this.sun.position.copy(focus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(focus);
         this.updateWeather(focus,dt,time);
+        this.updateFallingGifts(currentRace,dt,time);
         const alpha=this.camPos?1-Math.exp(-8.5*Math.max(dt,.001)):1;
         if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
         else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
@@ -1911,6 +2025,7 @@
         ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;if(key==='p2'&&isFree){root.visible=false;return;}const ld=(!isFree&&r.distance>=currentRace.target)?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.cargoWagons.forEach((wg,idx)=>{wg.position.set(-2.45,.18,-p1LapDist*this.worldScale+(idx+1)*5.4);wg.rotation.set(0,Math.PI,0);(wg.userData.wheels||[]).forEach(w=>{w.rotation.z+=currentRace.p1.velocity*dt*.48})});
         this.updateWeather(new THREE.Vector3(0,2,cz),dt,time);
+        this.updateFallingGifts(currentRace,dt,time);
         const isWide=save.settings.cameraMode==='wide';
         this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
       }
@@ -1983,21 +2098,30 @@
     const el=$('#countdown'); el.textContent=text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   }
 
-  function startRace(quizBoost = false) {
-    if (isBreakLocked()) { openBreakModal(); return; }
+  function startRace(quizBoost = false, freeTourCarry = null) {
+    if (!freeTourCarry && isBreakLocked()) { openBreakModal(); return; }
     clearTimeout(breakAutoTimer);
+    if ($('#junctionModal')) $('#junctionModal').hidden = true;
     result3D.stop();clearCountdown();clearHeldInputs();raceSession++; const session=raceSession;
     const isFree = state.mode === 'free';
+    if (isFree && !freeTourCarry) {
+      save.settings.weather = 'snow';
+      storeSave(); syncWeatherUI();
+    }
     const opponentIndex = state.mode === 'two' ? state.p2 : (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length;
-    const laps = isFree ? 999 : clamp(save.racePrefs.laps || 1, 1, 3);
+    const laps = isFree ? 1 : clamp(save.racePrefs.laps || 1, 1, 3);
     const diff = DIFFICULTIES[save.racePrefs.difficulty] || DIFFICULTIES.normal;
     const track = getTrack();
     const { cogFracs, obsFracs } = getTrackFracs(track);
+    const tourVisited = freeTourCarry ? [...freeTourCarry.tourVisited] : [track.id];
+    if (!tourVisited.includes(track.id)) tourVisited.push(track.id);
+    const startCogs = freeTourCarry ? freeTourCarry.cogs : 0;
     race = {
       session, mode:state.mode, track, laps, diff, lapLength:720, target:isFree?Infinity:720*laps, speedScale:1, quizBoost:Boolean(quizBoost),
       p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
       running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
-      cogs:0, cogFracs, obsFracs, cogMarks:cogFracs.map(f=>720*f), obsMarks:obsFracs.map(f=>720*f), particles:[], lastAccelSound:0, winner:null
+      cogs:startCogs, tourVisited, tourRewarded:Boolean(freeTourCarry?.tourRewarded), forkChoices:null, forkPrefetched:false, junctionOpen:false,
+      cogFracs, obsFracs, cogMarks:cogFracs.map(f=>720*f), obsMarks:obsFracs.map(f=>720*f), particles:[], lastAccelSound:0, winner:null
     };
     syncCameraButton(); syncWeatherUI();
     $('#raceScreen').classList.toggle('two-player', state.mode==='two');
@@ -2005,8 +2129,8 @@
     if ($('#finishFreeButton')) $('#finishFreeButton').hidden = !isFree;
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
-    $('#raceCogCount').textContent='0';
-    const lapEl=$('#lapBadge'); lapEl.hidden=!isFree&&laps<=1; lapEl.textContent=isFree?`🌿 ${L('lapHud')} 1`:`${L('lapHud')} 1 / ${laps}`;
+    $('#raceCogCount').textContent=String(startCogs);
+    const lapEl=$('#lapBadge'); lapEl.hidden=!isFree&&laps<=1; lapEl.textContent=isFree?`🎄 ${tourVisited.length} / ${TRACKS.length}`:`${L('lapHud')} 1 / ${laps}`;
     $('#p1Combo').hidden=true; $('#p2Combo').hidden=true;
     updateRaceControls();
     showScreen('raceScreen'); resizeCanvas(); const trackReady=threeRace.start(race); setMusic('race', race.track.music);
@@ -2017,7 +2141,7 @@
       const goLive = () => {
         if(race?.session!==session)return;countdownPop(isFree?L('freeGo'):L('go'));sfx('go',.95);race.running=true;race.last=performance.now();
         const startBurst = (UPGRADE_CONFIG[0].values[(save.upgrades.start||1)-1] || 0) + (race.quizBoost ? 24 : 0);
-        if(race.quizBoost){
+        if(race.quizBoost && !isFree){
           race.p1.acceleration+=startBurst; race.p1.boostFx=1.15;
           if(race.p2.human){race.p2.acceleration+=startBurst; race.p2.boostFx=1.15;}
           const flash=document.createElement('i');flash.className='boost-flash';flash.style.setProperty('--boost-color','#ffe033');$('#raceScreen').append(flash);setTimeout(()=>flash.remove(),520);
@@ -2027,7 +2151,7 @@
           if(race.p2.human){race.p2.acceleration+=startBurst; race.p2.boostFx=.45;}
           announce(L('startBoostMsg')(startBurst),1500);
         } else {
-          announce(isFree?L('freeLapMsg')(1):(state.mode==='one'?L('goHint1P'):L('goHint2P')),1700);
+          announce(isFree?L('freeLapMsg')(tourVisited.length, trackLabel(track).toUpperCase()):(state.mode==='one'?L('goHint1P'):L('goHint2P')),2000);
         }
       };
       if (isFree) { schedule(300, goLive); }
@@ -2039,6 +2163,68 @@
       }
     });
   }
+
+  function pickNextForkTracks(curTrackId, visitedList) {
+    const others = TRACKS.filter(t => t.id !== curTrackId);
+    const unvisited = others.filter(t => !visitedList.includes(t.id));
+    const left = unvisited.length >= 1 ? unvisited.splice(Math.floor(Math.random() * unvisited.length), 1)[0] : others[Math.floor(Math.random() * others.length)];
+    const remPool = unvisited.length >= 1 ? unvisited : others.filter(t => t.id !== left.id);
+    const right = remPool[Math.floor(Math.random() * remPool.length)];
+    return [left, right];
+  }
+
+  function openJunctionChoice() {
+    if (!race || race.mode !== 'free' || race.junctionOpen) return;
+    race.junctionOpen = true;
+    race.running = false;
+    clearHeldInputs();
+    const visited = race.tourVisited || [race.track.id];
+    const allDone = visited.length >= TRACKS.length;
+    if (allDone && !race.tourRewarded) {
+      race.tourRewarded = true;
+      race.cogs += 10;
+      $('#raceCogCount').textContent = String(race.cogs);
+      sfx('win', .9); vibrate([35, 20, 55]);
+    } else {
+      sfx(race.p1.char.whistle || 'whistle-thomas', .85);
+    }
+    const [leftTr, rightTr] = race.forkChoices || pickNextForkTracks(race.track.id, visited);
+    race.forkChoices = [leftTr, rightTr];
+    $('#junctionEyebrow').textContent = L('junctionEyebrow')(visited.length, TRACKS.length);
+    $('#junctionTitle').textContent = allDone ? L('junctionDoneTitle') : L('junctionTitle');
+    $('#junctionSub').textContent = allDone ? L('junctionDoneSub') : L('junctionSub');
+    $('#forkLeftDir').textContent = L('forkLeft');
+    $('#forkRightDir').textContent = L('forkRight');
+    $('#forkLeftImg').src = leftTr.trackImage; $('#forkLeftName').textContent = trackLabel(leftTr).toUpperCase();
+    $('#forkLeftNew').textContent = L('forkNew'); $('#forkLeftNew').hidden = visited.includes(leftTr.id);
+    $('#forkRightImg').src = rightTr.trackImage; $('#forkRightName').textContent = trackLabel(rightTr).toUpperCase();
+    $('#forkRightNew').textContent = L('forkNew'); $('#forkRightNew').hidden = visited.includes(rightTr.id);
+    $('#junctionFinishBtn').textContent = L('junctionStop')(race.cogs || 0);
+    $('#junctionModal').hidden = false;
+  }
+
+  function chooseForkTrack(sideIdx) {
+    if (!race || !race.forkChoices) return;
+    const chosen = race.forkChoices[sideIdx];
+    if (!chosen) return;
+    tapSound();
+    state.trackId = chosen.id;
+    state.manualTrack = true;
+    const carry = { cogs: race.cogs, tourVisited: race.tourVisited, tourRewarded: race.tourRewarded };
+    $('#junctionModal').hidden = true;
+    startRace(false, carry);
+  }
+  $('#forkLeftBtn')?.addEventListener('click', () => chooseForkTrack(0));
+  $('#forkRightBtn')?.addEventListener('click', () => chooseForkTrack(1));
+  $('#junctionFinishBtn')?.addEventListener('click', () => {
+    tapSound();
+    if (!race) return;
+    const earned = race.cogs || 0;
+    if (earned > 0) { save.cogs += earned; storeSave(); sfx('win', .85); }
+    $('#junctionModal').hidden = true;
+    quitRace();
+    showToast(L('freeSavedToast')(earned), 3200);
+  });
 
   function announce(text, duration=1000) {
     const el=$('#raceAnnouncement');el.textContent=text;el.classList.add('show');
@@ -2143,8 +2329,10 @@
 
   function updateRacer(r,dt,who) {
     r.velocity += r.acceleration; r.acceleration=0;
-    r.distance += r.velocity*dt*(race.speedScale||1);
-    r.velocity = Math.max(0,r.velocity-r.velocity*dt);
+    const isFree = race.mode === 'free';
+    if (isFree) r.velocity = Math.min(r.velocity, r.boostFx > 0 ? 34 : 23);
+    r.distance += r.velocity*dt*(race.speedScale||1)*(isFree ? .48 : 1);
+    r.velocity = Math.max(0,r.velocity-r.velocity*dt*(isFree ? .75 : 1));
     r.boostFx=Math.max(0,r.boostFx-dt);
     r.bumpFx=Math.max(0,r.bumpFx-dt);
     if(r.comboTimer>0){ r.comboTimer-=dt; if(r.comboTimer<=0){ r.combo=0; const el=$(`#${who}Combo`); if(el)el.hidden=true; } }
@@ -2182,17 +2370,28 @@
     updateRacer(race.p1,dt,'p1'); if(!isFree) updateRacer(race.p2,dt,'p2');
     (isFree ? ['p1'] : ['p1','p2']).forEach(who=>{
       const r=race[who];
-      const curLap=isFree ? (Math.floor(r.distance/race.lapLength)+1) : Math.min(race.laps, Math.floor(r.distance/race.lapLength)+1);
-      if(curLap>r.lap){
-        r.lap=curLap; r.collectedLap.clear(); r.smashedLap.clear();
-        if(isFree){
-          const lapEl=$('#lapBadge'); if(lapEl)lapEl.textContent=`🌿 ${L('lapHud')} ${curLap}`;
-          announce(L('freeLapMsg')(curLap),1300); sfx('sfx-lap',.75);
-        } else if(who==='p1' || (race.mode==='two' && curLap>race.p1.lap)){
-          const lapEl=$('#lapBadge'); if(lapEl&&race.laps>1)lapEl.textContent=`${L('lapHud')} ${curLap} / ${race.laps}`;
-          const isFinal=curLap===race.laps;
-          announce(isFinal?L('finalLap'):L('lapBanner')(curLap,race.laps),1300);
-          sfx(isFinal?'sfx-lastlap':'sfx-lap',.85); vibrate(isFinal?[40,30,60]:35);
+      if (isFree) {
+        if (!race.forkPrefetched && r.distance >= race.lapLength * .62) {
+          race.forkPrefetched = true;
+          race.forkChoices = pickNextForkTracks(race.track.id, race.tourVisited || [race.track.id]);
+          race.forkChoices.forEach(tr => threeRace.loadTrackPrototype(tr).catch(()=>{}));
+        }
+        if (r.distance >= race.lapLength) {
+          r.distance = race.lapLength;
+          updateRaceControls();
+          openJunctionChoice();
+          return;
+        }
+      } else {
+        const curLap=Math.min(race.laps, Math.floor(r.distance/race.lapLength)+1);
+        if(curLap>r.lap){
+          r.lap=curLap; r.collectedLap.clear(); r.smashedLap.clear();
+          if(who==='p1' || (race.mode==='two' && curLap>race.p1.lap)){
+            const lapEl=$('#lapBadge'); if(lapEl&&race.laps>1)lapEl.textContent=`${L('lapHud')} ${curLap} / ${race.laps}`;
+            const isFinal=curLap===race.laps;
+            announce(isFinal?L('finalLap'):L('lapBanner')(curLap,race.laps),1300);
+            sfx(isFinal?'sfx-lastlap':'sfx-lap',.85); vibrate(isFinal?[40,30,60]:35);
+          }
         }
       }
       const lapDist = r.distance - (r.lap-1)*race.lapLength;
@@ -2210,7 +2409,7 @@
           r.smashedLap.add(idx);
           const smashSfx=threeRace.smashObstacle(who,idx);
           if(r.human&&smashSfx)sfx(smashSfx,.65);
-          const cleanSmash = r.boostFx>0 || r.velocity>=26 || r.char.boostType==='water';
+          const cleanSmash = isFree || r.boostFx>0 || r.velocity>=26 || r.char.boostType==='water';
           if(r.human&&r.boostFx>0){
             race.cogs++;$('#raceCogCount').textContent=race.cogs;
             announce(L('smashMsg'),900); vibrate([25,15,35]);
@@ -2236,7 +2435,7 @@
       b.classList.toggle('ready',r.boostReady);$('i',b).style.height=`${r.boostReady?100:clamp(1-r.boostCooldown/maxCd,0,1)*100}%`;
     });
     if (race.mode === 'free') {
-      $('#p1Marker').style.left=`${clamp((race.p1.distance % race.lapLength)/race.lapLength*91,1,91)}%`;
+      $('#p1Marker').style.left=`${clamp(race.p1.distance/race.lapLength*91,1,91)}%`;
     } else {
       $('#p1Marker').style.left=`${clamp(race.p1.distance/race.target*91,1,91)}%`;
       $('#p2Marker').style.left=`${clamp(race.p2.distance/race.target*91,1,91)}%`;
@@ -2319,7 +2518,7 @@
   });
   $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;launchWithOptionalQuiz(true)});
   $('#quitRaceButton').addEventListener('click',()=>{tapSound();quitRace()});
-  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#pauseModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
+  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#pauseModal').hidden=true;if($('#junctionModal'))$('#junctionModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
 
   function makeConfetti(active=true) {
     const wrap=$('#confetti');wrap.innerHTML='';if(!active||!save.settings.motion)return;
