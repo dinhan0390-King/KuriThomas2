@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v2';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v3';
 
   const I18N = {
     vi: {
@@ -65,20 +65,24 @@
       breakEyebrow: 'NHÀ GA NGHỈ NGƠI TIDMOUTH',
       breakTitle: 'GIỜ HỌC CỦA KURI!',
       breakMsg: n => `Kuri đua ${n} trận rồi, đọc sách hoặc học Reading Eggs lấy 200 quả trứng, rồi mới được chơi tiếp nhé!`,
-      breakBonus: '🎁 Học xong bố/mẹ mở khóa sẽ thưởng +5 ⚙ bánh răng vàng!',
+      breakTimer: t => `⏳ Tự mở lại sau: ${t}`,
+      breakBonus: '🎁 Học xong bố/mẹ mở khóa sớm sẽ thưởng +5 ⚙ bánh răng vàng!',
       breakStreak: n => `⭐ Bé chăm học: ${n} lần`,
-      breakUnlockBtn: '🔓 BỐ / MẸ MỞ KHÓA (NHẬP PIN)',
+      breakUnlockBtn: '🔓 BỐ / MẸ MỞ KHÓA SỚM (NHẬP PIN)',
       breakHidePinBtn: '▲ ẨN BÀN PHÍM PIN',
       breakPinPrompt: 'Nhập mã PIN phụ huynh (4 số)',
       pinWrong: 'Sai mã PIN! Thử lại nhé.',
       pinUnlockToast: n => `🎉 Kuri học giỏi quá! +5 ⚙ và mở thêm ${n} trận mới!`,
+      autoUnlockToast: n => `⏰ Đã hết giờ nghỉ! Mở thêm ${n} trận mới cho Kuri nhé!`,
       parentTitle: n => `🔒 PHỤ HUYNH (NGHỈ ${n} TRẬN)`,
       parentStatus: (p, l, on) => on ? `${p}/${l} trận • PIN ●●●●` : 'Đang tắt giới hạn',
       parentVerifyPh: 'PIN 4 số',
       parentVerifyBtn: '🔓 MỞ CÀI ĐẶT',
       lblParentLimit: '📚 BẬT NGHỈ SAU MỖI LƯỢT',
       lblRaceLimit: '🏁 SỐ TRẬN MỖI LƯỢT',
+      lblLockDuration: '⏳ THỜI GIAN KHÓA',
       raceLimitPill: n => `${n} TRẬN`,
+      lockDurPill: m => m >= 60 ? `${m / 60} GIỜ` : `${m} PHÚT`,
       newPinPh: 'PIN mới (4 số)',
       savePinBtn: '💾 ĐỔI PIN',
       resetQuotaBtn: n => `↻ ĐẶT LẠI 0/${n} TRẬN`,
@@ -142,20 +146,24 @@
       breakEyebrow: 'TIDMOUTH REST TIME',
       breakTitle: "KURI'S STUDY BREAK!",
       breakMsg: n => `Kuri raced ${n} times! Read a book or earn 200 eggs on Reading Eggs before playing again!`,
-      breakBonus: '🎁 Parent unlock awards +5 ⚙ bonus golden cogs!',
+      breakTimer: t => `⏳ Auto-unlocks in: ${t}`,
+      breakBonus: '🎁 Early parent unlock awards +5 ⚙ bonus golden cogs!',
       breakStreak: n => `⭐ Study Streak: ${n}x`,
-      breakUnlockBtn: '🔓 PARENT UNLOCK (ENTER PIN)',
+      breakUnlockBtn: '🔓 PARENT EARLY UNLOCK (PIN)',
       breakHidePinBtn: '▲ HIDE PIN PAD',
       breakPinPrompt: 'Enter 4-digit Parent PIN',
       pinWrong: 'Wrong PIN! Please try again.',
       pinUnlockToast: n => `🎉 Great job Kuri! +5 ⚙ & ${n} new races unlocked!`,
+      autoUnlockToast: n => `⏰ Break time over! ${n} new races unlocked for Kuri!`,
       parentTitle: n => `🔒 PARENT LOCK (${n}-RACE BREAK)`,
       parentStatus: (p, l, on) => on ? `${p}/${l} races • PIN ●●●●` : 'Break limit paused',
       parentVerifyPh: '4-digit PIN',
       parentVerifyBtn: '🔓 UNLOCK',
       lblParentLimit: '📚 ENABLE STUDY BREAK',
       lblRaceLimit: '🏁 RACES PER SESSION',
+      lblLockDuration: '⏳ LOCK DURATION',
       raceLimitPill: n => `${n} RACES`,
+      lockDurPill: m => m >= 60 ? `${m / 60} HR` : `${m} MIN`,
       newPinPh: 'New 4-digit PIN',
       savePinBtn: '💾 SAVE PIN',
       resetQuotaBtn: n => `↻ RESET TO 0/${n} RACES`,
@@ -242,6 +250,7 @@
   };
 
   const RACE_LIMIT_OPTIONS = [3, 5, 8, 10];
+  const LOCK_DURATION_OPTIONS = [30, 60, 120];
   const defaults = {
     cogs: 0,
     trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
@@ -249,7 +258,7 @@
     upgrades: { start:1, steam:1, boost:1 },
     racePrefs: { difficulty:'normal', laps:1 },
     settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase' },
-    parentLock: { enabled:true, limit:5, racesPlayed:0, locked:false, pin:'1234', studyCount:0 }
+    parentLock: { enabled:true, limit:5, lockMinutes:60, racesPlayed:0, locked:false, lockedUntil:0, pin:'1234', studyCount:0 }
   };
 
   function loadSave() {
@@ -260,10 +269,20 @@
       const mergedParent = { ...defaults.parentLock, ...(saved.parentLock || {}) };
       if (!/^\d{4}$/.test(String(mergedParent.pin || ''))) mergedParent.pin = '1234';
       mergedParent.limit = clamp(Number(mergedParent.limit) || 5, 1, 20);
+      mergedParent.lockMinutes = LOCK_DURATION_OPTIONS.includes(Number(mergedParent.lockMinutes)) ? Number(mergedParent.lockMinutes) : 60;
       mergedParent.racesPlayed = Math.max(0, Number(mergedParent.racesPlayed) || 0);
       mergedParent.studyCount = Math.max(0, Number(mergedParent.studyCount) || 0);
       mergedParent.enabled = mergedParent.enabled !== false;
-      mergedParent.locked = Boolean(mergedParent.locked || (mergedParent.enabled && mergedParent.racesPlayed >= mergedParent.limit));
+      mergedParent.lockedUntil = Math.max(0, Number(mergedParent.lockedUntil) || 0);
+      if (mergedParent.locked) {
+        if (!mergedParent.lockedUntil) mergedParent.lockedUntil = Date.now() + mergedParent.lockMinutes * 60000;
+        else if (Date.now() >= mergedParent.lockedUntil) {
+          mergedParent.locked = false; mergedParent.lockedUntil = 0; mergedParent.racesPlayed = 0;
+        }
+      } else if (mergedParent.enabled && mergedParent.racesPlayed >= mergedParent.limit) {
+        mergedParent.locked = true;
+        mergedParent.lockedUntil = Date.now() + mergedParent.lockMinutes * 60000;
+      }
       return {
         ...defaults, ...saved,
         trophies: { ...defaults.trophies, ...(saved.trophies || {}) },
@@ -676,9 +695,10 @@
     if (!offlineLastState.ready && !offlineDownloading) downloadAllOffline();
   });
 
-  /* Parent 5-Race Study Break & Editable 4-Digit PIN */
+  /* Parent 5-Race Study Break (1-Hour Auto-Unlock) & Editable 4-Digit PIN */
   let breakPinBuffer = '';
   let breakAutoTimer = 0;
+  let breakTickInterval = 0;
   let toastTimer = 0;
   let parentAdminUnlocked = false;
 
@@ -689,9 +709,60 @@
     el.classList.add('show');
     toastTimer = setTimeout(() => el.classList.remove('show'), duration);
   }
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  function clearBreakTimer() {
+    if (breakTickInterval) { clearInterval(breakTickInterval); breakTickInterval = 0; }
+  }
+  function autoUnlockBreak(announceUnlock = false) {
+    clearBreakTimer();
+    const pl = save.parentLock;
+    pl.locked = false; pl.lockedUntil = 0; pl.racesPlayed = 0;
+    storeSave(); updateStats(); syncParentUI();
+    const modal = $('#breakModal');
+    if (modal && !modal.hidden) {
+      modal.hidden = true;
+      resumeMusic();
+      if (announceUnlock) {
+        sfx('sfx-upgrade', .82); vibrate([20, 20, 40]);
+        showToast(L('autoUnlockToast')(pl.limit), 3200);
+      }
+    }
+  }
   function isBreakLocked() {
     const pl = save.parentLock;
-    return Boolean(pl && pl.enabled && (pl.locked || pl.racesPlayed >= pl.limit));
+    if (!pl || !pl.enabled) return false;
+    if (pl.locked) {
+      if (pl.lockedUntil > 0 && Date.now() >= pl.lockedUntil) {
+        autoUnlockBreak(false);
+        return false;
+      }
+      if (!pl.lockedUntil) {
+        pl.lockedUntil = Date.now() + (pl.lockMinutes || 60) * 60000;
+        storeSave();
+      }
+      return true;
+    }
+    if (pl.racesPlayed >= pl.limit) {
+      pl.locked = true;
+      pl.lockedUntil = Date.now() + (pl.lockMinutes || 60) * 60000;
+      storeSave();
+      return true;
+    }
+    return false;
+  }
+  function updateBreakCountdownUI() {
+    const pl = save.parentLock;
+    if (!pl.locked) { clearBreakTimer(); return; }
+    const rem = (pl.lockedUntil || 0) - Date.now();
+    if (rem <= 0) { autoUnlockBreak(true); return; }
+    const el = $('#breakTimer');
+    if (el) el.textContent = L('breakTimer')(formatCountdown(rem));
   }
   function renderBreakPinDots() {
     const dots = $$('#breakPinDots i');
@@ -705,6 +776,8 @@
     setTxt('#breakMessage', L('breakMsg')(pl.limit));
     setTxt('#breakBonus', L('breakBonus'));
     setTxt('#breakPinPrompt', L('breakPinPrompt'));
+    const rem = Math.max(0, (pl.lockedUntil || (Date.now() + (pl.lockMinutes || 60) * 60000)) - Date.now());
+    setTxt('#breakTimer', L('breakTimer')(formatCountdown(rem)));
     const pinArea = $('#breakPinArea');
     setTxt('#breakUnlockToggle', pinArea && !pinArea.hidden ? L('breakHidePinBtn') : L('breakUnlockBtn'));
     const streakEl = $('#breakStreak');
@@ -718,13 +791,16 @@
     setTxt('#parentVerifyBtn', L('parentVerifyBtn'));
     setTxt('#lblParentLimit', L('lblParentLimit'));
     setTxt('#lblRaceLimit', L('lblRaceLimit'));
+    setTxt('#lblLockDuration', L('lblLockDuration'));
     setTxt('#raceLimitCycleBtn', L('raceLimitPill')(pl.limit));
+    setTxt('#lockDurationCycleBtn', L('lockDurPill')(pl.lockMinutes || 60));
     const nIn = $('#newPinInput'); if (nIn) nIn.placeholder = L('newPinPh');
     setTxt('#savePinBtn', L('savePinBtn'));
     setTxt('#resetQuotaBtn', L('resetQuotaBtn')(pl.limit));
     const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
   }
   function openBreakModal() {
+    if (!isBreakLocked()) return;
     clearTimeout(breakAutoTimer);
     breakPinBuffer = '';
     const pinArea = $('#breakPinArea'), card = $('#breakCard');
@@ -735,11 +811,16 @@
     syncParentUI();
     pauseMusic();
     const modal = $('#breakModal'); if (modal) modal.hidden = false;
+    clearBreakTimer();
+    updateBreakCountdownUI();
+    breakTickInterval = setInterval(updateBreakCountdownUI, 500);
   }
   function submitBreakPin() {
     if (breakPinBuffer === save.parentLock.pin) {
+      clearBreakTimer();
       save.parentLock.racesPlayed = 0;
       save.parentLock.locked = false;
+      save.parentLock.lockedUntil = 0;
       save.parentLock.studyCount = (save.parentLock.studyCount || 0) + 1;
       save.cogs += 5;
       storeSave(); updateStats(); syncParentUI();
@@ -816,16 +897,28 @@
   $('#parentLockToggle')?.addEventListener('change', e => {
     if (!parentAdminUnlocked) return;
     save.parentLock.enabled = e.target.checked;
-    if (!save.parentLock.enabled) save.parentLock.locked = false;
-    else if (save.parentLock.racesPlayed >= save.parentLock.limit) save.parentLock.locked = true;
+    if (!save.parentLock.enabled) { save.parentLock.locked = false; save.parentLock.lockedUntil = 0; clearBreakTimer(); }
+    else if (save.parentLock.racesPlayed >= save.parentLock.limit) {
+      save.parentLock.locked = true;
+      save.parentLock.lockedUntil = Date.now() + (save.parentLock.lockMinutes || 60) * 60000;
+    }
     storeSave(); updateStats(); syncParentUI(); tapSound();
   });
   $('#raceLimitCycleBtn')?.addEventListener('click', () => {
     if (!parentAdminUnlocked) return;
     const idx = RACE_LIMIT_OPTIONS.indexOf(save.parentLock.limit);
     save.parentLock.limit = RACE_LIMIT_OPTIONS[(idx + 1) % RACE_LIMIT_OPTIONS.length];
-    save.parentLock.locked = Boolean(save.parentLock.enabled && save.parentLock.racesPlayed >= save.parentLock.limit);
+    const shouldLock = Boolean(save.parentLock.enabled && save.parentLock.racesPlayed >= save.parentLock.limit);
+    save.parentLock.locked = shouldLock;
+    save.parentLock.lockedUntil = shouldLock ? (save.parentLock.lockedUntil || Date.now() + (save.parentLock.lockMinutes || 60) * 60000) : 0;
     storeSave(); updateStats(); syncParentUI(); tapSound();
+  });
+  $('#lockDurationCycleBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    const idx = LOCK_DURATION_OPTIONS.indexOf(save.parentLock.lockMinutes || 60);
+    save.parentLock.lockMinutes = LOCK_DURATION_OPTIONS[(idx + 1) % LOCK_DURATION_OPTIONS.length];
+    if (save.parentLock.locked) save.parentLock.lockedUntil = Date.now() + save.parentLock.lockMinutes * 60000;
+    storeSave(); syncParentUI(); tapSound();
   });
   $('#savePinBtn')?.addEventListener('click', () => {
     if (!parentAdminUnlocked) return;
@@ -843,8 +936,10 @@
   });
   $('#resetQuotaBtn')?.addEventListener('click', () => {
     if (!parentAdminUnlocked) return;
+    clearBreakTimer();
     save.parentLock.racesPlayed = 0;
     save.parentLock.locked = false;
+    save.parentLock.lockedUntil = 0;
     storeSave(); updateStats(); syncParentUI();
     const msg = $('#parentAdminMsg');
     if (msg) { msg.textContent = L('quotaResetOk'); msg.classList.add('ok'); }
@@ -1693,7 +1788,10 @@
     } else save.cogs+=totalEarned;
     if(save.parentLock.enabled){
       save.parentLock.racesPlayed=(save.parentLock.racesPlayed||0)+1;
-      if(save.parentLock.racesPlayed>=save.parentLock.limit)save.parentLock.locked=true;
+      if(save.parentLock.racesPlayed>=save.parentLock.limit){
+        save.parentLock.locked=true;
+        save.parentLock.lockedUntil=Date.now()+(save.parentLock.lockMinutes||60)*60000;
+      }
     }
     storeSave();updateStats();syncParentUI();
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;

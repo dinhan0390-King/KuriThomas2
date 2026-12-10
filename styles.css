@@ -190,7 +190,8 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .break-card.pin-open{width:min(710px,94vw);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(12px,2vw,22px);align-items:center}
 .break-hero{font-size:clamp(1.7rem,4.2vw,2.7rem);line-height:1.1;margin-bottom:.25rem}
 .break-card h2{margin-bottom:.45rem;font-size:clamp(1.45rem,3.6vw,2.45rem);color:#07598f}
-.break-message{margin:0 0 .55rem;padding:.7rem .95rem;border-radius:16px;background:#e8f6fc;border:3px solid #9fd4ed;color:#0b3d5c;font-size:clamp(.82rem,1.65vw,1.08rem);line-height:1.4;font-weight:900}
+.break-message{margin:0 0 .5rem;padding:.7rem .95rem;border-radius:16px;background:#e8f6fc;border:3px solid #9fd4ed;color:#0b3d5c;font-size:clamp(.82rem,1.65vw,1.08rem);line-height:1.4;font-weight:900}
+.break-timer{display:inline-block;margin:0 0 .45rem;padding:.28rem .95rem;border-radius:999px;background:linear-gradient(#ff9800,#e65100);border:3px solid #fff;box-shadow:0 3px 0 #8d3200;color:#fff;font-size:clamp(.76rem,1.45vw,1rem);font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:.03em}
 .break-bonus{margin:0 0 .55rem;color:#b86800;font-size:clamp(.68rem,1.25vw,.88rem);font-weight:900}
 .break-streak{display:inline-block;margin-bottom:.55rem;padding:.22rem .75rem;border-radius:999px;background:#fff1bf;border:2px solid #f0b822;color:#8a5100;font-size:clamp(.66rem,1.15vw,.84rem);font-weight:900}
 .break-streak[hidden]{display:none}
