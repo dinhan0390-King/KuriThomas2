@@ -167,6 +167,15 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .photo-letterbox.top{top:0}.photo-letterbox.bottom{bottom:0}
 .race-screen.photo-finish .photo-letterbox{height:8.5vh}
 .race-screen.photo-finish .race-topbar,.race-screen.photo-finish .lap-badge{opacity:.25;transition:opacity .25s}
+/* True 2-Player Split-Screen Divider & Viewport Badges */
+.split-divider,.split-tag{display:none;pointer-events:none}
+.race-screen.two-player:not(.photo-finish) .split-divider{display:block;position:absolute;z-index:4;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:linear-gradient(180deg,#ffffff 0%,#ffd836 50%,#ffffff 100%);box-shadow:0 0 0 2px rgba(4,34,62,.75),0 0 16px rgba(0,0,0,.55)}
+.race-screen.two-player:not(.photo-finish) .split-tag{position:absolute;z-index:5;top:calc(var(--safe-top) + clamp(52px,8.8vh,76px));display:inline-flex;align-items:center;gap:6px;padding:.2rem .65rem .2rem .25rem;border:3px solid #fff;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.3);color:#fff;font-size:clamp(.56rem,1.15vw,.84rem);font-weight:1000;letter-spacing:.03em;white-space:nowrap}
+.split-tag.p1-tag{left:25%;transform:translateX(-50%);background:linear-gradient(100deg,#e93236,#a61527)}
+.split-tag.p2-tag{left:75%;transform:translateX(-50%);background:linear-gradient(100deg,#189ee6,#075da8)}
+.split-tag img{width:clamp(20px,3.2vh,28px);height:clamp(20px,3.2vh,28px);border-radius:50%;border:2px solid #fff;object-fit:cover;background:#0a3b5c}
+.split-rank{padding:.08rem .42rem;border-radius:999px;background:rgba(0,0,0,.32);font-size:.86em;letter-spacing:.04em}
+.split-rank.lead{background:linear-gradient(#ffe34c,#e88d00);color:#3a2100;text-shadow:none}
 .photo-badge{position:absolute;z-index:8;left:50%;top:calc(8.5vh + 10px);transform:translateX(-50%);padding:.34rem 1.2rem;border:3px solid #fff;border-radius:999px;background:linear-gradient(100deg,#ff3b5c,#ff9900);box-shadow:0 4px 0 #8a162d,0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:clamp(.82rem,1.9vw,1.3rem);font-weight:1000;font-style:italic;letter-spacing:.08em;text-shadow:0 2px #7a1026;pointer-events:none;animation:combo-pop .28s ease-out}
 .photo-badge[hidden]{display:none}
 .photo-stamp{position:absolute;z-index:9;left:50%;bottom:calc(8.5vh + 16px);transform:translateX(-50%);padding:.45rem 1.35rem;border:4px solid #fff;border-radius:18px;background:linear-gradient(100deg,#ffd42b,#ff7a00);box-shadow:0 5px 0 #8f4200,0 10px 28px rgba(0,0,0,.45);color:#fff;font-size:clamp(.9rem,2.2vw,1.5rem);font-weight:1000;letter-spacing:.04em;text-shadow:0 2px #7a3600;pointer-events:none;white-space:nowrap;animation:combo-pop .32s ease-out}

@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v12';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v13';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -1651,7 +1651,7 @@
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
       this.camera=new THREE.PerspectiveCamera(46,1,.2,950);this.camera.position.set(9,8,20);
-      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.cosmicAnim=[];this.giftSpawnTimer=.9;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.cosmicAnim=[];this.giftSpawnTimer=.9;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.camPos2=null;this.camLook2=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.hemi=hemi;this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
@@ -2172,7 +2172,7 @@
         this.cosmicAnim=[];
         if(c.isProcedural)instance.traverse(o=>{if(o.userData?.cosmicSpin||o.userData?.spinZ||o.userData?.bob||o.userData?.comet)this.cosmicAnim.push(o)});
         this.applyWeather(save.settings.weather);
-        this.curves={p1:new PolylineRoute(manifest.lane1,manifest.loopRanges1||[]),p2:new PolylineRoute(manifest.lane2,manifest.loopRanges2||[])};this.chaseCamera=true;this.camPos=null;this.camLook=null;
+        this.curves={p1:new PolylineRoute(manifest.lane1,manifest.loopRanges1||[]),p2:new PolylineRoute(manifest.lane2,manifest.loopRanges2||[])};this.chaseCamera=true;this.camPos=null;this.camLook=null;this.camPos2=null;this.camLook2=null;
         const camPreset=CAMERA_MODES[save.settings.cameraMode]||CAMERA_MODES.chase;
         this.cameraProfile=camPreset;this.camera.fov=camPreset.fov;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
@@ -2554,6 +2554,12 @@
           }
         }
       };
+      const camMode=save.settings.cameraMode==='wide'?'wide':'chase';
+      const isSplit=currentRace.mode==='two'&&!currentRace.photoFinish;
+      if(!this._viewSize)this._viewSize=new THREE.Vector2();
+      this.renderer.getSize(this._viewSize);
+      const vw=Math.max(2,this._viewSize.x), vh=Math.max(1,this._viewSize.y);
+      let splitCamP1=null, splitCamP2=null;
       if(this.curves){
         const basisM=new THREE.Matrix4();
         ['p1','p2'].forEach((key,i)=>{
@@ -2582,61 +2588,96 @@
             if(wg.userData.spinProp)wg.userData.spinProp.rotation.y=time*2.5;
           });
         }
-        const camMode=save.settings.cameraMode==='wide'?'wide':'chase';
-        const camT=currentRace.mode==='two'?clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1):lapFrac(currentRace.p1.distance);
-        let desired, look, targetFov, camLerpRate = 8.5;
-        let weatherFocus;
-        if(currentRace.photoFinish){
-          const leadKey=currentRace.winner||(currentRace.p1.distance>=currentRace.p2.distance?'p1':'p2');
-          const leadDist=currentRace[leadKey].distance;
-          const leadT=lapFrac(leadDist);
-          const pA=this.curves.p1.getPointAt(lapFrac(currentRace.p1.distance));
-          const pB=this.curves.p2.getPointAt(lapFrac(currentRace.p2.distance));
-          const pLead=this.curves[leadKey].getPointAt(leadT);
-          const pairGap=pA.distanceTo(pB);
-          const focus=pairGap<18?pLead.clone().lerp(leadKey==='p1'?pB:pA,.32):pLead.clone();
-          const forward=this.curves[leadKey].getTangentAt(leadT), railUp=this.curves[leadKey].getUpAt(leadT);
-          const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
-          const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
-          const sweep=currentRace.over?clamp((currentRace.photoElapsed-currentRace.photoCrossedAt)/1.35,0,1):0;
-          const sideSign=(leadKey==='p1'?-1:1);
-          const fwdOff=currentRace.over?(12.8-sweep*4.2):13.5;
-          const sideOff=sideSign*(7.8-sweep*14.5);
-          const upOff=currentRace.over?(4.4+sweep*2.2):4.6;
-          desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideOff);
-          look=focus.clone().addScaledVector(up,1.8).addScaledVector(forward,currentRace.over?1.0:-1.2);
-          targetFov=currentRace.over?50:54;
-          camLerpRate=currentRace.over?5.5:11.0;
-          weatherFocus=focus;
+        if(isSplit){
+          const buildSplitPlayer=(key,posProp,lookProp)=>{
+            const curve=this.curves[key], t=lapFrac(currentRace[key].distance);
+            const focus=curve.getPointAt(t), forward=curve.getTangentAt(t), railUp=curve.getUpAt(t);
+            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
+            const isWide=camMode==='wide';
+            const sideShift=isWide?(key==='p1'?-1.5:1.5):(key==='p1'?-.4:.4);
+            const fwdOff=isWide?-18.2:-10.8, upOff=isWide?10.0:4.6;
+            const desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideShift);
+            const look=focus.clone().addScaledVector(forward,isWide?14:12).addScaledVector(up,1.9);
+            const alpha=this[posProp]?1-Math.exp(-8.5*Math.max(dt,.001)):1;
+            if(!this[posProp]){this[posProp]=desired.clone();this[lookProp]=look.clone();}
+            else{this[posProp].lerp(desired,alpha);this[lookProp].lerp(look,alpha);}
+            return { pos:this[posProp], look:this[lookProp], focus, fov:isWide?78:74 };
+          };
+          splitCamP1=buildSplitPlayer('p1','camPos','camLook');
+          splitCamP2=buildSplitPlayer('p2','camPos2','camLook2');
+          this.updateWeather(splitCamP1.focus,dt,time);
+          this.updateFallingGifts(currentRace,dt,time);
+          this.trackCameraReady=true;
         }else{
-          const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
-          const laneGap=a.distanceTo(b);
-          const focusWeight=currentRace.mode==='two'?(laneGap>24?.25:.5):(camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45)));
-          const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
-          const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
-          const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
-          const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
-          desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]);
-          look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
-          targetFov=cp.fov;
-          weatherFocus=focus;
+          const camT=lapFrac(currentRace.p1.distance);
+          let desired, look, targetFov, camLerpRate = 8.5;
+          let weatherFocus;
+          if(currentRace.photoFinish){
+            const leadKey=currentRace.winner||(currentRace.p1.distance>=currentRace.p2.distance?'p1':'p2');
+            if(currentRace.mode==='two'&&leadKey==='p2'&&!currentRace.photoCamInit&&this.camPos2){
+              this.camPos=this.camPos2.clone(); this.camLook=this.camLook2.clone();
+              currentRace.photoCamInit=true;
+            }
+            const leadDist=currentRace[leadKey].distance;
+            const leadT=lapFrac(leadDist);
+            const pA=this.curves.p1.getPointAt(lapFrac(currentRace.p1.distance));
+            const pB=this.curves.p2.getPointAt(lapFrac(currentRace.p2.distance));
+            const pLead=this.curves[leadKey].getPointAt(leadT);
+            const pairGap=pA.distanceTo(pB);
+            const focus=pairGap<18?pLead.clone().lerp(leadKey==='p1'?pB:pA,.32):pLead.clone();
+            const forward=this.curves[leadKey].getTangentAt(leadT), railUp=this.curves[leadKey].getUpAt(leadT);
+            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
+            const sweep=currentRace.over?clamp((currentRace.photoElapsed-currentRace.photoCrossedAt)/1.35,0,1):0;
+            const sideSign=(leadKey==='p1'?-1:1);
+            const fwdOff=currentRace.over?(12.8-sweep*4.2):13.5;
+            const sideOff=sideSign*(7.8-sweep*14.5);
+            const upOff=currentRace.over?(4.4+sweep*2.2):4.6;
+            desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideOff);
+            look=focus.clone().addScaledVector(up,1.8).addScaledVector(forward,currentRace.over?1.0:-1.2);
+            targetFov=currentRace.over?50:54;
+            camLerpRate=currentRace.over?5.5:11.0;
+            weatherFocus=focus;
+          }else{
+            const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
+            const laneGap=a.distanceTo(b);
+            const focusWeight=camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45));
+            const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
+            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
+            const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
+            desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]);
+            look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
+            targetFov=cp.fov;
+            weatherFocus=focus;
+          }
+          this.sun.position.copy(weatherFocus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(weatherFocus);
+          this.updateWeather(weatherFocus,dt,time);
+          this.updateFallingGifts(currentRace,dt,time);
+          const alpha=this.camPos?1-Math.exp(-camLerpRate*Math.max(dt,.001)):1;
+          if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
+          else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
+          this.camera.aspect=vw/vh;
+          if(Math.abs(this.camera.fov-targetFov)>.05)this.camera.fov+=(targetFov-this.camera.fov)*alpha;
+          this.camera.updateProjectionMatrix();
+          this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
+          this.trackCameraReady=true;
         }
-        this.sun.position.copy(weatherFocus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(weatherFocus);
-        this.updateWeather(weatherFocus,dt,time);
-        this.updateFallingGifts(currentRace,dt,time);
-        const alpha=this.camPos?1-Math.exp(-camLerpRate*Math.max(dt,.001)):1;
-        if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
-        else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
-        if(Math.abs(this.camera.fov-targetFov)>.05){this.camera.fov+=(targetFov-this.camera.fov)*alpha;this.camera.updateProjectionMatrix();}
-        this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
-        this.trackCameraReady=true;
       }else{
         ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;const ld=r.distance>=(isFree?lapLen:currentRace.target)?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.cargoWagons.forEach((wg,idx)=>{wg.position.set(-2.45,.18,-p1LapDist*this.worldScale+(idx+1)*5.4);wg.rotation.set(0,Math.PI,0);(wg.userData.wheels||[]).forEach(w=>{w.rotation.z+=currentRace.p1.velocity*dt*.48})});
         this.updateWeather(new THREE.Vector3(0,2,cz),dt,time);
         this.updateFallingGifts(currentRace,dt,time);
-        const isWide=save.settings.cameraMode==='wide';
-        this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
+        const isWide=camMode==='wide';
+        if(isSplit){
+          const z1=-p1LapDist*this.worldScale, z2=-p2LapDist*this.worldScale;
+          splitCamP1={ pos:new THREE.Vector3(-2.45,isWide?11.5:6.4,z1+(isWide?21:13.5)), look:new THREE.Vector3(-2.45,1.8,z1-12), focus:new THREE.Vector3(-2.45,1.5,z1), fov:isWide?74:68 };
+          splitCamP2={ pos:new THREE.Vector3( 2.45,isWide?11.5:6.4,z2+(isWide?21:13.5)), look:new THREE.Vector3( 2.45,1.8,z2-12), focus:new THREE.Vector3( 2.45,1.5,z2), fov:isWide?74:68 };
+        }else{
+          this.camera.aspect=vw/vh; this.camera.updateProjectionMatrix();
+          this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
+        }
       }
       this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.p1.collectedLap.has(i);g.rotation.z=time*2.6+i;g.rotation.y=Math.sin(time*1.3+i)*.28;if(g.userData.basePos&&g.userData.up)g.position.copy(g.userData.basePos).addScaledVector(g.userData.up,Math.sin(time*3.2+i)*.26)});
       this.obstacleMeshes.forEach(o=>{o.group.visible=!currentRace[o.who].smashedLap.has(o.idx)});
@@ -2648,7 +2689,34 @@
       this.smoke.forEach(s=>{s.age+=dt;s.sprite.position.y+=dt*1.9;s.sprite.position.x+=s.drift+(s.wobble?Math.sin(time*5+s.phase)*s.wobble*dt:0);s.sprite.position.z+=dt*.35;s.sprite.scale.multiplyScalar(1+dt*.68);if(s.spin)s.sprite.material.rotation+=s.spin*dt;s.sprite.material.opacity=Math.max(0,.78-s.age*.62)});
       this.smoke=this.smoke.filter(s=>{if(s.age<1.22)return true;this.scene.remove(s.sprite);s.sprite.material.dispose();return false});
       currentRace.particles=currentRace.particles.filter(p=>!p.spawned3D);
-      this.renderer.render(this.scene,this.camera);
+      if(isSplit&&splitCamP1&&splitCamP2){
+        const halfW=Math.floor(vw*.5), rightW=vw-halfW;
+        this.renderer.setScissorTest(true);
+        // Left viewport: Player 1
+        this.renderer.setViewport(0,0,halfW,vh);
+        this.renderer.setScissor(0,0,halfW,vh);
+        this.camera.aspect=halfW/vh; this.camera.fov=splitCamP1.fov; this.camera.updateProjectionMatrix();
+        this.camera.position.copy(splitCamP1.pos); this.camera.lookAt(splitCamP1.look);
+        this.sun.position.copy(splitCamP1.focus).add(new THREE.Vector3(-25,40,22)); this.sunTarget.position.copy(splitCamP1.focus);
+        if(this.snowPoints&&this.snowPoints.visible)this.snowPoints.position.set(splitCamP1.focus.x,splitCamP1.focus.y+12,splitCamP1.focus.z);
+        if(this.nightSkyGroup&&this.nightSkyGroup.visible)this.nightSkyGroup.position.copy(splitCamP1.focus);
+        this.renderer.render(this.scene,this.camera);
+        // Right viewport: Player 2
+        this.renderer.setViewport(halfW,0,rightW,vh);
+        this.renderer.setScissor(halfW,0,rightW,vh);
+        this.camera.aspect=rightW/vh; this.camera.fov=splitCamP2.fov; this.camera.updateProjectionMatrix();
+        this.camera.position.copy(splitCamP2.pos); this.camera.lookAt(splitCamP2.look);
+        this.sun.position.copy(splitCamP2.focus).add(new THREE.Vector3(-25,40,22)); this.sunTarget.position.copy(splitCamP2.focus);
+        if(this.snowPoints&&this.snowPoints.visible)this.snowPoints.position.set(splitCamP2.focus.x,splitCamP2.focus.y+12,splitCamP2.focus.z);
+        if(this.nightSkyGroup&&this.nightSkyGroup.visible)this.nightSkyGroup.position.copy(splitCamP2.focus);
+        this.renderer.render(this.scene,this.camera);
+        this.renderer.setScissorTest(false);
+        this.renderer.setViewport(0,0,vw,vh);
+      }else{
+        this.renderer.setScissorTest(false);
+        this.renderer.setViewport(0,0,vw,vh);
+        this.renderer.render(this.scene,this.camera);
+      }
       if(currentRace.photoCapturePending){
         currentRace.photoCapturePending=false;
         try{ currentRace.photoSnapshot=this.renderer.domElement.toDataURL('image/jpeg',.84); }catch(_){}
@@ -2766,6 +2834,8 @@
     if ($('#finishFreeButton')) $('#finishFreeButton').hidden = !isFree;
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
+    if($('#splitP1Img')){$('#splitP1Img').src=race.p1.char.portraitImage;$('#splitP1Name').textContent=`P1 • ${race.p1.char.name.toUpperCase()}`;}
+    if($('#splitP2Img')){$('#splitP2Img').src=race.p2.char.portraitImage;$('#splitP2Name').textContent=`P2 • ${race.p2.char.name.toUpperCase()}`;}
     $('#raceCogCount').textContent=String(startCogs);
     const lapEl=$('#lapBadge'); lapEl.hidden=!isFree&&laps<=1; lapEl.textContent=isFree?`🎄 ${tourVisited.length} / ${TRACKS.length}`:`${L('lapHud')} 1 / ${laps}`;
     $('#p1Combo').hidden=true; $('#p2Combo').hidden=true;
@@ -3140,6 +3210,12 @@
     } else {
       $('#p1Marker').style.left=`${clamp(race.p1.distance/race.target*91,1,91)}%`;
       $('#p2Marker').style.left=`${clamp(race.p2.distance/race.target*91,1,91)}%`;
+      if (race.mode === 'two') {
+        const p1Lead = race.p1.distance >= race.p2.distance;
+        const r1 = $('#splitP1Rank'), r2 = $('#splitP2Rank');
+        if (r1) { r1.textContent = p1Lead ? '🥇 1ST' : '2ND'; r1.classList.toggle('lead', p1Lead); }
+        if (r2) { r2.textContent = p1Lead ? '2ND' : '🥇 1ST'; r2.classList.toggle('lead', !p1Lead); }
+      }
     }
   }
 
