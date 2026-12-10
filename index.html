@@ -47,7 +47,7 @@
             <img src="assets/images/two-player-button.png" alt="2 Players">
           </button>
         </div>
-        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span></div>
+        <div class="menu-stats"><span>⚙ <b id="cogTotal">0</b> <span id="statCogsLabel">BÁNH RĂNG</span></span><span>🏆 <b id="trophyTotal">0</b>/<span id="trophyMax">110</span> <span id="statTrophiesLabel">CÚP</span></span><span id="raceQuotaPill">🚂 <b id="raceQuotaCount">0</b>/<span id="raceQuotaLimit">5</span> <span id="statRacesLabel">TRẬN</span></span></div>
         <div class="home-actions">
           <button id="homeGarageBtn" class="garage-open-btn" type="button"><span id="homeGarageLabel">🔧 XƯỞNG NÂNG CẤP</span> <span class="upgrade-dot" hidden>●</span></button>
           <button id="homeOfflineBtn" class="offline-quick-btn" type="button"><span id="homeOfflineLabel">📥 OFFLINE</span></button>
@@ -191,6 +191,26 @@
           <div class="offline-bar"><i id="offlineProgressBar"></i></div>
           <button id="offlineDownloadBtn" class="wide-button green" type="button">📥 TẢI TOÀN BỘ CHƠI OFFLINE</button>
         </div>
+        <div class="parent-box">
+          <div class="parent-head"><strong id="parentTitle">🔒 PHỤ HUYNH (NGHỈ 5 TRẬN)</strong><span id="parentStatusText">0/5 trận</span></div>
+          <div id="parentGateRow">
+            <div class="pin-inline-row">
+              <input id="parentVerifyInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="PIN 4 số" autocomplete="off">
+              <button id="parentVerifyBtn" class="lang-pill" type="button">🔓 MỞ CÀI ĐẶT</button>
+            </div>
+            <small id="parentVerifyMsg" class="parent-msg"></small>
+          </div>
+          <div id="parentAdminArea" class="parent-admin" hidden>
+            <label class="switch-row compact"><span id="lblParentLimit">📚 BẬT NGHỈ SAU MỖI LƯỢT</span><input id="parentLockToggle" type="checkbox" checked><i></i></label>
+            <div class="switch-row compact lang-row"><span id="lblRaceLimit">🏁 SỐ TRẬN MỖI LƯỢT</span><button id="raceLimitCycleBtn" class="lang-pill" type="button">5 TRẬN</button></div>
+            <div class="pin-inline-row">
+              <input id="newPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="PIN mới (4 số)" autocomplete="off">
+              <button id="savePinBtn" class="lang-pill green-pill" type="button">💾 ĐỔI PIN</button>
+            </div>
+            <button id="resetQuotaBtn" class="wide-button yellow compact-btn" type="button">↻ ĐẶT LẠI 0/5 TRẬN</button>
+            <small id="parentAdminMsg" class="parent-msg"></small>
+          </div>
+        </div>
         <button id="fullscreenButton" class="wide-button" type="button">⛶ TOÀN MÀN HÌNH</button>
         <p class="about-copy" id="aboutCopy">Phiên bản KuriThomas với 22 đầu tàu 3D, 9 đường đua (gồm 4 đường đua HD 2025), nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.</p>
       </div>
@@ -215,6 +235,32 @@
         <button id="quitRaceButton" class="wide-button red" type="button">⌂ VỀ TRANG CHỦ</button>
       </div>
     </div>
+
+    <div id="breakModal" class="modal break-modal" hidden>
+      <div class="modal-card break-card paper-panel" id="breakCard" role="dialog" aria-modal="true" aria-labelledby="breakTitle">
+        <div class="break-copy">
+          <div class="break-hero">🚂💤 📚 🥚</div>
+          <p class="eyebrow" id="breakEyebrow">NHÀ GA NGHỈ NGƠI TIDMOUTH</p>
+          <h2 id="breakTitle">GIỜ HỌC CỦA KURI!</h2>
+          <p class="break-message" id="breakMessage">Kuri đua 5 trận rồi, đọc sách hoặc học Reading Eggs lấy 200 quả trứng, rồi mới được chơi tiếp nhé!</p>
+          <p class="break-bonus" id="breakBonus">🎁 Học xong bố/mẹ mở khóa sẽ thưởng +5 ⚙ bánh răng vàng!</p>
+          <div id="breakStreak" class="break-streak" hidden>⭐ Bé chăm học: 0 lần</div>
+          <button id="breakUnlockToggle" class="wide-button green" type="button">🔓 BỐ / MẸ MỞ KHÓA (NHẬP PIN)</button>
+        </div>
+        <div id="breakPinArea" class="pin-area" hidden>
+          <p class="pin-prompt" id="breakPinPrompt">Nhập mã PIN phụ huynh (4 số)</p>
+          <div class="pin-dots" id="breakPinDots"><i></i><i></i><i></i><i></i></div>
+          <p class="pin-feedback" id="breakPinFeedback" aria-live="polite"></p>
+          <div class="pin-pad" id="breakPinPad">
+            <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+            <button type="button" class="pin-act" data-act="clear">C</button><button type="button" data-digit="0">0</button><button type="button" class="pin-act" data-act="back">⌫</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="kuriToast" class="kuri-toast" aria-live="polite"></div>
   </main>
   <div id="rotateNotice"><div>↻</div><b id="rotateTitle">XOAY NGANG ĐIỆN THOẠI</b><span id="rotateSub">KuriThomas chơi đẹp nhất khi xoay ngang nhé!</span></div>
   <script src="assets/vendor/three.min.js"></script>

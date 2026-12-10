@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'kuri-thomas-2-';
-const CACHE = 'kuri-thomas-2-v1';
+const CACHE = 'kuri-thomas-2-v2';
 const SHELL = [
   './', './index.html', './styles.css', './game.js', './manifest.webmanifest',
   './assets/offline-manifest.json',

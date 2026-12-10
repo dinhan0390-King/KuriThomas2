@@ -6,14 +6,14 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v1';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v2';
 
   const I18N = {
     vi: {
       bootStart: 'CHÀO KURI! BẤM ĐỂ CHƠI',
       homeEyebrow: 'CHÀO KURI! SẴN SÀNG ĐUA NÀO!',
       homeTitle: 'CHỌN CHẾ ĐỘ ĐUA',
-      cogs: 'BÁNH RĂNG', trophies: 'CÚP',
+      cogs: 'BÁNH RĂNG', trophies: 'CÚP', races: 'TRẬN',
       homeGarage: '🔧 XƯỞNG NÂNG CẤP',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
       onePlayer: '1 NGƯỜI CHƠI', twoPlayers: '2 NGƯỜI CHƠI',
@@ -61,13 +61,36 @@
       offlineDownloadBtn: '📥 TẢI TOÀN BỘ CHƠI OFFLINE',
       offlineDoneBtn: '✅ SẴN SÀNG CHƠI OFFLINE 100%',
       offlineRetryBtn: '↻ TẢI TIẾP PHẦN CÒN THIẾU',
-      offlineLocalOnly: 'Đang chạy file cục bộ (sẵn sàng offline)'
+      offlineLocalOnly: 'Đang chạy file cục bộ (sẵn sàng offline)',
+      breakEyebrow: 'NHÀ GA NGHỈ NGƠI TIDMOUTH',
+      breakTitle: 'GIỜ HỌC CỦA KURI!',
+      breakMsg: n => `Kuri đua ${n} trận rồi, đọc sách hoặc học Reading Eggs lấy 200 quả trứng, rồi mới được chơi tiếp nhé!`,
+      breakBonus: '🎁 Học xong bố/mẹ mở khóa sẽ thưởng +5 ⚙ bánh răng vàng!',
+      breakStreak: n => `⭐ Bé chăm học: ${n} lần`,
+      breakUnlockBtn: '🔓 BỐ / MẸ MỞ KHÓA (NHẬP PIN)',
+      breakHidePinBtn: '▲ ẨN BÀN PHÍM PIN',
+      breakPinPrompt: 'Nhập mã PIN phụ huynh (4 số)',
+      pinWrong: 'Sai mã PIN! Thử lại nhé.',
+      pinUnlockToast: n => `🎉 Kuri học giỏi quá! +5 ⚙ và mở thêm ${n} trận mới!`,
+      parentTitle: n => `🔒 PHỤ HUYNH (NGHỈ ${n} TRẬN)`,
+      parentStatus: (p, l, on) => on ? `${p}/${l} trận • PIN ●●●●` : 'Đang tắt giới hạn',
+      parentVerifyPh: 'PIN 4 số',
+      parentVerifyBtn: '🔓 MỞ CÀI ĐẶT',
+      lblParentLimit: '📚 BẬT NGHỈ SAU MỖI LƯỢT',
+      lblRaceLimit: '🏁 SỐ TRẬN MỖI LƯỢT',
+      raceLimitPill: n => `${n} TRẬN`,
+      newPinPh: 'PIN mới (4 số)',
+      savePinBtn: '💾 ĐỔI PIN',
+      resetQuotaBtn: n => `↻ ĐẶT LẠI 0/${n} TRẬN`,
+      pinFormatErr: 'Mã PIN phải gồm đúng 4 chữ số (0-9).',
+      pinSavedOk: '✅ Đã đổi mã PIN phụ huynh thành công!',
+      quotaResetOk: '✅ Đã đặt lại bộ đếm lượt đua về 0!'
     },
     en: {
       bootStart: 'HI KURI! TAP TO PLAY',
       homeEyebrow: 'HI KURI! FULL STEAM AHEAD!',
       homeTitle: 'CHOOSE A RACE',
-      cogs: 'COGS', trophies: 'TROPHIES',
+      cogs: 'COGS', trophies: 'TROPHIES', races: 'RACES',
       homeGarage: '🔧 GARAGE UPGRADES',
       offlineBtn: '📥 OFFLINE', offlineReadyBtn: '✅ OFFLINE 100%',
       onePlayer: 'ONE PLAYER', twoPlayers: 'TWO PLAYERS',
@@ -115,7 +138,30 @@
       offlineDownloadBtn: '📥 DOWNLOAD ALL FOR OFFLINE',
       offlineDoneBtn: '✅ 100% READY OFFLINE',
       offlineRetryBtn: '↻ RESUME OFFLINE DOWNLOAD',
-      offlineLocalOnly: 'Running locally (offline ready)'
+      offlineLocalOnly: 'Running locally (offline ready)',
+      breakEyebrow: 'TIDMOUTH REST TIME',
+      breakTitle: "KURI'S STUDY BREAK!",
+      breakMsg: n => `Kuri raced ${n} times! Read a book or earn 200 eggs on Reading Eggs before playing again!`,
+      breakBonus: '🎁 Parent unlock awards +5 ⚙ bonus golden cogs!',
+      breakStreak: n => `⭐ Study Streak: ${n}x`,
+      breakUnlockBtn: '🔓 PARENT UNLOCK (ENTER PIN)',
+      breakHidePinBtn: '▲ HIDE PIN PAD',
+      breakPinPrompt: 'Enter 4-digit Parent PIN',
+      pinWrong: 'Wrong PIN! Please try again.',
+      pinUnlockToast: n => `🎉 Great job Kuri! +5 ⚙ & ${n} new races unlocked!`,
+      parentTitle: n => `🔒 PARENT LOCK (${n}-RACE BREAK)`,
+      parentStatus: (p, l, on) => on ? `${p}/${l} races • PIN ●●●●` : 'Break limit paused',
+      parentVerifyPh: '4-digit PIN',
+      parentVerifyBtn: '🔓 UNLOCK',
+      lblParentLimit: '📚 ENABLE STUDY BREAK',
+      lblRaceLimit: '🏁 RACES PER SESSION',
+      raceLimitPill: n => `${n} RACES`,
+      newPinPh: 'New 4-digit PIN',
+      savePinBtn: '💾 SAVE PIN',
+      resetQuotaBtn: n => `↻ RESET TO 0/${n} RACES`,
+      pinFormatErr: 'PIN must be exactly 4 digits (0-9).',
+      pinSavedOk: '✅ Parent PIN updated!',
+      quotaResetOk: '✅ Race counter reset to 0!'
     }
   };
 
@@ -195,13 +241,15 @@
     wide:  { offset:[-20.5, 11.8, -4.5], lookOffset:[14.0, 1.9, 0.0], fov:68 }
   };
 
+  const RACE_LIMIT_OPTIONS = [3, 5, 8, 10];
   const defaults = {
     cogs: 0,
     trophies: Object.fromEntries(CHARACTERS.map(c => [c.id, 0])),
     best: {},
     upgrades: { start:1, steam:1, boost:1 },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase' }
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase' },
+    parentLock: { enabled:true, limit:5, racesPlayed:0, locked:false, pin:'1234', studyCount:0 }
   };
 
   function loadSave() {
@@ -209,12 +257,20 @@
       const saved = JSON.parse(localStorage.getItem('kurithomas-2-v1') || '{}');
       const mergedSettings = { ...defaults.settings, ...(saved.settings || {}) };
       mergedSettings.cameraMode = mergedSettings.cameraMode === 'wide' ? 'wide' : 'chase';
+      const mergedParent = { ...defaults.parentLock, ...(saved.parentLock || {}) };
+      if (!/^\d{4}$/.test(String(mergedParent.pin || ''))) mergedParent.pin = '1234';
+      mergedParent.limit = clamp(Number(mergedParent.limit) || 5, 1, 20);
+      mergedParent.racesPlayed = Math.max(0, Number(mergedParent.racesPlayed) || 0);
+      mergedParent.studyCount = Math.max(0, Number(mergedParent.studyCount) || 0);
+      mergedParent.enabled = mergedParent.enabled !== false;
+      mergedParent.locked = Boolean(mergedParent.locked || (mergedParent.enabled && mergedParent.racesPlayed >= mergedParent.limit));
       return {
         ...defaults, ...saved,
         trophies: { ...defaults.trophies, ...(saved.trophies || {}) },
         upgrades: { ...defaults.upgrades, ...(saved.upgrades || {}) },
         racePrefs: { ...defaults.racePrefs, ...(saved.racePrefs || {}) },
         settings: mergedSettings,
+        parentLock: mergedParent,
         best: { ...(saved.best || {}) }
       };
     } catch (_) { return typeof structuredClone === 'function' ? structuredClone(defaults) : JSON.parse(JSON.stringify(defaults)); }
@@ -293,6 +349,13 @@
     $('#cogTotal').textContent = save.cogs;
     $('#trophyTotal').textContent = Object.values(save.trophies).reduce((a,b) => a + b, 0);
     const maxEl = $('#trophyMax'); if (maxEl) maxEl.textContent = CHARACTERS.length * 5;
+    const pl = save.parentLock;
+    const qp = $('#raceQuotaPill');
+    if (qp) {
+      qp.hidden = !pl.enabled;
+      $('#raceQuotaCount').textContent = Math.min(pl.racesPlayed, pl.limit);
+      $('#raceQuotaLimit').textContent = pl.limit;
+    }
     const canBuy = canAffordAnyUpgrade();
     $$('.upgrade-dot').forEach(dot => { dot.hidden = !canBuy; });
   }
@@ -306,7 +369,7 @@
     let finished=false;const finish=()=>{if(finished)return;finished=true;stopOpeningMedia();onDone()};openingVideo.onended=finish;openingVideo.onerror=finish;openingFallback=setTimeout(finish,video.includes('budge-splash')?12000:90000);
     openingVideo.play().catch(finish);if(save.settings.sound)openingAudio.play().catch(()=>{});
   }
-  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85)}
+  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();showScreen('modeScreen');requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85);if(isBreakLocked())openBreakModal()}
   function showOriginalTitle(){showScreen('titleScreen');titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4','assets/audio/intro-en.mp3',finishOriginalOpening,true),3000)}
   $('#bootStart').addEventListener('click',()=>{
     if(state.openingStarted)return;state.openingStarted=true;tapSound();
@@ -470,7 +533,7 @@
     const set = (sel, key) => { const el = $(sel); if (el) el.textContent = L(key); };
     set('#bootStartLabel', 'bootStart');
     set('#homeEyebrow', 'homeEyebrow'); set('#homeTitle', 'homeTitle');
-    set('#statCogsLabel', 'cogs'); set('#statTrophiesLabel', 'trophies');
+    set('#statCogsLabel', 'cogs'); set('#statTrophiesLabel', 'trophies'); set('#statRacesLabel', 'races');
     set('#homeGarageLabel', 'homeGarage');
     set('#selectTitle', 'selectTitle'); set('#bestTrophiesLabel', 'bestTrophies');
     set('#oneGoLabel', 'go'); set('#twoGoLabel', 'go');
@@ -497,6 +560,7 @@
     updateTwoPlayerPicker(false);
     renderOfflineUI();
     syncCameraButton();
+    syncParentUI();
     if (!$('#garageModal').hidden) renderGarage();
   }
 
@@ -612,6 +676,181 @@
     if (!offlineLastState.ready && !offlineDownloading) downloadAllOffline();
   });
 
+  /* Parent 5-Race Study Break & Editable 4-Digit PIN */
+  let breakPinBuffer = '';
+  let breakAutoTimer = 0;
+  let toastTimer = 0;
+  let parentAdminUnlocked = false;
+
+  function showToast(text, duration = 2800) {
+    const el = $('#kuriToast'); if (!el) return;
+    clearTimeout(toastTimer);
+    el.textContent = text;
+    el.classList.add('show');
+    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+  }
+  function isBreakLocked() {
+    const pl = save.parentLock;
+    return Boolean(pl && pl.enabled && (pl.locked || pl.racesPlayed >= pl.limit));
+  }
+  function renderBreakPinDots() {
+    const dots = $$('#breakPinDots i');
+    dots.forEach((d, idx) => d.classList.toggle('filled', idx < breakPinBuffer.length));
+  }
+  function syncParentUI() {
+    const pl = save.parentLock;
+    const setTxt = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+    setTxt('#breakEyebrow', L('breakEyebrow'));
+    setTxt('#breakTitle', L('breakTitle'));
+    setTxt('#breakMessage', L('breakMsg')(pl.limit));
+    setTxt('#breakBonus', L('breakBonus'));
+    setTxt('#breakPinPrompt', L('breakPinPrompt'));
+    const pinArea = $('#breakPinArea');
+    setTxt('#breakUnlockToggle', pinArea && !pinArea.hidden ? L('breakHidePinBtn') : L('breakUnlockBtn'));
+    const streakEl = $('#breakStreak');
+    if (streakEl) {
+      streakEl.hidden = !pl.studyCount;
+      streakEl.textContent = L('breakStreak')(pl.studyCount);
+    }
+    setTxt('#parentTitle', L('parentTitle')(pl.limit));
+    setTxt('#parentStatusText', L('parentStatus')(Math.min(pl.racesPlayed, pl.limit), pl.limit, pl.enabled));
+    const vIn = $('#parentVerifyInput'); if (vIn) vIn.placeholder = L('parentVerifyPh');
+    setTxt('#parentVerifyBtn', L('parentVerifyBtn'));
+    setTxt('#lblParentLimit', L('lblParentLimit'));
+    setTxt('#lblRaceLimit', L('lblRaceLimit'));
+    setTxt('#raceLimitCycleBtn', L('raceLimitPill')(pl.limit));
+    const nIn = $('#newPinInput'); if (nIn) nIn.placeholder = L('newPinPh');
+    setTxt('#savePinBtn', L('savePinBtn'));
+    setTxt('#resetQuotaBtn', L('resetQuotaBtn')(pl.limit));
+    const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
+  }
+  function openBreakModal() {
+    clearTimeout(breakAutoTimer);
+    breakPinBuffer = '';
+    const pinArea = $('#breakPinArea'), card = $('#breakCard');
+    if (pinArea) pinArea.hidden = true;
+    if (card) card.classList.remove('pin-open');
+    const fb = $('#breakPinFeedback'); if (fb) fb.textContent = '';
+    renderBreakPinDots();
+    syncParentUI();
+    pauseMusic();
+    const modal = $('#breakModal'); if (modal) modal.hidden = false;
+  }
+  function submitBreakPin() {
+    if (breakPinBuffer === save.parentLock.pin) {
+      save.parentLock.racesPlayed = 0;
+      save.parentLock.locked = false;
+      save.parentLock.studyCount = (save.parentLock.studyCount || 0) + 1;
+      save.cogs += 5;
+      storeSave(); updateStats(); syncParentUI();
+      breakPinBuffer = ''; renderBreakPinDots();
+      $('#breakModal').hidden = true;
+      sfx('win', .88); vibrate([25, 20, 45]);
+      resumeMusic();
+      showToast(L('pinUnlockToast')(save.parentLock.limit), 3400);
+    } else {
+      const fb = $('#breakPinFeedback'), dots = $('#breakPinDots');
+      if (fb) fb.textContent = L('pinWrong');
+      if (dots) { dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); }
+      vibrate([35, 25, 35]);
+      setTimeout(() => { breakPinBuffer = ''; renderBreakPinDots(); }, 380);
+    }
+  }
+  function pushBreakPinDigit(d) {
+    if ($('#breakModal').hidden || $('#breakPinArea').hidden || breakPinBuffer.length >= 4) return;
+    breakPinBuffer += String(d);
+    const fb = $('#breakPinFeedback'); if (fb) fb.textContent = '';
+    renderBreakPinDots();
+    tapSound();
+    if (breakPinBuffer.length === 4) setTimeout(submitBreakPin, 110);
+  }
+  $('#breakUnlockToggle')?.addEventListener('click', () => {
+    tapSound();
+    const pinArea = $('#breakPinArea'), card = $('#breakCard');
+    const show = pinArea.hidden;
+    pinArea.hidden = !show;
+    card?.classList.toggle('pin-open', show);
+    breakPinBuffer = ''; renderBreakPinDots();
+    const fb = $('#breakPinFeedback'); if (fb) fb.textContent = '';
+    syncParentUI();
+  });
+  $('#breakPinPad')?.addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    if (btn.dataset.digit !== undefined) pushBreakPinDigit(btn.dataset.digit);
+    else if (btn.dataset.act === 'back') { tapSound(); breakPinBuffer = breakPinBuffer.slice(0, -1); renderBreakPinDots(); }
+    else if (btn.dataset.act === 'clear') { tapSound(); breakPinBuffer = ''; renderBreakPinDots(); const fb = $('#breakPinFeedback'); if (fb) fb.textContent = ''; }
+  });
+  window.addEventListener('keydown', e => {
+    if ($('#breakModal')?.hidden || $('#breakPinArea')?.hidden) return;
+    if (/^Digit[0-9]$/.test(e.code) || /^Numpad[0-9]$/.test(e.code)) { e.preventDefault(); pushBreakPinDigit(e.key); }
+    else if (e.code === 'Backspace') { e.preventDefault(); breakPinBuffer = breakPinBuffer.slice(0, -1); renderBreakPinDots(); }
+    else if (e.code === 'Escape') { e.preventDefault(); breakPinBuffer = ''; renderBreakPinDots(); }
+  });
+  function lockParentAdmin() {
+    parentAdminUnlocked = false;
+    const gate = $('#parentGateRow'), admin = $('#parentAdminArea');
+    if (gate) gate.hidden = false;
+    if (admin) admin.hidden = true;
+    if ($('#parentVerifyInput')) $('#parentVerifyInput').value = '';
+    if ($('#newPinInput')) $('#newPinInput').value = '';
+    if ($('#parentVerifyMsg')) { $('#parentVerifyMsg').textContent = ''; $('#parentVerifyMsg').classList.remove('ok'); }
+    if ($('#parentAdminMsg')) { $('#parentAdminMsg').textContent = ''; $('#parentAdminMsg').classList.remove('ok'); }
+  }
+  function verifyParentSettings() {
+    const raw = ($('#parentVerifyInput')?.value || '').trim();
+    const msg = $('#parentVerifyMsg');
+    if (raw === save.parentLock.pin) {
+      parentAdminUnlocked = true;
+      $('#parentGateRow').hidden = true;
+      $('#parentAdminArea').hidden = false;
+      if (msg) msg.textContent = '';
+      tapSound(); syncParentUI();
+    } else {
+      if (msg) { msg.textContent = L('pinWrong'); msg.classList.remove('ok'); }
+      vibrate([30, 20, 30]);
+      if ($('#parentVerifyInput')) { $('#parentVerifyInput').value = ''; $('#parentVerifyInput').focus(); }
+    }
+  }
+  $('#parentVerifyBtn')?.addEventListener('click', verifyParentSettings);
+  $('#parentVerifyInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') verifyParentSettings(); });
+  $('#parentLockToggle')?.addEventListener('change', e => {
+    if (!parentAdminUnlocked) return;
+    save.parentLock.enabled = e.target.checked;
+    if (!save.parentLock.enabled) save.parentLock.locked = false;
+    else if (save.parentLock.racesPlayed >= save.parentLock.limit) save.parentLock.locked = true;
+    storeSave(); updateStats(); syncParentUI(); tapSound();
+  });
+  $('#raceLimitCycleBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    const idx = RACE_LIMIT_OPTIONS.indexOf(save.parentLock.limit);
+    save.parentLock.limit = RACE_LIMIT_OPTIONS[(idx + 1) % RACE_LIMIT_OPTIONS.length];
+    save.parentLock.locked = Boolean(save.parentLock.enabled && save.parentLock.racesPlayed >= save.parentLock.limit);
+    storeSave(); updateStats(); syncParentUI(); tapSound();
+  });
+  $('#savePinBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    const nextPin = ($('#newPinInput')?.value || '').trim();
+    const msg = $('#parentAdminMsg');
+    if (!/^\d{4}$/.test(nextPin)) {
+      if (msg) { msg.textContent = L('pinFormatErr'); msg.classList.remove('ok'); }
+      return;
+    }
+    save.parentLock.pin = nextPin;
+    storeSave(); syncParentUI();
+    if ($('#newPinInput')) $('#newPinInput').value = '';
+    if (msg) { msg.textContent = L('pinSavedOk'); msg.classList.add('ok'); }
+    sfx('sfx-upgrade', .82);
+  });
+  $('#resetQuotaBtn')?.addEventListener('click', () => {
+    if (!parentAdminUnlocked) return;
+    save.parentLock.racesPlayed = 0;
+    save.parentLock.locked = false;
+    storeSave(); updateStats(); syncParentUI();
+    const msg = $('#parentAdminMsg');
+    if (msg) { msg.textContent = L('quotaResetOk'); msg.classList.add('ok'); }
+    sfx('sfx-upgrade', .82);
+  });
+
   /* Settings */
   function syncSettings() {
     $('#musicToggle').checked = save.settings.music;
@@ -619,9 +858,10 @@
     $('#motionToggle').checked = save.settings.motion;
     $('#fastStartToggle').checked = save.settings.fastStart !== false;
     document.body.classList.toggle('no-motion', !save.settings.motion);
+    syncParentUI();
   }
-  function openModal(id) { syncSettings(); if (id === 'settingsModal') checkOfflineStatus(); $('#'+id).hidden = false; }
-  function closeModal(id) { $('#'+id).hidden = true; }
+  function openModal(id) { syncSettings(); if (id === 'settingsModal') { lockParentAdmin(); checkOfflineStatus(); } $('#'+id).hidden = false; }
+  function closeModal(id) { if (id === 'settingsModal') lockParentAdmin(); $('#'+id).hidden = true; }
   $$('.settings-open').forEach(b => b.addEventListener('click', () => { tapSound(); openModal('settingsModal'); }));
   $$('.modal-close').forEach(b => b.addEventListener('click', () => { tapSound(); closeModal(b.dataset.close); }));
   $('#musicToggle').addEventListener('change', e => { save.settings.music=e.target.checked; storeSave(); if(e.target.checked) resumeMusic(); else pauseMusic(); });
@@ -638,6 +878,7 @@
     else document.exitFullscreen?.();
   });
   syncSettings(); applyLanguage(); updateStats(); checkOfflineStatus();
+  if (isBreakLocked()) openBreakModal();
 
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
@@ -1126,6 +1367,8 @@
   }
 
   function startRace() {
+    if (isBreakLocked()) { openBreakModal(); return; }
+    clearTimeout(breakAutoTimer);
     result3D.stop();clearCountdown();clearHeldInputs();raceSession++; const session=raceSession;
     const opponentIndex = state.mode === 'one' ? (state.p1 + 1 + Math.floor(Math.random()*(CHARACTERS.length-1))) % CHARACTERS.length : state.p2;
     const laps = clamp(save.racePrefs.laps || 1, 1, 3);
@@ -1448,7 +1691,11 @@
       if(humanWon){save.trophies[key]=Math.min(5,(save.trophies[key]||0)+1);save.best[key]=Math.min(save.best[key]??Infinity,race.elapsed)}
       save.cogs+=totalEarned;
     } else save.cogs+=totalEarned;
-    storeSave();updateStats();
+    if(save.parentLock.enabled){
+      save.parentLock.racesPlayed=(save.parentLock.racesPlayed||0)+1;
+      if(save.parentLock.racesPlayed>=save.parentLock.limit)save.parentLock.locked=true;
+    }
+    storeSave();updateStats();syncParentUI();
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
     $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
@@ -1462,9 +1709,13 @@
     $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${totalEarned}`;
     makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(c);setMusic(null);sfx('win',.92);
     if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx(c.whistle||'youWin',.9),430);}
+    if(isBreakLocked()){
+      clearTimeout(breakAutoTimer);
+      breakAutoTimer=setTimeout(()=>{ if(isBreakLocked()&&state.currentScreen==='resultScreen') openBreakModal(); }, 2500);
+    }
   }
   $('#raceAgain').addEventListener('click',()=>{tapSound();startRace()});
-  $('#resultHome').addEventListener('click',()=>{tapSound();result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen')});
+  $('#resultHome').addEventListener('click',()=>{tapSound();clearTimeout(breakAutoTimer);result3D.stop();race=null;setMusic('menu');updateStats();showScreen('modeScreen');if(isBreakLocked())openBreakModal()});
 
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearHeldInputs();if(state.currentScreen==='raceScreen'&&race&&!race.paused&&!race.over)togglePause()}});
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
