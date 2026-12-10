@@ -43,8 +43,12 @@
     { id:'james',     name:'James',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   scenic:'right', isNew:false },
     { id:'emily',     name:'Emily',     color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   scenic:'right', isNew:false },
     { id:'toby',      name:'Toby',      color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    scenic:'right', isNew:false },
-    /* 13 new 3D engines from 2025.3.2 */
-    { id:'diesel',    name:'Diesel',    color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    /* 17 new 3D engines from 2025.3.2 (including 2025 All Engines Go variants of Thomas/Percy/James/Emily) */
+    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'thomas', boost:'Wheelie Surf',  boostType:'water',   boostSfx:'boost-water',   scenic:'right', isNew:true },
+    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'percy',  boost:'Whirly Wind',   boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
+    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'james',  boost:'Flash Fire',    boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
+    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'emily',  boost:'Thunder Drive', boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
+    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'james',  boost:'Thunder Drive', boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
     { id:'gordon',    name:'Gordon',    color:'#1565c0', dark:'#0a3470', defaultTrack:'percy',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    scenic:'right', isNew:true },
     { id:'hiro',      name:'Hiro',      color:'#3d434d', dark:'#15181e', defaultTrack:'emily',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', scenic:'right', isNew:true },
     { id:'nia',       name:'Nia',       color:'#f57c00', dark:'#a64500', defaultTrack:'thomas', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    scenic:'right', isNew:true },
