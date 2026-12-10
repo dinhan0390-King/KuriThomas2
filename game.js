@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v9';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v10';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -59,7 +59,7 @@
       diff_easy: '😊 DỄ', diff_normal: '⚡ VỪA', diff_pro: '🔥 KHÓ',
       track_rainbowroad: '🌈 Đường Cầu Vồng Vũ Trụ',
       track_funneltunnel: '★ Đường hầm Ống khói', track_roaringfalls: '★ Thác nước Gầm rú', track_chillycastle: '★ Lâu đài Băng giá', track_daringdocks: '★ Bến cảng Mạo hiểm',
-      track_thomas: 'Đồng quê Sodor', track_percy: 'Cầu Lớn', track_james: 'Bến cảng Brendam', track_emily: 'Hẻm núi', track_toby: 'Lâu đài',
+      track_thomas: '🌻 Đồng quê Sodor HD', track_percy: '🌉 Cầu Lớn HD', track_james: '⚓ Bến cảng Brendam HD', track_emily: '🏜️ Hẻm núi Hoàng hôn HD', track_toby: '🏰 Lâu đài Cổ tích HD',
       tip_fire: '+22% Lực đẩy', tip_thunder: 'Hồi nhanh', tip_water: 'Bốc đầu phá cản', tip_wind: 'Hút bánh răng', tip_star: 'Tặng bánh răng',
       up_start_t: '🚀 XUẤT PHÁT', up_start_d: 'Tự phóng vọt khi hô ĐUA!',
       up_steam_t: '💨 SỨC MẠNH HƠI', up_steam_d: 'Mỗi cú bấm chạy nhanh hơn',
@@ -169,7 +169,7 @@
       diff_easy: '😊 EASY', diff_normal: '⚡ NORMAL', diff_pro: '🔥 PRO',
       track_rainbowroad: '🌈 Rainbow Road',
       track_funneltunnel: '★ Funnel Tunnel', track_roaringfalls: '★ Roaring Falls', track_chillycastle: '★ Chilly Castle', track_daringdocks: '★ Daring Docks',
-      track_thomas: 'Sodor Countryside', track_percy: 'The Big Bridge', track_james: 'Brendam Docks', track_emily: 'The Canyon', track_toby: 'Castle Run',
+      track_thomas: '🌻 Sodor Countryside HD', track_percy: '🌉 The Big Bridge HD', track_james: '⚓ Brendam Docks HD', track_emily: '🏜️ The Canyon HD', track_toby: '🏰 Castle Run HD',
       tip_fire: '+22% Surge', tip_thunder: 'Fast Recharge', tip_water: 'Wheelie Smash', tip_wind: 'Gust & Magnet', tip_star: 'Bonus Cog',
       up_start_t: '🚀 START BOOST', up_start_d: 'Auto launch surge on GO!',
       up_steam_t: '💨 STEAM POWER', up_steam_d: 'More speed per tap',
@@ -244,12 +244,12 @@
     { id:'roaringfalls', name:'Roaring Falls',     groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:true },
     { id:'chillycastle', name:'Chilly Castle',     groundColor:0x627c90, music:'assets/audio/music-toby.mp3',  isNew:true },
     { id:'daringdocks',  name:'Daring Docks',      groundColor:0x4e6778, music:'assets/audio/music-james.mp3', isNew:true },
-    /* 5 Classic 2014 Tracks */
-    { id:'thomas',       name:'Sodor Countryside', groundColor:0x4d8739, music:'assets/audio/race.mp3',        isNew:false },
-    { id:'percy',        name:'The Big Bridge',    groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:false },
-    { id:'james',        name:'Brendam Docks',     groundColor:0x58634f, music:'assets/audio/music-james.mp3', isNew:false },
-    { id:'emily',        name:'The Canyon',        groundColor:0x806444, music:'assets/audio/music-emily.mp3', isNew:false },
-    { id:'toby',         name:'Castle Run',        groundColor:0x50743a, music:'assets/audio/music-toby.mp3',  isNew:false }
+    /* 5 Reimagined Long HD Classic Sodor Tracks */
+    { id:'thomas',       name:'Sodor Countryside', groundColor:0x4d8739, music:'assets/audio/race.mp3',        isNew:false, isProcedural:true },
+    { id:'percy',        name:'The Big Bridge',    groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:false, isProcedural:true },
+    { id:'james',        name:'Brendam Docks',     groundColor:0x58634f, music:'assets/audio/music-james.mp3', isNew:false, isProcedural:true },
+    { id:'emily',        name:'The Canyon',        groundColor:0x806444, music:'assets/audio/music-emily.mp3', isNew:false, isProcedural:true },
+    { id:'toby',         name:'Castle Run',        groundColor:0x50743a, music:'assets/audio/music-toby.mp3',  isNew:false, isProcedural:true }
   ].map(t => ({ ...t, trackImage:`assets/images/track-${t.id}.jpg` }));
   const TRACK_BY_ID = Object.fromEntries(TRACKS.map(t => [t.id, t]));
 
@@ -1295,7 +1295,7 @@
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
   class PolylineRoute {
-    constructor(points){
+    constructor(points, loopRanges=[]){
       this.points=[];points.forEach(p=>{const v=new THREE.Vector3(...p);if(!this.points.length||this.points[this.points.length-1].distanceTo(v)>.002)this.points.push(v)});
       if(this.points.length>=4){
         const d0=this.points[1].clone().sub(this.points[0]);
@@ -1310,28 +1310,49 @@
         const tan=b.clone().sub(a);if(tan.lengthSq()<1e-10)tan.set(0,0,1);else tan.normalize();
         this.tangents.push(tan);
       }
-      // Parallel-transport (Bishop) up frame so 360° vertical loops stay continuous & upright elsewhere
+      // Parallel-transport (Bishop) up frame inside explicit 360° loops, guaranteed upright elsewhere!
       const worldUp=new THREE.Vector3(0,1,0),q=new THREE.Quaternion();
+      const isLoop=i=>{const f=this.lengths[i]/this.length;return loopRanges.some(([a,b])=>f>=a&&f<=b)};
       let u=worldUp.clone().addScaledVector(this.tangents[0],-worldUp.dot(this.tangents[0]));
       if(u.lengthSq()<1e-6)u.set(1,0,0);else u.normalize();
       this.ups.push(u.clone());
       for(let i=1;i<this.points.length;i++){
         q.setFromUnitVectors(this.tangents[i-1],this.tangents[i]);
         u=u.clone().applyQuaternion(q);
-        // Keep cross-track right axis horizontal so 360° vertical loops stay twist-free even when inverted
-        const r=new THREE.Vector3().crossVectors(u,this.tangents[i]);
-        if(r.lengthSq()>1e-6){
-          r.normalize(); r.y*=.35;
-          r.addScaledVector(this.tangents[i],-r.dot(this.tangents[i]));
-          if(r.lengthSq()>1e-6){r.normalize();u=new THREE.Vector3().crossVectors(this.tangents[i],r).normalize();}
-        }
-        // Gently level upright on normal non-loop sections to prevent twist drift
-        if(Math.abs(this.tangents[i].y)<.72&&u.y>.25){
+        if(isLoop(i)){
+          const r=new THREE.Vector3().crossVectors(u,this.tangents[i]);
+          if(r.lengthSq()>1e-6){
+            r.normalize(); r.y*=.35;
+            r.addScaledVector(this.tangents[i],-r.dot(this.tangents[i]));
+            if(r.lengthSq()>1e-6){r.normalize();u=new THREE.Vector3().crossVectors(this.tangents[i],r).normalize();}
+          }
+          if(Math.abs(this.tangents[i].y)<.72&&u.y>.25){
+            const flatUp=worldUp.clone().addScaledVector(this.tangents[i],-worldUp.dot(this.tangents[i]));
+            if(flatUp.lengthSq()>1e-4){flatUp.normalize();u.lerp(flatUp,.22);}
+          }
+        }else if(Math.abs(this.tangents[i].y)<.94){
           const flatUp=worldUp.clone().addScaledVector(this.tangents[i],-worldUp.dot(this.tangents[i]));
-          if(flatUp.lengthSq()>1e-4){flatUp.normalize();u.lerp(flatUp,.22);}
+          if(flatUp.lengthSq()>1e-4){
+            flatUp.normalize();
+            const ang=Math.acos(clamp(u.dot(flatUp),-1,1));
+            if(ang>1e-4){
+              const sign=new THREE.Vector3().crossVectors(u,flatUp).dot(this.tangents[i])>=0?1:-1;
+              u.applyAxisAngle(this.tangents[i],sign*Math.min(ang,Math.abs(this.tangents[i].y)<.78?.26:.14));
+            }
+          }
         }
         u.addScaledVector(this.tangents[i],-u.dot(this.tangents[i])).normalize();
         this.ups.push(u.clone());
+      }
+      for(let pass=0;pass<4;pass++){
+        const next=this.ups.map(v=>v.clone());
+        for(let i=1;i<this.points.length-1;i++){
+          if(isLoop(i))continue;
+          next[i].copy(this.ups[i-1]).add(this.ups[i]).add(this.ups[i+1]);
+          next[i].addScaledVector(this.tangents[i],-next[i].dot(this.tangents[i]));
+          if(next[i].lengthSq()>1e-6)next[i].normalize();else next[i].copy(this.ups[i]);
+        }
+        this.ups=next;
       }
     }
     getLength(){return this.length}
@@ -1690,7 +1711,7 @@
       ].map(p=>new THREE.Vector3(...p));
       const curve=new THREE.CatmullRomCurve3(ctrl,true,'centripetal',.5);
       const N=560, spaced=curve.getSpacedPoints(N);
-      const centerRoute=new PolylineRoute(spaced.map(p=>[p.x,p.y,p.z]));
+      const centerRoute=new PolylineRoute(spaced.map(p=>[p.x,p.y,p.z]),[[.48,.68]]);
       const lane1=[], lane2=[], stations=[];
       for(let i=0;i<=N;i++){
         const t=i/N, p=centerRoute.getPointAt(t), tan=centerRoute.getTangentAt(t), up=centerRoute.getUpAt(t);
@@ -1875,13 +1896,13 @@
 
       const bar=$('#gameLoading .original-loading-bar i');
       if(bar){bar.style.animation='none';bar.style.width='100%';}
-      return { root, manifest:{ lane1, lane2, speedScale:2.35 }, skybox:this.makeCosmicSkyTexture() };
+      return { root, manifest:{ lane1, lane2, loopRanges1:[[.48,.68]], loopRanges2:[[.48,.68]], speedScale:2.35 }, skybox:this.makeCosmicSkyTexture() };
     }
     loadTrackPrototype(c) {
       if(this.trackCache.has(c.id))return this.trackCache.get(c.id);
-      if(c.isProcedural&&c.id==='rainbowroad'){
-        const promise=Promise.resolve(this.buildRainbowRoadPrototype());
-        this.trackCache.set(c.id,promise); return promise;
+      if(c.isProcedural){
+        const built=c.id==='rainbowroad'?this.buildRainbowRoadPrototype():(window.KURI_HD_TRACKS?.build(this,c.id,PolylineRoute));
+        if(built){const promise=Promise.resolve(built);this.trackCache.set(c.id,promise);return promise;}
       }
       const offlineReady=location.protocol==='file:'?this.ensureOfflineBundle(`track-${c.id}`):Promise.resolve();
       const promise=offlineReady.then(()=>this.loadJSON(`assets/tracks/${c.id}/manifest.json`)).then(async manifest=>{
@@ -1898,10 +1919,9 @@
         if(!race||race.session!==session||this.scene!==sceneAtStart)return;
         if(skybox)this.trackSkybox=skybox;const instance=root.clone(true);instance.name=`Original ${c.name} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
         this.cosmicAnim=[];
-        if(c.isProcedural)instance.traverse(o=>{if(o.userData?.cosmicSpin||o.userData?.comet)this.cosmicAnim.push(o)});
+        if(c.isProcedural)instance.traverse(o=>{if(o.userData?.cosmicSpin||o.userData?.spinZ||o.userData?.bob||o.userData?.comet)this.cosmicAnim.push(o)});
         this.applyWeather(save.settings.weather);
-        const curveFrom=points=>new PolylineRoute(points);
-        this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.chaseCamera=true;this.camPos=null;this.camLook=null;
+        this.curves={p1:new PolylineRoute(manifest.lane1,manifest.loopRanges1||[]),p2:new PolylineRoute(manifest.lane2,manifest.loopRanges2||[])};this.chaseCamera=true;this.camPos=null;this.camLook=null;
         const camPreset=CAMERA_MODES[save.settings.cameraMode]||CAMERA_MODES.chase;
         this.cameraProfile=camPreset;this.camera.fov=camPreset.fov;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
@@ -2236,6 +2256,11 @@
       if(this.cosmicAnim.length){
         this.cosmicAnim.forEach(o=>{
           if(o.userData.cosmicSpin)o.rotation.y+=o.userData.cosmicSpin*dt;
+          if(o.userData.spinZ)o.rotation.z+=o.userData.spinZ*dt;
+          if(o.userData.bob){
+            const b=o.userData.bob;
+            o.position.y=b.baseY+Math.sin(time*b.speed+b.phase)*b.amp;
+          }
           if(o.userData.comet){
             const cm=o.userData.comet, span=560;
             const x=((time*cm.speed+cm.phase*110)%span)-200;
@@ -2369,6 +2394,9 @@
   function getTrackFracs(track) {
     if (track?.id === 'rainbowroad') {
       return { cogFracs:[.07,.15,.23,.31,.39,.47,.55,.63,.71,.79,.87,.93], obsFracs:[.12,.27,.43,.60,.75,.90] };
+    }
+    if (track?.isProcedural) {
+      return { cogFracs:[.08,.17,.26,.35,.44,.53,.62,.71,.80,.89], obsFracs:[.14,.32,.50,.68,.84] };
     }
     return track?.isNew
       ? { cogFracs:[.09,.19,.29,.39,.49,.59,.69,.79,.89], obsFracs:[.15,.34,.53,.72,.85] }
