@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v8';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v9';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -57,6 +57,7 @@
       camChase: '🎥 CAMERA: BÁM ĐUÔI', camWide: '🎥 CAMERA: GÓC RỘNG',
       lapWord: 'VÒNG', lapsWord: 'VÒNG', lapHud: 'VÒNG',
       diff_easy: '😊 DỄ', diff_normal: '⚡ VỪA', diff_pro: '🔥 KHÓ',
+      track_rainbowroad: '🌈 Đường Cầu Vồng Vũ Trụ',
       track_funneltunnel: '★ Đường hầm Ống khói', track_roaringfalls: '★ Thác nước Gầm rú', track_chillycastle: '★ Lâu đài Băng giá', track_daringdocks: '★ Bến cảng Mạo hiểm',
       track_thomas: 'Đồng quê Sodor', track_percy: 'Cầu Lớn', track_james: 'Bến cảng Brendam', track_emily: 'Hẻm núi', track_toby: 'Lâu đài',
       tip_fire: '+22% Lực đẩy', tip_thunder: 'Hồi nhanh', tip_water: 'Bốc đầu phá cản', tip_wind: 'Hút bánh răng', tip_star: 'Tặng bánh răng',
@@ -81,7 +82,7 @@
       lblMusic: '♫ NHẠC NỀN', lblSound: '🔊 ÂM THANH', lblMotion: '✨ HIỆU ỨNG & RUNG',
       lblFastStart: '⚡ VÀO THẲNG MENU', lblLang: '🌐 NGÔN NGỮ', langBtn: '🇻🇳 Tiếng Việt',
       fullscreen: '⛶ TOÀN MÀN HÌNH',
-      aboutCopy: 'Phiên bản KuriThomas với 22 đầu tàu 3D, 9 đường đua (gồm 4 đường đua HD 2025), nâng cấp Xưởng tàu và hỗ trợ chơi Offline 100%.',
+      aboutCopy: 'Phiên bản KuriThomas 2 với 22 đầu tàu 3D, 10 đường đua (gồm 4 đường HD 2025 & Đường Cầu Vồng Vũ Trụ độc quyền), Xưởng Trang trí, Lái Tự Do Giáng Sinh và chơi Offline 100%.',
       garageEyebrow: 'NHÀ GA TIDMOUTH', garageTitle: 'XƯỞNG TÀU CỦA KURI', garageBal: 'BÁNH RĂNG HIỆN CÓ',
       garageHint: 'Kiếm bánh răng qua các chặng đua, đâm phá vật cản khi Boost và kích hoạt Sao băng!',
       pauseEyebrow: 'KÉO PHANH', pauseTitle: 'TẠM DỪNG', resume: '▶ ĐUA TIẾP', restart: '↻ ĐUA LẠI', quit: '⌂ VỀ TRANG CHỦ',
@@ -166,6 +167,7 @@
       camChase: '🎥 CAMERA: CHASE', camWide: '🎥 CAMERA: WIDE',
       lapWord: 'LAP', lapsWord: 'LAPS', lapHud: 'LAP',
       diff_easy: '😊 EASY', diff_normal: '⚡ NORMAL', diff_pro: '🔥 PRO',
+      track_rainbowroad: '🌈 Rainbow Road',
       track_funneltunnel: '★ Funnel Tunnel', track_roaringfalls: '★ Roaring Falls', track_chillycastle: '★ Chilly Castle', track_daringdocks: '★ Daring Docks',
       track_thomas: 'Sodor Countryside', track_percy: 'The Big Bridge', track_james: 'Brendam Docks', track_emily: 'The Canyon', track_toby: 'Castle Run',
       tip_fire: '+22% Surge', tip_thunder: 'Fast Recharge', tip_water: 'Wheelie Smash', tip_wind: 'Gust & Magnet', tip_star: 'Bonus Cog',
@@ -190,7 +192,7 @@
       lblMusic: '♫ MUSIC', lblSound: '🔊 SOUND', lblMotion: '✨ MOTION & HAPTICS',
       lblFastStart: '⚡ FAST START (SKIP INTRO)', lblLang: '🌐 LANGUAGE', langBtn: '🇬🇧 English',
       fullscreen: '⛶ FULL SCREEN',
-      aboutCopy: 'KuriThomas edition with 22 3D engines, 9 tracks (including 4 HD 2025 tracks), Garage upgrades, and 100% offline support.',
+      aboutCopy: 'KuriThomas 2 edition with 22 3D engines, 10 tracks (including 4 HD 2025 tracks & exclusive Cosmic Rainbow Road), Decor Garage, Christmas Free Drive, and 100% offline support.',
       garageEyebrow: 'TIDMOUTH SHEDS', garageTitle: "KURI'S ENGINE GARAGE", garageBal: 'COGS AVAILABLE',
       garageHint: 'Earn cogs from races, smashing obstacles while boosting, and Shooting Star boosts!',
       pauseEyebrow: 'BRAKES ON', pauseTitle: 'PAUSED', resume: '▶ KEEP RACING', restart: '↻ RESTART', quit: '⌂ QUIT TO MENU',
@@ -235,6 +237,8 @@
   };
 
   const TRACKS = [
+    /* Exclusive Procedural Track #10: Cosmic Rainbow Road */
+    { id:'rainbowroad',  name:'Rainbow Road',      groundColor:0x1b1145, music:'assets/audio/music-emily.mp3', isNew:true, isProcedural:true },
     /* 4 Brand-New HD 2025 Closed-Loop Tracks */
     { id:'funneltunnel', name:'Funnel Tunnel',     groundColor:0x4b8d38, music:'assets/audio/music-emily.mp3', isNew:true },
     { id:'roaringfalls', name:'Roaring Falls',     groundColor:0x3b7b48, music:'assets/audio/music-percy.mp3', isNew:true },
@@ -288,14 +292,14 @@
     { id:'hiro',        name:'Hiro',       color:'#3d434d', dark:'#15181e', defaultTrack:'chillycastle', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
     { id:'nia',         name:'Nia',        color:'#f57c00', dark:'#a64500', defaultTrack:'roaringfalls', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
     { id:'kana',        name:'Kana',       color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'funneltunnel', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
-    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'funneltunnel', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
     { id:'bruno',       name:'Bruno',      color:'#d83333', dark:'#881515', defaultTrack:'chillycastle', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
     { id:'carly',       name:'Carly',      color:'#f4b400', dark:'#9e6d00', defaultTrack:'daringdocks',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
-    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'roaringfalls', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
     { id:'farona',      name:'Farona',     color:'#f0a500', dark:'#995c00', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
     { id:'frederico',   name:'Frederico',  color:'#2979ff', dark:'#10439f', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
     { id:'jiff',        name:'Jiff',       color:'#00acc1', dark:'#006064', defaultTrack:'daringdocks',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'funneltunnel', boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
+    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
     track: TRACK_BY_ID[c.defaultTrack].name,
@@ -1314,6 +1318,13 @@
       for(let i=1;i<this.points.length;i++){
         q.setFromUnitVectors(this.tangents[i-1],this.tangents[i]);
         u=u.clone().applyQuaternion(q);
+        // Keep cross-track right axis horizontal so 360° vertical loops stay twist-free even when inverted
+        const r=new THREE.Vector3().crossVectors(u,this.tangents[i]);
+        if(r.lengthSq()>1e-6){
+          r.normalize(); r.y*=.35;
+          r.addScaledVector(this.tangents[i],-r.dot(this.tangents[i]));
+          if(r.lengthSq()>1e-6){r.normalize();u=new THREE.Vector3().crossVectors(this.tangents[i],r).normalize();}
+        }
         // Gently level upright on normal non-loop sections to prevent twist drift
         if(Math.abs(this.tangents[i].y)<.72&&u.y>.25){
           const flatUp=worldUp.clone().addScaledVector(this.tangents[i],-worldUp.dot(this.tangents[i]));
@@ -1336,7 +1347,7 @@
       this.modelCache=new Map();this.trackCache=new Map();this.trackTextureCache=new Map();this.skyboxCache=new Map();
       this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.giftSpawnTimer=0;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.syntheticObjects=[];
       this.worldScale=.12;this.loader=null;this.textureLoader=null;this.smokeTexture=null;this.bubbleTexture=null;this.starTexture=null;this.fxTexture=null;this.prefetchTimer=0;this.mobileGPU=IS_MOBILE_GPU;
-      this.weatherTintUniform={value:new THREE.Color(1,1,1)};this.hemi=null;this.trackSkybox=null;this.trackScenicBg=null;this.nightSkyGroup=null;this.snowPoints=null;this.rainbowIdx=0;
+      this.weatherTintUniform={value:new THREE.Color(1,1,1)};this.rainbowTimeUniform={value:0};this.cosmicAnim=[];this.hemi=null;this.trackSkybox=null;this.trackScenicBg=null;this.nightSkyGroup=null;this.snowPoints=null;this.rainbowIdx=0;
     }
     init() {
       if(this.renderer)return true;
@@ -1368,7 +1379,7 @@
     buildScene(currentRace) {
       this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x7bc8ed);this.scene.fog=new THREE.Fog(0xa9d8e7,34,120);
       this.camera=new THREE.PerspectiveCamera(46,1,.2,950);this.camera.position.set(9,8,20);
-      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.giftSpawnTimer=.9;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
+      this.trainRoots={};this.cogMeshes=[];this.obstacleMeshes=[];this.cargoWagons=[];this.fallingGifts=[];this.cosmicAnim=[];this.giftSpawnTimer=.9;this.debris=[];this.smoke=[];this.fxParticles=[];this.curves=null;this.cameraProfile=null;this.chaseCamera=false;this.camPos=null;this.camLook=null;this.originalTrack=null;this.trackCameraReady=false;this.trackSkybox=null;this.trackScenicBg=null;
       const hemi=new THREE.HemisphereLight(0xdff6ff,0x35542b,1.4);this.hemi=hemi;this.scene.add(hemi);
       const sun=new THREE.DirectionalLight(0xfff4d7,2.15);sun.position.set(-20,30,18);sun.castShadow=true;
       sun.shadow.mapSize.set(this.mobileGPU?512:1024,this.mobileGPU?512:1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;this.sun=sun;this.sunTarget=new THREE.Object3D();this.scene.add(this.sunTarget);sun.target=this.sunTarget;this.scene.add(sun);
@@ -1416,6 +1427,23 @@
     applyWeather(id='sunny') {
       if(!this.scene)return;
       const w=WEATHERS[id]||WEATHERS.sunny;
+      const isRainbow=race?.track?.id==='rainbowroad';
+      if(isRainbow){
+        this.scene.background=this.trackSkybox||new THREE.Color(0x070a24);
+        this.scene.fog=null;
+        this.weatherTintUniform.value.setRGB(1,1,1);
+        if(this.hemi){this.hemi.color.setHex(0xd6e8ff);this.hemi.groundColor.setHex(0x3a2468);this.hemi.intensity=1.45}
+        if(this.sun){this.sun.color.setHex(0xfff4e0);this.sun.intensity=1.95}
+        if(this.renderer)this.renderer.toneMappingExposure=this.mobileGPU?1.02:1.12;
+        if(this.nightSkyGroup)this.nightSkyGroup.visible=false;
+        if(this.snowPoints)this.snowPoints.visible=w.id==='snow';
+        Object.values(this.trainRoots).forEach(root=>{
+          const hl=root?.userData?.headlight; if(!hl)return;
+          const lv=w.id==='night'?1.0:.45;
+          hl.spot.intensity=lv*7.2; hl.cone.visible=true; hl.cone.material.opacity=lv*.34; hl.bulb.visible=true;
+        });
+        return;
+      }
       if(w.id==='sunny'){
         this.scene.background=this.trackSkybox||this.trackScenicBg||new THREE.Color(w.sky);
         this.scene.fog=this.originalTrack?null:new THREE.Fog(0xa9d8e7,34,120);
@@ -1601,8 +1629,260 @@
       const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('normal',new THREE.BufferAttribute(normals,3));geometry.setAttribute('uv',new THREE.BufferAttribute(uvs,2));geometry.setIndex(new THREE.BufferAttribute(indices,1));header.groups.forEach(g=>geometry.addGroup(g.start,g.count,g.material));geometry.computeBoundingSphere();
       const materials=header.materials.map(name=>mats[name]||mats.Default);const mesh=new THREE.Mesh(geometry,materials);mesh.name=header.groups[0]?.name||url;mesh.receiveShadow=true;mesh.castShadow=!this.mobileGPU&&header.materials.every(n=>!/HighEnd|LowEnd|Water/i.test(n));return mesh;
     }
+    makeCosmicSkyTexture() {
+      const cv=document.createElement('canvas'); cv.width=1024; cv.height=512;
+      const cx=cv.getContext('2d');
+      const bg=cx.createLinearGradient(0,0,0,512);
+      bg.addColorStop(0,'#050820'); bg.addColorStop(.45,'#150d3a'); bg.addColorStop(.75,'#0e1b46'); bg.addColorStop(1,'#040718');
+      cx.fillStyle=bg; cx.fillRect(0,0,1024,512);
+      [[260,170,220,'rgba(175,65,255,.28)'],[740,150,240,'rgba(35,195,255,.25)'],[520,310,280,'rgba(255,75,180,.20)']].forEach(([x,y,r,col])=>{
+        const g=cx.createRadialGradient(x,y,10,x,y,r); g.addColorStop(0,col); g.addColorStop(1,'rgba(0,0,0,0)');
+        cx.fillStyle=g; cx.fillRect(0,0,1024,512);
+      });
+      const cols=['#ffffff','#fff4b8','#9be8ff','#ffb8f0'];
+      for(let i=0;i<360;i++){
+        cx.fillStyle=cols[i%cols.length]; cx.globalAlpha=.45+Math.random()*.55;
+        const r=Math.random()<.15?2.2:1.2;
+        cx.beginPath(); cx.arc(Math.random()*1024,Math.random()*512,r,0,Math.PI*2); cx.fill();
+      }
+      cx.globalAlpha=1;
+      const tx=new THREE.CanvasTexture(cv); tx.encoding=THREE.sRGBEncoding; return tx;
+    }
+    makePlanetTexture(kind) {
+      const cv=document.createElement('canvas'); cv.width=256; cv.height=128; const cx=cv.getContext('2d');
+      if(kind==='earth'){
+        cx.fillStyle='#1368c9'; cx.fillRect(0,0,256,128);
+        cx.fillStyle='#28b562';
+        [[42,46,26,18],[115,38,34,20],[188,68,28,22],[78,86,20,14],[220,34,22,16]].forEach(([x,y,rx,ry])=>{cx.beginPath();cx.ellipse(x,y,rx,ry,.25,0,Math.PI*2);cx.fill()});
+        cx.fillStyle='rgba(255,255,255,.55)';
+        for(let i=0;i<14;i++){cx.beginPath();cx.ellipse((i*29)%256,14+(i*17)%100,24+i%12,5,0,0,Math.PI*2);cx.fill()}
+      }else if(kind==='sun'){
+        const g=cx.createLinearGradient(0,0,0,128); g.addColorStop(0,'#fff380'); g.addColorStop(.5,'#ff8c1a'); g.addColorStop(1,'#e63900');
+        cx.fillStyle=g; cx.fillRect(0,0,256,128);
+        for(let i=0;i<24;i++){cx.fillStyle=i%2?'rgba(255,248,180,.42)':'rgba(255,60,0,.35)';cx.beginPath();cx.arc((i*37)%256,(i*23)%128,8+(i%14),0,Math.PI*2);cx.fill()}
+      }else{
+        const bands={
+          saturn:['#f7d288','#d99848','#f5c678','#b5702d','#ffe2a6','#cf8c3c'],
+          purple:['#c066ff','#6b21a8','#e879f9','#4c1d95','#9333ea','#f0abfc'],
+          neptune:['#38e8ff','#0284c7','#7dd3fc','#0369a1','#22d3ee','#bae6fd'],
+          mars:['#ff7b54','#b93822','#f4a261','#8d2415','#e76f51','#ffd0b5']
+        }[kind]||['#88ccff','#3366cc'];
+        bands.forEach((col,i)=>{
+          cx.fillStyle=col; cx.fillRect(0,Math.floor(i*128/bands.length),256,Math.ceil(128/bands.length)+2);
+        });
+        for(let i=0;i<16;i++){
+          cx.fillStyle='rgba(255,255,255,.16)';
+          cx.beginPath(); cx.ellipse((i*41)%256,(i*19)%128,28,4,0,0,Math.PI*2); cx.fill();
+        }
+      }
+      const tx=new THREE.CanvasTexture(cv); tx.encoding=THREE.sRGBEncoding; tx.wrapS=THREE.RepeatWrapping; return tx;
+    }
+    buildRainbowRoadPrototype() {
+      const ctrl=[
+        [0,0,0],[0,0,85],[18,8,175],
+        [92,26,265],[195,40,295],[298,22,240],
+        [355,12,135],[368,24,20],[342,14,-80],
+        [280,10,-145],
+        [205,10,-145],[179.5,20.5,-149],[169,46,-153],[179.5,71.5,-157],[205,82,-161],[230.5,71.5,-165],[241,46,-169],[230.5,20.5,-173],[205,10,-177],
+        [115,10,-178],[20,26,-235],
+        [-75,44,-290],[-145,28,-220],[-130,14,-120],
+        [-62,8,-55]
+      ].map(p=>new THREE.Vector3(...p));
+      const curve=new THREE.CatmullRomCurve3(ctrl,true,'centripetal',.5);
+      const N=560, spaced=curve.getSpacedPoints(N);
+      const centerRoute=new PolylineRoute(spaced.map(p=>[p.x,p.y,p.z]));
+      const lane1=[], lane2=[], stations=[];
+      for(let i=0;i<=N;i++){
+        const t=i/N, p=centerRoute.getPointAt(t), tan=centerRoute.getTangentAt(t), up=centerRoute.getUpAt(t);
+        const right=new THREE.Vector3().crossVectors(up,tan).normalize();
+        stations.push({p,tan,up,right,t});
+        const p1=p.clone().addScaledVector(right,-2.6), p2=p.clone().addScaledVector(right,2.6);
+        lane1.push([p1.x,p1.y,p1.z]); lane2.push([p2.x,p2.y,p2.z]);
+      }
+
+      const root=new THREE.Group();
+      // 1. Extruded 3D Rainbow Road Crystal Deck + Solid Beveled Underside Hull
+      const halfW=5.8, deckPos=[], deckUv=[], deckIdx=[];
+      const hullPos=[], hullIdx=[];
+      for(let i=0;i<=N;i++){
+        const {p,up,right,t}=stations[i];
+        const tl=p.clone().addScaledVector(right,-halfW).addScaledVector(up,-.05);
+        const tr=p.clone().addScaledVector(right, halfW).addScaledVector(up,-.05);
+        const bl=p.clone().addScaledVector(right,-halfW*.78).addScaledVector(up,-.85);
+        const br=p.clone().addScaledVector(right, halfW*.78).addScaledVector(up,-.85);
+        deckPos.push(tl.x,tl.y,tl.z, tr.x,tr.y,tr.z);
+        deckUv.push(0, t*135, 1, t*135);
+        hullPos.push(tl.x,tl.y,tl.z, bl.x,bl.y,bl.z, br.x,br.y,br.z, tr.x,tr.y,tr.z);
+        if(i<N){
+          const a=i*2; deckIdx.push(a,a+1,a+2, a+1,a+3,a+2);
+          const h=i*4;
+          hullIdx.push(h,h+1,h+4, h+1,h+5,h+4, h+1,h+2,h+5, h+2,h+6,h+5, h+2,h+3,h+6, h+3,h+7,h+6);
+        }
+      }
+      const deckGeo=new THREE.BufferGeometry();
+      deckGeo.setAttribute('position',new THREE.Float32BufferAttribute(deckPos,3));
+      deckGeo.setAttribute('uv',new THREE.Float32BufferAttribute(deckUv,2));
+      deckGeo.setIndex(deckIdx); deckGeo.computeVertexNormals();
+      const rainbowMat=new THREE.ShaderMaterial({
+        uniforms:{uTime:this.rainbowTimeUniform},
+        side:THREE.DoubleSide,
+        vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+        fragmentShader:`
+          uniform float uTime;
+          varying vec2 vUv;
+          vec3 rainbowCol(float x){
+            vec3 c0=vec3(1.00,0.18,0.34), c1=vec3(1.00,0.54,0.10), c2=vec3(1.00,0.90,0.16);
+            vec3 c3=vec3(0.14,0.90,0.44), c4=vec3(0.12,0.82,1.00), c5=vec3(0.28,0.44,1.00), c6=vec3(0.76,0.28,1.00);
+            float s=clamp(x,0.0,1.0)*6.0;
+            if(s<1.0)return mix(c0,c1,s);
+            if(s<2.0)return mix(c1,c2,s-1.0);
+            if(s<3.0)return mix(c2,c3,s-2.0);
+            if(s<4.0)return mix(c3,c4,s-3.0);
+            if(s<5.0)return mix(c4,c5,s-4.0);
+            return mix(c5,c6,s-5.0);
+          }
+          float hash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+          void main(){
+            float u=vUv.x, v=vUv.y;
+            float shift=fract(u + sin(v*0.16 - uTime*1.3)*0.032);
+            vec3 col=rainbowCol(shift);
+            float tile=smoothstep(0.92,1.0,fract(v*1.4)) + smoothstep(0.93,1.0,fract(u*7.0));
+            float wave=0.5 + 0.5*sin(v*0.85 - uTime*4.4 + u*6.2831);
+            vec2 cell=floor(vec2(u*18.0, v*2.2));
+            float rnd=hash21(cell);
+            float sparkle=step(0.86,rnd)*pow(0.5+0.5*sin(uTime*6.0 + rnd*25.0), 4.0);
+            col += vec3(0.26,0.32,0.46)*tile*0.52 + vec3(0.16,0.20,0.30)*wave + vec3(0.85,0.92,1.0)*sparkle*0.75;
+            float edge=step(u,0.055) + step(0.945,u);
+            col = mix(col, vec3(1.0,0.97,0.78), clamp(edge,0.0,1.0));
+            gl_FragColor=vec4(col,0.96);
+          }
+        `,
+        transparent:true
+      });
+      root.add(new THREE.Mesh(deckGeo,rainbowMat));
+      const hullGeo=new THREE.BufferGeometry();
+      hullGeo.setAttribute('position',new THREE.Float32BufferAttribute(hullPos,3));
+      hullGeo.setIndex(hullIdx); hullGeo.computeVertexNormals();
+      root.add(new THREE.Mesh(hullGeo,new THREE.MeshStandardMaterial({color:0x321c75,emissive:0x1b3d8f,emissiveIntensity:.55,metalness:.4,roughness:.35,side:THREE.DoubleSide})));
+
+      // 2. 4 Glowing Metallic Steel Rails + Instanced Crystal Sleepers & Neon Starlight Posts
+      const railMat=new THREE.MeshStandardMaterial({color:0xf2faff,metalness:.78,roughness:.16,emissive:0x4aa8ff,emissiveIntensity:.38,side:THREE.DoubleSide});
+      [-3.52,-1.68,1.68,3.52].forEach(off=>{
+        const rPos=[], rIdx=[];
+        for(let i=0;i<=N;i++){
+          const {p,up,right}=stations[i];
+          const c=p.clone().addScaledVector(right,off).addScaledVector(up,.15);
+          const l=c.clone().addScaledVector(right,-.11), r=c.clone().addScaledVector(right,.11);
+          rPos.push(l.x,l.y,l.z, r.x,r.y,r.z);
+          if(i<N){const a=i*2; rIdx.push(a,a+1,a+2, a+1,a+3,a+2);}
+        }
+        const rg=new THREE.BufferGeometry();
+        rg.setAttribute('position',new THREE.Float32BufferAttribute(rPos,3));
+        rg.setIndex(rIdx); rg.computeVertexNormals();
+        root.add(new THREE.Mesh(rg,railMat));
+      });
+      const basisM=new THREE.Matrix4(), instM=new THREE.Matrix4();
+      const sleeperCount=this.mobileGPU?120:190;
+      const sleepers=new THREE.InstancedMesh(new THREE.BoxGeometry(9.6,.12,.38),new THREE.MeshBasicMaterial({color:0xfff7cc,transparent:true,opacity:.42}),sleeperCount);
+      for(let i=0;i<sleeperCount;i++){
+        const st=stations[Math.floor((i/sleeperCount)*N)];
+        instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.up,.06));
+        sleepers.setMatrixAt(i,instM);
+      }
+      root.add(sleepers);
+      const postPairs=this.mobileGPU?36:56;
+      const posts=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.52,0),new THREE.MeshBasicMaterial({color:0xffffff}),postPairs*2);
+      const postCols=[0xff4f8b,0xffe033,0x38e5ff,0x52f27a,0xb76bff];
+      for(let i=0;i<postPairs;i++){
+        const st=stations[Math.floor((i/postPairs)*N)];
+        [-5.9,5.9].forEach((side,si)=>{
+          const col=new THREE.Color(postCols[(i+si)%postCols.length]);
+          instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.right,side).addScaledVector(st.up,1.1));
+          posts.setMatrixAt(i*2+si,instM); posts.setColorAt(i*2+si,col);
+        });
+      }
+      root.add(posts);
+
+      // 3. 1,400+ Multi-Color 3D Cosmic Stars
+      const starN=this.mobileGPU?800:1450, sPos=new Float32Array(starN*3), sCol=new Float32Array(starN*3);
+      const pal=[new THREE.Color(0xffffff),new THREE.Color(0xfff0a8),new THREE.Color(0x8ae8ff),new THREE.Color(0xff9ce6)];
+      for(let i=0;i<starN;i++){
+        sPos[i*3]=-340+Math.random()*980; sPos[i*3+1]=-140+Math.random()*420; sPos[i*3+2]=-620+Math.random()*1120;
+        const c=pal[i%pal.length]; sCol[i*3]=c.r; sCol[i*3+1]=c.g; sCol[i*3+2]=c.b;
+      }
+      const sGeo=new THREE.BufferGeometry();
+      sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+      sGeo.setAttribute('color',new THREE.BufferAttribute(sCol,3));
+      root.add(new THREE.Points(sGeo,new THREE.PointsMaterial({map:this.fxTexture,size:4.2,vertexColors:true,transparent:true,opacity:.95,alphaTest:.05,blending:THREE.AdditiveBlending,depthWrite:false})));
+
+      // 4. 7 Giant Detailed 3D Planets & Moons with Banded Textures + Glowing Sun Corona
+      const addPlanet=(x,y,z,rad,kind,em,ringCol=null,spin=.18,haloCol=null)=>{
+        const pg=new THREE.Group();
+        const body=new THREE.Mesh(new THREE.SphereGeometry(rad,26,18),new THREE.MeshStandardMaterial({map:this.makePlanetTexture(kind),emissive:em,emissiveIntensity:kind==='sun'?.72:.28,roughness:.52}));
+        pg.add(body);
+        if(ringCol){
+          const ring=new THREE.Mesh(new THREE.RingGeometry(rad*1.32,rad*2.15,44),new THREE.MeshBasicMaterial({color:ringCol,side:THREE.DoubleSide,transparent:true,opacity:.74}));
+          ring.rotation.x=Math.PI/2.3; ring.rotation.y=.32; pg.add(ring);
+          const ring2=new THREE.Mesh(new THREE.RingGeometry(rad*1.58,rad*1.74,44),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:.45}));
+          ring2.rotation.copy(ring.rotation); pg.add(ring2);
+        }
+        if(haloCol){
+          const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:this.fxTexture,color:haloCol,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false}));
+          halo.scale.setScalar(rad*4.2); pg.add(halo);
+        }
+        pg.position.set(x,y,z); pg.userData.cosmicSpin=spin; root.add(pg);
+      };
+      addPlanet(115,82,395,44,'saturn',0x663806,0xffe49c,.13);
+      addPlanet(-145,66,155,34,'earth',0x0a3860,null,.20);
+      addPlanet(-95,86,195,9,'mars',0x444444,null,.45);
+      addPlanet(195,92,-335,54,'sun',0xff6600,null,.08,0xffb833);
+      addPlanet(160,62,65,30,'purple',0x4c107a,0x82f0ff,-.18);
+      addPlanet(465,98,-125,34,'neptune',0x0a5368,0xb8f6ff,.24);
+      addPlanet(-235,84,-290,28,'mars',0x6e1022,null,-.22);
+
+      // 5. 10 Giant Glowing Neon Star-Gate Arches along the Rainbow Track
+      [0.0, 0.10, 0.21, 0.33, 0.44, 0.57, 0.68, 0.78, 0.88, 0.95].forEach((frac, idx)=>{
+        const p=centerRoute.getPointAt(frac), tan=centerRoute.getTangentAt(frac), up=centerRoute.getUpAt(frac);
+        const right=new THREE.Vector3().crossVectors(up,tan).normalize();
+        const ag=new THREE.Group();
+        const archCol=idx===0?0xffe033:[0x38e5ff,0xff59d6,0xffe033,0x4ef278,0x9b63ff][idx%5];
+        const torus=new THREE.Mesh(new THREE.TorusGeometry(6.6,.36,10,34,Math.PI),new THREE.MeshBasicMaterial({color:archCol}));
+        torus.position.y=.4; ag.add(torus);
+        const inner=new THREE.Mesh(new THREE.TorusGeometry(6.1,.14,8,34,Math.PI),new THREE.MeshBasicMaterial({color:0xffffff}));
+        inner.position.y=.4; ag.add(inner);
+        const star=new THREE.Mesh(new THREE.OctahedronGeometry(1.25,0),new THREE.MeshBasicMaterial({color:0xfff059}));
+        star.position.y=7.6; star.userData.cosmicSpin=1.9; ag.add(star);
+        if(idx===0){
+          const cv=document.createElement('canvas'); cv.width=512; cv.height=64; const cx=cv.getContext('2d');
+          for(let y=0;y<2;y++)for(let x=0;x<16;x++){cx.fillStyle=(x+y)%2?'#fff':'#1a103d';cx.fillRect(x*32,y*32,32,32)}
+          const ban=new THREE.Mesh(new THREE.PlaneGeometry(11.8,1.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
+          ban.position.set(0,5.7,.1); ag.add(ban);
+        }
+        ag.position.copy(p);
+        ag.quaternion.setFromRotationMatrix(basisM.makeBasis(right,up,tan));
+        root.add(ag);
+      });
+
+      // 6. 8 Animated Shooting Stars streaking through space
+      for(let i=0;i<8;i++){
+        const cg=new THREE.Group();
+        const head=new THREE.Mesh(new THREE.SphereGeometry(1.0,8,8),new THREE.MeshBasicMaterial({color:0xfffbe0}));
+        const tail=new THREE.Mesh(new THREE.ConeGeometry(.82,22,8),new THREE.MeshBasicMaterial({color:i%2?0x7ce8ff:0xffa8e8,transparent:true,opacity:.65}));
+        tail.rotation.z=Math.PI/2; tail.position.x=-11; cg.add(head,tail);
+        cg.userData.comet={phase:i*1.15, y:75+i*22, z:-420+i*105, speed:95+i*16};
+        root.add(cg);
+      }
+
+      const bar=$('#gameLoading .original-loading-bar i');
+      if(bar){bar.style.animation='none';bar.style.width='100%';}
+      return { root, manifest:{ lane1, lane2, speedScale:2.35 }, skybox:this.makeCosmicSkyTexture() };
+    }
     loadTrackPrototype(c) {
       if(this.trackCache.has(c.id))return this.trackCache.get(c.id);
+      if(c.isProcedural&&c.id==='rainbowroad'){
+        const promise=Promise.resolve(this.buildRainbowRoadPrototype());
+        this.trackCache.set(c.id,promise); return promise;
+      }
       const offlineReady=location.protocol==='file:'?this.ensureOfflineBundle(`track-${c.id}`):Promise.resolve();
       const promise=offlineReady.then(()=>this.loadJSON(`assets/tracks/${c.id}/manifest.json`)).then(async manifest=>{
         const mats={},bar=$('#gameLoading .original-loading-bar i'),skyboxPromise=this.loadSkyboxCube(manifest.skybox),chunkBytes=manifest.objects.map(file=>this.fetchGzipBytes(`assets/tracks/${c.id}/${file}`));await Promise.all(Object.entries(manifest.materials).map(async([id,info])=>mats[id]=await this.makeTrackMaterial(id,info)));bar.style.animation='none';bar.style.width='18%';
@@ -1617,6 +1897,8 @@
       return this.loadTrackPrototype(c).then(({root,manifest,skybox})=>{
         if(!race||race.session!==session||this.scene!==sceneAtStart)return;
         if(skybox)this.trackSkybox=skybox;const instance=root.clone(true);instance.name=`Original ${c.name} Unity scene`;this.scene.add(instance);this.originalTrack=instance;
+        this.cosmicAnim=[];
+        if(c.isProcedural)instance.traverse(o=>{if(o.userData?.cosmicSpin||o.userData?.comet)this.cosmicAnim.push(o)});
         this.applyWeather(save.settings.weather);
         const curveFrom=points=>new PolylineRoute(points);
         this.curves={p1:curveFrom(manifest.lane1),p2:curveFrom(manifest.lane2)};this.chaseCamera=true;this.camPos=null;this.camLook=null;
@@ -1686,6 +1968,7 @@
     makeFxTexture() {const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,1,32,32,30);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.85)');g.addColorStop(.7,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
     buildObstacles(track,lapLen,obsFracs=[.20,.50,.80]) {
       const theme={
+        rainbowroad: {kind:'rocks', colors:[0xff4fd8,0x38e5ff,0xffe033,0xa855f7],sfx:'sfx-smash'},
         funneltunnel:{kind:'leaves',colors:[0xf59e0b,0xea580c,0x84cc16,0xfacc15],sfx:'sfx-leaves'},
         roaringfalls:{kind:'rocks', colors:[0x78716c,0x57534e,0x84cc16,0xa8a29e],sfx:'sfx-smash'},
         chillycastle:{kind:'crates',colors:[0x93c5fd,0xdbeafe,0x64748b,0xb45309],sfx:'sfx-gatecrash'},
@@ -1949,6 +2232,17 @@
     }
     render(currentRace,time,dt) {
       if(!this.active||!this.scene||!this.renderer)return;
+      this.rainbowTimeUniform.value=time;
+      if(this.cosmicAnim.length){
+        this.cosmicAnim.forEach(o=>{
+          if(o.userData.cosmicSpin)o.rotation.y+=o.userData.cosmicSpin*dt;
+          if(o.userData.comet){
+            const cm=o.userData.comet, span=560;
+            const x=((time*cm.speed+cm.phase*110)%span)-200;
+            o.position.set(x, cm.y-x*.06, cm.z);
+          }
+        });
+      }
       const lapLen=currentRace.lapLength||720;
       const isFree=currentRace.mode==='free';
       const lapFrac=d=>d>=(isFree?lapLen:currentRace.target)?1:clamp((d%lapLen)/lapLen,0,1);
@@ -2073,6 +2367,9 @@
   }
 
   function getTrackFracs(track) {
+    if (track?.id === 'rainbowroad') {
+      return { cogFracs:[.07,.15,.23,.31,.39,.47,.55,.63,.71,.79,.87,.93], obsFracs:[.12,.27,.43,.60,.75,.90] };
+    }
     return track?.isNew
       ? { cogFracs:[.09,.19,.29,.39,.49,.59,.69,.79,.89], obsFracs:[.15,.34,.53,.72,.85] }
       : { cogFracs:[.13,.27,.41,.56,.71,.86], obsFracs:[.20,.50,.80] };
