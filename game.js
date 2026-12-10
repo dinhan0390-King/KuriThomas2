@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v11';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v12';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -140,7 +140,11 @@
       resetUnlocksBtn: '↻ CHƠI LẠI TỪ 1 TÀU',
       unlockAllBtn: n => `🔓 MỞ HẾT ${n} TÀU`,
       resetUnlocksOk: '✅ Đã đặt lại về 0 tàu — Kuri hãy chọn 1 tàu đầu tiên nhé!',
-      unlockAllOk: n => `✅ Đã mở khóa toàn bộ ${n}/${n} đầu tàu!`
+      unlockAllOk: n => `✅ Đã mở khóa toàn bộ ${n}/${n} đầu tàu!`,
+      photoBadge: '📸 PHOTO FINISH • QUAY CHẬM!',
+      photoCloseBadge: '🔥 📸 VỀ ĐÍCH SÁT NÚT • QUAY CHẬM!',
+      photoStamp: (name, sec) => `📸 ${name.toUpperCase()} CÁN ĐÍCH! (+${sec}s)`,
+      photoCaption: (t, sec) => `📸 ${t} • +${sec}s`
     },
     en: {
       bootStart: 'HI KURI! TAP TO PLAY',
@@ -268,7 +272,11 @@
       resetUnlocksBtn: '↻ RESTART FROM 1 ENGINE',
       unlockAllBtn: n => `🔓 UNLOCK ALL ${n}`,
       resetUnlocksOk: '✅ Reset roster — pick 1 starter engine!',
-      unlockAllOk: n => `✅ Unlocked all ${n}/${n} engines!`
+      unlockAllOk: n => `✅ Unlocked all ${n}/${n} engines!`,
+      photoBadge: '📸 PHOTO FINISH • SLOW-MO!',
+      photoCloseBadge: '🔥 📸 NECK & NECK PHOTO FINISH!',
+      photoStamp: (name, sec) => `📸 ${name.toUpperCase()} CROSSES! (+${sec}s)`,
+      photoCaption: (t, sec) => `📸 ${t} • +${sec}s`
     }
   };
 
@@ -2493,6 +2501,18 @@
       sprite.position.set(root.position.x+(Math.random()-.5)*.3,root.position.y+3.35,root.position.z+.25);sprite.scale.set(.78,.78,.78);
       this.scene.add(sprite);this.smoke.push({sprite,age:0,drift:p.drift*.002,spin,wobble,phase:Math.random()*6.28});p.spawned3D=true;
     }
+    spawnFinishBurst(who) {
+      const root=this.trainRoots[who]; if(!root||!this.scene)return;
+      const cols=[0xffe033,0xff4d6d,0x38e5ff,0x4ef278,0xb76bff,0xffffff];
+      const origin=root.position.clone().add(new THREE.Vector3(0,2.8,0));
+      for(let i=0;i<(this.mobileGPU?18:32);i++){
+        const mat=new THREE.SpriteMaterial({map:this.starTexture||this.fxTexture,color:cols[i%cols.length],transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false});
+        const sp=new THREE.Sprite(mat);
+        sp.position.copy(origin); sp.scale.setScalar(.85+Math.random()*.9); this.scene.add(sp);
+        const ang=Math.random()*Math.PI*2, spd=4+Math.random()*11;
+        this.fxParticles.push({sprite:sp,age:0,life:.85+Math.random()*.5,vx:Math.cos(ang)*spd,vy:5+Math.random()*10,vz:Math.sin(ang)*spd,grav:10});
+      }
+    }
     render(currentRace,time,dt) {
       if(!this.active||!this.scene||!this.renderer)return;
       this.rainbowTimeUniform.value=time;
@@ -2564,21 +2584,50 @@
         }
         const camMode=save.settings.cameraMode==='wide'?'wide':'chase';
         const camT=currentRace.mode==='two'?clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1):lapFrac(currentRace.p1.distance);
-        const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
-        const laneGap=a.distanceTo(b);
-        const focusWeight=currentRace.mode==='two'?(laneGap>24?.25:.5):(camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45)));
-        const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
-        const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
-        const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
-        const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
-        const desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]),look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
-        this.sun.position.copy(focus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(focus);
-        this.updateWeather(focus,dt,time);
+        let desired, look, targetFov, camLerpRate = 8.5;
+        let weatherFocus;
+        if(currentRace.photoFinish){
+          const leadKey=currentRace.winner||(currentRace.p1.distance>=currentRace.p2.distance?'p1':'p2');
+          const leadDist=currentRace[leadKey].distance;
+          const leadT=lapFrac(leadDist);
+          const pA=this.curves.p1.getPointAt(lapFrac(currentRace.p1.distance));
+          const pB=this.curves.p2.getPointAt(lapFrac(currentRace.p2.distance));
+          const pLead=this.curves[leadKey].getPointAt(leadT);
+          const pairGap=pA.distanceTo(pB);
+          const focus=pairGap<18?pLead.clone().lerp(leadKey==='p1'?pB:pA,.32):pLead.clone();
+          const forward=this.curves[leadKey].getTangentAt(leadT), railUp=this.curves[leadKey].getUpAt(leadT);
+          const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+          const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
+          const sweep=currentRace.over?clamp((currentRace.photoElapsed-currentRace.photoCrossedAt)/1.35,0,1):0;
+          const sideSign=(leadKey==='p1'?-1:1);
+          const fwdOff=currentRace.over?(12.8-sweep*4.2):13.5;
+          const sideOff=sideSign*(7.8-sweep*14.5);
+          const upOff=currentRace.over?(4.4+sweep*2.2):4.6;
+          desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideOff);
+          look=focus.clone().addScaledVector(up,1.8).addScaledVector(forward,currentRace.over?1.0:-1.2);
+          targetFov=currentRace.over?50:54;
+          camLerpRate=currentRace.over?5.5:11.0;
+          weatherFocus=focus;
+        }else{
+          const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
+          const laneGap=a.distanceTo(b);
+          const focusWeight=currentRace.mode==='two'?(laneGap>24?.25:.5):(camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45)));
+          const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
+          const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+          const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
+          const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
+          desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]);
+          look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
+          targetFov=cp.fov;
+          weatherFocus=focus;
+        }
+        this.sun.position.copy(weatherFocus).add(new THREE.Vector3(-25,40,22));this.sunTarget.position.copy(weatherFocus);
+        this.updateWeather(weatherFocus,dt,time);
         this.updateFallingGifts(currentRace,dt,time);
-        const alpha=this.camPos?1-Math.exp(-8.5*Math.max(dt,.001)):1;
+        const alpha=this.camPos?1-Math.exp(-camLerpRate*Math.max(dt,.001)):1;
         if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
         else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
-        if(Math.abs(this.camera.fov-cp.fov)>.05){this.camera.fov+=(cp.fov-this.camera.fov)*alpha;this.camera.updateProjectionMatrix();}
+        if(Math.abs(this.camera.fov-targetFov)>.05){this.camera.fov+=(targetFov-this.camera.fov)*alpha;this.camera.updateProjectionMatrix();}
         this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
         this.trackCameraReady=true;
       }else{
@@ -2600,6 +2649,10 @@
       this.smoke=this.smoke.filter(s=>{if(s.age<1.22)return true;this.scene.remove(s.sprite);s.sprite.material.dispose();return false});
       currentRace.particles=currentRace.particles.filter(p=>!p.spawned3D);
       this.renderer.render(this.scene,this.camera);
+      if(currentRace.photoCapturePending){
+        currentRace.photoCapturePending=false;
+        try{ currentRace.photoSnapshot=this.renderer.domElement.toDataURL('image/jpeg',.84); }catch(_){}
+      }
     }
   }
   const threeRace=new ThreeRaceView($('#threeRace'));requestTrackPrefetch=(c,tr)=>threeRace.prefetch(c,tr);
@@ -2700,11 +2753,16 @@
       p1:makeRacer(state.p1,true), p2:makeRacer(opponentIndex,state.mode==='two'),
       running:false, paused:false, over:false, elapsed:0, last:performance.now(), aiTimer:.32,
       cogs:startCogs, tourVisited, tourBuddies, tourRewarded:Boolean(freeTourCarry?.tourRewarded), forkChoices:null, forkPrefetched:false, junctionOpen:false,
+      photoFinish:false, photoElapsed:0, photoCrossedAt:0, photoSnapshot:null, photoCapturePending:false, photoMarginSec:0, photoClose:false,
       cogFracs, obsFracs, cogMarks:cogFracs.map(f=>720*f), obsMarks:obsFracs.map(f=>720*f), particles:[], lastAccelSound:0, winner:null
     };
     syncCameraButton(); syncWeatherUI();
     $('#raceScreen').classList.toggle('two-player', state.mode==='two');
     $('#raceScreen').classList.toggle('free-drive', isFree);
+    $('#raceScreen').classList.remove('photo-finish');
+    if($('#photoBadge'))$('#photoBadge').hidden=true;
+    if($('#photoStamp'))$('#photoStamp').hidden=true;
+    if($('#photoFlash'))$('#photoFlash').classList.remove('snap');
     if ($('#finishFreeButton')) $('#finishFreeButton').hidden = !isFree;
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
@@ -2936,24 +2994,48 @@
   }
 
   function updateRace(dt) {
-    if(!race.running||race.paused||race.over)return;
-    race.elapsed+=dt;if(race.mode==='one')updateAI(dt);
+    if(race.paused)return;
+    if(race.over){
+      if(race.photoFinish) race.photoElapsed+=dt;
+      return;
+    }
+    if(!race.running)return;
+    const isFree = race.mode === 'free';
+    let simDt = dt;
+    if(!isFree){
+      const leadDist=Math.max(race.p1.distance,race.p2.distance);
+      const finishZone=race.lapLength*.048;
+      if(!race.photoFinish && leadDist>=race.target-finishZone && leadDist<race.target && Math.max(race.p1.velocity,race.p2.velocity)>6){
+        race.photoFinish=true; race.photoElapsed=0;
+        race.photoClose=Math.abs(race.p1.distance-race.p2.distance)<=race.lapLength*.045;
+        $('#raceScreen').classList.add('photo-finish');
+        const pb=$('#photoBadge');
+        if(pb){ pb.textContent=L(race.photoClose?'photoCloseBadge':'photoBadge'); pb.hidden=false; }
+        sfx('sfx-boost-ready',.65);
+        vibrate([20,15,25]);
+      }
+      if(race.photoFinish){
+        race.photoElapsed+=dt;
+        // Slow-motion dilation (0.28x) capped at 1.9s real-time so slow-mo never stalls if button released
+        simDt = race.photoElapsed < 1.9 ? dt * .28 : dt * .75;
+      }
+    }
+    race.elapsed+=simDt;if(race.mode==='one')updateAI(simDt);
     ['p1','p2'].forEach(who=>{
       const r=race[who];
       if(r?.human&&heldSteam[who]){
-        r.holdTimer-=dt;
+        r.holdTimer-=simDt;
         if(r.holdTimer<=0){ r.holdTimer=0.22; accelerate(who,null,true); }
       }
     });
-    const isFree = race.mode === 'free';
-    updateRacer(race.p1,dt,'p1');
+    updateRacer(race.p1,simDt,'p1');
     if (isFree) {
       const targetDist = clamp(race.p1.distance + Math.sin(race.elapsed * .65) * 1.4, 0, race.lapLength);
       const prevD = race.p2.distance;
-      race.p2.distance += (targetDist - race.p2.distance) * Math.min(1, dt * 6);
-      race.p2.velocity = Math.max(0, (race.p2.distance - prevD) / Math.max(dt * (race.speedScale || 1) * .48, 1e-4));
+      race.p2.distance += (targetDist - race.p2.distance) * Math.min(1, simDt * 6);
+      race.p2.velocity = Math.max(0, (race.p2.distance - prevD) / Math.max(simDt * (race.speedScale || 1) * .48, 1e-4));
       race.p2.boostFx = race.p1.boostFx;
-      if (race.p2.velocity > 4 && Math.random() < dt * 2.2) {
+      if (race.p2.velocity > 4 && Math.random() < simDt * 2.2) {
         race.particles.push({ who:'p2', age:0, size:12, drift:(Math.random()-.5)*14 });
       }
       race.obsMarks.forEach((mark, idx) => {
@@ -2963,7 +3045,7 @@
         }
       });
     } else {
-      updateRacer(race.p2,dt,'p2');
+      updateRacer(race.p2,simDt,'p2');
     }
     (isFree ? ['p1'] : ['p1','p2']).forEach(who=>{
       const r=race[who];
@@ -3020,7 +3102,28 @@
     updateRaceControls();
     if(!isFree&&(race.p1.distance>=race.target||race.p2.distance>=race.target)){
       race.over=true;race.running=false;clearHeldInputs();race.winner=race.p1.distance>=race.p2.distance?'p1':'p2';
-      const session=race.session;setTimeout(()=>{if(race?.session===session)showResult()},800);
+      race.photoFinish=true; race.photoCrossedAt=race.photoElapsed;
+      const winR=race[race.winner], loseR=race[race.winner==='p1'?'p2':'p1'];
+      const spd=Math.max(12,winR.velocity*(race.speedScale||1));
+      race.photoMarginSec=Math.max(.01,Math.min(9.99,Math.abs(winR.distance-loseR.distance)/spd));
+      race.photoCapturePending=true;
+      $('#raceScreen').classList.add('photo-finish');
+      const pb=$('#photoBadge'); if(pb){ pb.textContent=L(race.photoClose?'photoCloseBadge':'photoBadge'); pb.hidden=false; }
+      const ps=$('#photoStamp'); if(ps){ ps.textContent=L('photoStamp')(winR.char.name, race.photoMarginSec.toFixed(2)); ps.hidden=false; }
+      const pf=$('#photoFlash');
+      if(pf&&save.settings.motion){ pf.classList.remove('snap'); void pf.offsetWidth; pf.classList.add('snap'); }
+      if(threeRace.active) threeRace.spawnFinishBurst(race.winner);
+      else { try{ race.photoSnapshot=canvas.toDataURL('image/jpeg',.82); }catch(_){} }
+      sfx('sfx-cog',.92); sfx(winR.char.whistle||'whistle-thomas',.88);
+      vibrate([30,20,55]);
+      const session=race.session;
+      setTimeout(()=>{
+        if(race?.session!==session)return;
+        $('#raceScreen').classList.remove('photo-finish');
+        if($('#photoBadge'))$('#photoBadge').hidden=true;
+        if($('#photoStamp'))$('#photoStamp').hidden=true;
+        showResult();
+      },1450);
     }
   }
 
@@ -3116,7 +3219,7 @@
   });
   $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;launchWithOptionalQuiz(true)});
   $('#quitRaceButton').addEventListener('click',()=>{tapSound();quitRace()});
-  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#pauseModal').hidden=true;if($('#junctionModal'))$('#junctionModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
+  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#raceScreen').classList.remove('photo-finish');if($('#photoBadge'))$('#photoBadge').hidden=true;if($('#photoStamp'))$('#photoStamp').hidden=true;if($('#photoFlash'))$('#photoFlash').classList.remove('snap');$('#pauseModal').hidden=true;if($('#junctionModal'))$('#junctionModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
 
   function makeConfetti(active=true) {
     const wrap=$('#confetti');wrap.innerHTML='';if(!active||!save.settings.motion)return;
@@ -3156,8 +3259,19 @@
     }
     storeSave();updateStats();syncParentUI();
     $('#resultScreen').style.backgroundImage=`url("${race.track.trackImage}")`;
-    $('#resultTrain').src=c.trainImage;$('#resultTrain').alt=c.name;
+    $('#resultTrain').src=(newlyUnlockedChar||c).trainImage;$('#resultTrain').alt=(newlyUnlockedChar||c).name;
     $('#resultTrophy').src=c.trophyImage;$('#resultTrophy').alt=`Gold ${c.name} trophy`;
+    const pCard=$('#photoFinishCard'), pImg=$('#photoFinishImg'), pCap=$('#photoFinishCaption');
+    if(pCard){
+      pCard.classList.remove('zoomed');
+      if(race.photoSnapshot && race.mode!=='free'){
+        pCard.hidden=false;
+        if(pImg)pImg.src=race.photoSnapshot;
+        if(pCap)pCap.textContent=L('photoCaption')(formatTime(race.elapsed),(race.photoMarginSec||.05).toFixed(2));
+      }else{
+        pCard.hidden=true;
+      }
+    }
     const ub = $('#resultUnlockBanner');
     if (ub) {
       if (newlyUnlockedChar) {
@@ -3188,6 +3302,10 @@
       breakAutoTimer=setTimeout(()=>{ if(isBreakLocked()&&state.currentScreen==='resultScreen') openBreakModal(); }, 2500);
     }
   }
+  $('#photoFinishCard')?.addEventListener('click', () => {
+    tapSound();
+    $('#photoFinishCard')?.classList.toggle('zoomed');
+  });
   $('#driveUnlockedBtn')?.addEventListener('click', () => {
     tapSound();
     if (state.lastUnlockedIdx !== null && state.lastUnlockedIdx >= 0) {

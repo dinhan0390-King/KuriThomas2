@@ -162,10 +162,30 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .combo-pill[hidden]{display:none}
 @keyframes combo-pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 
+/* Photo Finish Cinematic Slow-Mo & Polaroid */
+.photo-letterbox{position:absolute;left:0;right:0;height:0;background:#040812;z-index:7;pointer-events:none;transition:height .28s cubic-bezier(.2,.85,.3,1)}
+.photo-letterbox.top{top:0}.photo-letterbox.bottom{bottom:0}
+.race-screen.photo-finish .photo-letterbox{height:8.5vh}
+.race-screen.photo-finish .race-topbar,.race-screen.photo-finish .lap-badge{opacity:.25;transition:opacity .25s}
+.photo-badge{position:absolute;z-index:8;left:50%;top:calc(8.5vh + 10px);transform:translateX(-50%);padding:.34rem 1.2rem;border:3px solid #fff;border-radius:999px;background:linear-gradient(100deg,#ff3b5c,#ff9900);box-shadow:0 4px 0 #8a162d,0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:clamp(.82rem,1.9vw,1.3rem);font-weight:1000;font-style:italic;letter-spacing:.08em;text-shadow:0 2px #7a1026;pointer-events:none;animation:combo-pop .28s ease-out}
+.photo-badge[hidden]{display:none}
+.photo-stamp{position:absolute;z-index:9;left:50%;bottom:calc(8.5vh + 16px);transform:translateX(-50%);padding:.45rem 1.35rem;border:4px solid #fff;border-radius:18px;background:linear-gradient(100deg,#ffd42b,#ff7a00);box-shadow:0 5px 0 #8f4200,0 10px 28px rgba(0,0,0,.45);color:#fff;font-size:clamp(.9rem,2.2vw,1.5rem);font-weight:1000;letter-spacing:.04em;text-shadow:0 2px #7a3600;pointer-events:none;white-space:nowrap;animation:combo-pop .32s ease-out}
+.photo-stamp[hidden]{display:none}
+.photo-flash{position:absolute;inset:0;z-index:10;background:#fff;opacity:0;pointer-events:none}
+.photo-flash.snap{animation:photo-snap .52s ease-out forwards}
+@keyframes photo-snap{0%{opacity:.95}25%{opacity:.85}100%{opacity:0}}
+.photo-polaroid{position:absolute;z-index:7;left:53%;top:51%;width:clamp(132px,19vw,196px);padding:6px 6px 24px;border:0;border-radius:8px;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.36),0 0 0 2px rgba(255,212,43,.9);transform:translate(-50%,-50%) rotate(-3deg);transition:transform .24s cubic-bezier(.2,.85,.3,1),box-shadow .24s;cursor:pointer}
+.photo-polaroid[hidden]{display:none}
+.photo-polaroid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#0a2238}
+.photo-polaroid span{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;color:#143a56;font:900 clamp(.54rem,.98vw,.74rem)/1.2 Arial,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-polaroid:hover{transform:translate(-50%,-50%) rotate(0deg) scale(1.06)}
+.photo-polaroid.zoomed{left:50%;top:50%;width:min(74vw,540px);padding:10px 10px 38px;transform:translate(-50%,-50%) rotate(0deg);z-index:25;box-shadow:0 24px 60px rgba(0,0,0,.68),0 0 0 4px #ffd42b}
+.photo-polaroid.zoomed span{font-size:clamp(.78rem,1.6vw,1.1rem);bottom:8px}
+
 /* Result */
 .result-screen{background:#204762 url("assets/images/track-thomas.jpg") center/cover no-repeat}.result-shade{background:radial-gradient(circle at 50% 46%,rgba(45,177,226,.2),rgba(0,30,56,.78));z-index:-1}
 .result-panel{position:absolute;left:50%;top:50%;width:min(74vw,800px);height:min(84vh,610px);padding:clamp(15px,2.3vw,30px);transform:translate(-50%,-50%);text-align:center;overflow:visible}.result-panel h1{position:relative;z-index:3;margin:0;color:#e52a33;font-size:clamp(2.5rem,7vw,5.7rem);-webkit-text-stroke:clamp(1px,.25vw,3px) #fff;text-shadow:0 5px 0 #9b1725,0 10px 20px rgba(0,0,0,.2)}
-.result-train{position:absolute;left:8%;top:27%;width:43%;height:42%;object-fit:contain;filter:drop-shadow(0 12px 8px rgba(0,0,0,.35));z-index:2;animation:engine-idle 1.3s ease-in-out infinite;transition:opacity .2s}.result-three{position:absolute;z-index:3;left:3%;top:21%;width:52%;height:50%;pointer-events:none}.result-three canvas{display:block;width:100%;height:100%}.result-screen.result-3d-ready .result-train{opacity:0}.result-trophy{position:absolute;right:10%;top:25%;width:30%;height:42%;object-fit:contain;filter:drop-shadow(0 10px 7px rgba(0,0,0,.28));z-index:2;animation:trophy-shine 1.8s ease-in-out infinite}@keyframes trophy-shine{50%{filter:drop-shadow(0 10px 7px rgba(0,0,0,.28)) brightness(1.22);transform:rotate(2deg) scale(1.04)}}
+.result-train{position:absolute;left:3%;top:30%;width:34%;height:39%;object-fit:contain;filter:drop-shadow(0 12px 8px rgba(0,0,0,.35));z-index:2;animation:engine-idle 1.3s ease-in-out infinite;transition:opacity .2s}.result-three{position:absolute;z-index:3;left:1%;top:25%;width:39%;height:46%;pointer-events:none}.result-three canvas{display:block;width:100%;height:100%}.result-screen.result-3d-ready .result-train{opacity:0}.result-trophy{position:absolute;right:5%;top:31%;width:25%;height:38%;object-fit:contain;filter:drop-shadow(0 10px 7px rgba(0,0,0,.28));z-index:2;animation:trophy-shine 1.8s ease-in-out infinite}@keyframes trophy-shine{50%{filter:drop-shadow(0 10px 7px rgba(0,0,0,.28)) brightness(1.22);transform:rotate(2deg) scale(1.04)}}
 .podium-glow{position:absolute;left:4%;right:4%;top:29%;height:44%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,225,45,.38),transparent 67%)}
 .result-unlock-banner{position:relative;z-index:6;display:inline-flex;align-items:center;gap:8px;margin:.25rem auto 0;padding:.35rem .75rem .35rem .45rem;border:3px solid #fff;border-radius:999px;background:linear-gradient(100deg,#ffb81c,#ff5e2b);box-shadow:0 4px 0 #9e3108,0 8px 20px rgba(0,0,0,.28);color:#fff;font-size:clamp(.66rem,1.3vw,.96rem);font-weight:1000;text-shadow:0 1px 2px rgba(0,0,0,.35);animation:combo-pop .38s ease-out}
 .result-unlock-banner[hidden]{display:none}
