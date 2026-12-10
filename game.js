@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v6';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v7';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -1379,7 +1379,6 @@
       this.buildObstacles(currentRace.track,currentRace.lapLength,currentRace.obsFracs);
       this.addEngine('p1',currentRace.p1.char,-2.45,true);
       this.addEngine('p2',currentRace.p2.char,2.45,false);
-      if(currentRace.mode==='free'&&this.trainRoots.p2)this.trainRoots.p2.visible=false;
       this.buildCargoWagons(save.decor.cargo);
       this.applyWeather(save.settings.weather);
       this.trackReadyPromise=this.loadOriginalTrack(currentRace.track,currentRace.lapLength,currentRace.session);
@@ -1977,7 +1976,6 @@
         const basisM=new THREE.Matrix4();
         ['p1','p2'].forEach((key,i)=>{
           const r=currentRace[key],root=this.trainRoots[key],curve=this.curves[key];if(!root||!curve)return;
-          if(key==='p2'&&isFree){root.visible=false;return;}
           const t=lapFrac(r.distance),p=curve.getPointAt(t),tangent=curve.getTangentAt(t),up=curve.getUpAt(t);
           const right=new THREE.Vector3().crossVectors(up,tangent).normalize();
           root.position.copy(p).addScaledVector(up,.22);
@@ -2006,7 +2004,7 @@
         const camT=currentRace.mode==='two'?clamp((lapFrac(currentRace.p1.distance)+lapFrac(currentRace.p2.distance))*.5,0,1):lapFrac(currentRace.p1.distance);
         const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
         const laneGap=a.distanceTo(b);
-        const focusWeight=currentRace.mode==='two'?(laneGap>24?.25:.5):((camMode==='chase'||isFree)?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45)));
+        const focusWeight=currentRace.mode==='two'?(laneGap>24?.25:.5):(camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45)));
         const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
         const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
         const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
@@ -2022,7 +2020,7 @@
         this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
         this.trackCameraReady=true;
       }else{
-        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;if(key==='p2'&&isFree){root.visible=false;return;}const ld=(!isFree&&r.distance>=currentRace.target)?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
+        ['p1','p2'].forEach((key,i)=>{const r=currentRace[key],root=this.trainRoots[key];if(!root)return;const ld=r.distance>=(isFree?lapLen:currentRace.target)?lapLen:(r.distance%lapLen);root.position.z=-ld*this.worldScale;root.position.y=.18+Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.rotation.set(0,Math.PI,Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003));animateBoostAura(key,r,root,i);(root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);(root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*.48})});
         this.cargoWagons.forEach((wg,idx)=>{wg.position.set(-2.45,.18,-p1LapDist*this.worldScale+(idx+1)*5.4);wg.rotation.set(0,Math.PI,0);(wg.userData.wheels||[]).forEach(w=>{w.rotation.z+=currentRace.p1.velocity*dt*.48})});
         this.updateWeather(new THREE.Vector3(0,2,cz),dt,time);
         this.updateFallingGifts(currentRace,dt,time);
@@ -2030,7 +2028,7 @@
         this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
       }
       this.cogMeshes.forEach((g,i)=>{g.visible=!currentRace.p1.collectedLap.has(i);g.rotation.z=time*2.6+i;g.rotation.y=Math.sin(time*1.3+i)*.28;if(g.userData.basePos&&g.userData.up)g.position.copy(g.userData.basePos).addScaledVector(g.userData.up,Math.sin(time*3.2+i)*.26)});
-      this.obstacleMeshes.forEach(o=>{o.group.visible=(!isFree||o.who==='p1')&&!currentRace[o.who].smashedLap.has(o.idx)});
+      this.obstacleMeshes.forEach(o=>{o.group.visible=!currentRace[o.who].smashedLap.has(o.idx)});
       this.debris.forEach(d=>{d.age+=dt;d.vy-=26*dt;d.mesh.position.x+=d.vx*dt;d.mesh.position.y+=d.vy*dt;d.mesh.position.z+=d.vz*dt;d.mesh.rotation.x+=d.rx*dt;d.mesh.rotation.y+=d.ry*dt;const sc=Math.max(.01,1-d.age/.9);d.mesh.scale.setScalar(sc)});
       this.debris=this.debris.filter(d=>{if(d.age<.9)return true;this.scene.remove(d.mesh);d.mesh.geometry.dispose();d.mesh.material.dispose();return false});
       this.fxParticles.forEach(f=>{f.age+=dt;f.vy-=f.grav*dt;f.sprite.position.x+=f.vx*dt;f.sprite.position.y+=f.vy*dt;f.sprite.position.z+=f.vz*dt;f.sprite.scale.multiplyScalar(1+dt*.6);f.sprite.material.opacity=Math.max(0,.92*(1-f.age/f.life))});
@@ -2367,7 +2365,25 @@
       }
     });
     const isFree = race.mode === 'free';
-    updateRacer(race.p1,dt,'p1'); if(!isFree) updateRacer(race.p2,dt,'p2');
+    updateRacer(race.p1,dt,'p1');
+    if (isFree) {
+      const targetDist = clamp(race.p1.distance + Math.sin(race.elapsed * .65) * 1.4, 0, race.lapLength);
+      const prevD = race.p2.distance;
+      race.p2.distance += (targetDist - race.p2.distance) * Math.min(1, dt * 6);
+      race.p2.velocity = Math.max(0, (race.p2.distance - prevD) / Math.max(dt * (race.speedScale || 1) * .48, 1e-4));
+      race.p2.boostFx = race.p1.boostFx;
+      if (race.p2.velocity > 4 && Math.random() < dt * 2.2) {
+        race.particles.push({ who:'p2', age:0, size:12, drift:(Math.random()-.5)*14 });
+      }
+      race.obsMarks.forEach((mark, idx) => {
+        if (race.p2.distance >= mark && !race.p2.smashedLap.has(idx)) {
+          race.p2.smashedLap.add(idx);
+          threeRace.smashObstacle('p2', idx);
+        }
+      });
+    } else {
+      updateRacer(race.p2,dt,'p2');
+    }
     (isFree ? ['p1'] : ['p1','p2']).forEach(who=>{
       const r=race[who];
       if (isFree) {
@@ -2436,6 +2452,7 @@
     });
     if (race.mode === 'free') {
       $('#p1Marker').style.left=`${clamp(race.p1.distance/race.lapLength*91,1,91)}%`;
+      $('#p2Marker').style.left=`${clamp(race.p2.distance/race.lapLength*91,1,91)}%`;
     } else {
       $('#p1Marker').style.left=`${clamp(race.p1.distance/race.target*91,1,91)}%`;
       $('#p2Marker').style.left=`${clamp(race.p2.distance/race.target*91,1,91)}%`;

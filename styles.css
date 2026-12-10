@@ -128,7 +128,6 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .round-ui.weather-btn.w-night{background:linear-gradient(#344b8f,#142047);box-shadow:0 5px 0 #0a1129,0 8px 18px rgba(0,0,0,.35)}
 .round-ui.weather-btn.w-snow{background:linear-gradient(#6dcff6,#1f8bc9);box-shadow:0 5px 0 #0e537d,0 8px 18px rgba(0,0,0,.25)}
 .round-ui.weather-btn.w-sunset{background:linear-gradient(#ff6a5b,#c23152);box-shadow:0 5px 0 #7a1830,0 8px 18px rgba(0,0,0,.25)}
-.race-screen.free-drive .p2-marker{display:none}
 .progress-track{position:relative;height:clamp(28px,5.3vh,46px);margin-top:8px;border:4px solid #fff;border-radius:999px;background:linear-gradient(#073c67,#0b6f9f);box-shadow:0 4px 0 rgba(0,36,62,.75);overflow:visible}
 .progress-track:after{content:"";position:absolute;inset:6px 30px 6px 8px;border-radius:999px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 4%,transparent 4% 8%)}
 .finish-flag{position:absolute;z-index:3;right:-7px;top:50%;transform:translateY(-50%);font-size:clamp(1.35rem,3vw,2.2rem);filter:drop-shadow(0 2px #333)}
