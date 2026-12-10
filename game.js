@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v4';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v5';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -31,13 +31,16 @@
       secSmoke: '💨 MÀU KHÓI ỐNG KHÓI', secHat: '👑 PHỤ KIỆN & SƠN ĐẦU TÀU', secCargo: '🎁 KÉO TOA HÀNG PHÍA SAU',
       decorEquipped: '✓ ĐANG DÙNG', decorEquip: 'CHỌN DÙNG',
       cargoBonusTag: b => ` (+${b} ⚙ toa hàng)`,
-      lblQuizToggle: '🎓 CÂU ĐỐ SIÊU BOOST', lblQuizMode: '📚 LOẠI CÂU ĐỐ',
-      quizMode_both: '🔢 Toán & 🇻🇳 Tiếng Việt', quizMode_math: '🔢 Chỉ Toán 2 số', quizMode_vietnamese: '🇻🇳 Chỉ Tiếng Việt',
-      quizTitle: 'GIẢI ĐỐ NHẬN SIÊU BOOST!', quizSub: 'Trả lời đúng nhận ngay 🚀 Siêu Boost xuất phát + 2 ⚙!',
-      quizSkip: '⏭ Bỏ qua', quizMathBadge: '🔢 TOÁN 2 CHỮ SỐ', quizViBadge: t => `🇻🇳 TIẾNG VIỆT • ${t}`,
-      quizMathPrompt: expr => `Tính nhanh kết quả:\n${expr} = ?`,
-      quizRight: '🎉 CHÍNH XÁC! +2 ⚙ & 🚀 SIÊU BOOST!',
-      quizWrong: ans => `Gần đúng rồi! Đáp án là ${ans} — Đua thôi nào!`,
+      lblQuizToggle: '🎓 BẮT BUỘC 1 TOÁN + 1 TV',
+      quizTitle: 'TRẢ LỜI ĐÚNG 2 CÂU ĐỂ ĐUA!', quizSub: 'Đúng 1 Toán + 1 Tiếng Việt để xuất phát (+2 ⚙ & 🚀 Siêu Boost)!',
+      quizBack: '← Quay lại',
+      qStepMath: '1. 🔢 Toán', qStepMathDone: '✅ 1. Toán',
+      qStepVi: '2. 🇻🇳 Tiếng Việt', qStepViDone: '✅ 2. Tiếng Việt',
+      quizMathBadge: '🔢 BƯỚC 1/2 • TOÁN 2 SỐ', quizViBadge: t => `🇻🇳 BƯỚC 2/2 • ${t}`,
+      quizMathRight: '🎉 Đúng rồi! +1 ⚙ — Tiếp câu Tiếng Việt nào!',
+      quizMathWrong: (expr, ans) => `Chưa đúng rồi! ${expr} = ${ans} — Làm câu tính khác nhé!`,
+      quizViRight: '🎉 Giỏi quá Kuri ơi! Đủ 2/2 câu (+2 ⚙ & 🚀 SIÊU BOOST)!',
+      quizViWrong: ans => `Chưa đúng rồi! Đây là "${ans}" — Thử hình khác nhé!`,
       quizBoostMsg: v => `🎓🚀 SIÊU BOOST CÂU ĐỐ! (+${v})`,
       selectTitle: 'CHỌN ĐẦU TÀU', bestTrophies: 'CÚP TỐT NHẤT', go: 'ĐUA!',
       p1Ribbon: 'NGƯỜI 1', p2Ribbon: 'NGƯỜI 2',
@@ -129,13 +132,16 @@
       secSmoke: '💨 CHIMNEY SMOKE TRAIL', secHat: '👑 HATS & GOLDEN PAINT', secCargo: '🎁 CARGO WAGONS',
       decorEquipped: '✓ EQUIPPED', decorEquip: 'EQUIP',
       cargoBonusTag: b => ` (+${b} ⚙ cargo)`,
-      lblQuizToggle: '🎓 STARTUP BOOST QUIZ', lblQuizMode: '📚 QUIZ SUBJECT',
-      quizMode_both: '🔢 Math & 🇻🇳 Vietnamese', quizMode_math: '🔢 2-Digit Math Only', quizMode_vietnamese: '🇻🇳 Vietnamese Pictures',
-      quizTitle: 'SOLVE FOR SUPER BOOST!', quizSub: 'Answer right for 🚀 Super Launch Boost + 2 ⚙!',
-      quizSkip: '⏭ Skip', quizMathBadge: '🔢 2-DIGIT MATH', quizViBadge: t => `🇻🇳 VIETNAMESE • ${t}`,
-      quizMathPrompt: expr => `Type the answer:\n${expr} = ?`,
-      quizRight: '🎉 CORRECT! +2 ⚙ & 🚀 SUPER BOOST!',
-      quizWrong: ans => `Nice try! Answer: ${ans} — Let's race!`,
+      lblQuizToggle: '🎓 REQUIRE 1 MATH + 1 VI',
+      quizTitle: 'SOLVE 2 QUESTIONS TO RACE!', quizSub: 'Get 1 Math + 1 Vietnamese right to launch (+2 ⚙ & 🚀 Boost)!',
+      quizBack: '← Back',
+      qStepMath: '1. 🔢 Math', qStepMathDone: '✅ 1. Math',
+      qStepVi: '2. 🇻🇳 Vietnamese', qStepViDone: '✅ 2. Vietnamese',
+      quizMathBadge: '🔢 STEP 1/2 • 2-DIGIT MATH', quizViBadge: t => `🇻🇳 STEP 2/2 • ${t}`,
+      quizMathRight: '🎉 Correct! +1 ⚙ — Now 1 Vietnamese picture!',
+      quizMathWrong: (expr, ans) => `Not quite! ${expr} = ${ans} — Try a new math problem!`,
+      quizViRight: '🎉 Awesome Kuri! 2/2 solved (+2 ⚙ & 🚀 SUPER BOOST)!',
+      quizViWrong: ans => `Not quite! That is "${ans}" — Try another picture!`,
       quizBoostMsg: v => `🎓🚀 QUIZ SUPER BOOST! (+${v})`,
       selectTitle: 'CHOOSE YOUR ENGINE', bestTrophies: 'BEST TROPHIES', go: 'GO!',
       p1Ribbon: 'PLAYER 1', p2Ribbon: 'PLAYER 2',
@@ -710,8 +716,7 @@
     set('#raceAgain', 'raceAgain'); set('#resultGarage', 'resGarage'); set('#resultHome', 'resHome');
     set('#settingsEyebrow', 'settingsEyebrow'); set('#settingsTitle', 'settingsTitle');
     set('#lblMusic', 'lblMusic'); set('#lblSound', 'lblSound'); set('#lblMotion', 'lblMotion');
-    set('#lblFastStart', 'lblFastStart'); set('#lblQuizToggle', 'lblQuizToggle'); set('#lblQuizMode', 'lblQuizMode');
-    set('#quizModeBtn', 'quizMode_' + (save.settings.quizMode || 'both'));
+    set('#lblFastStart', 'lblFastStart'); set('#lblQuizToggle', 'lblQuizToggle');
     set('#lblLang', 'lblLang'); set('#langToggleBtn', 'langBtn');
     set('#fullscreenButton', 'fullscreen'); set('#aboutCopy', 'aboutCopy');
     set('#offlineTitle', 'offlineTitle');
@@ -720,7 +725,7 @@
     set('#garageBalLabel', 'garageBal'); set('#garageHint', 'garageHint');
     set('#pauseEyebrow', 'pauseEyebrow'); set('#pauseTitle', 'pauseTitle');
     set('#resumeButton', 'resume'); set('#finishFreeButton', 'finishFreeBtn'); set('#restartButton', 'restart'); set('#quitRaceButton', 'quit');
-    set('#quizTitle', 'quizTitle'); set('#quizSub', 'quizSub'); set('#quizSkipBtn', 'quizSkip');
+    set('#quizTitle', 'quizTitle'); set('#quizSub', 'quizSub'); set('#quizBackBtn', 'quizBack');
     set('#rotateTitle', 'rotateTitle'); set('#rotateSub', 'rotateSub');
     if (state.mode === 'two') $('#selectKicker').textContent = L('twoPlayers');
     syncRacePrefs();
@@ -1103,7 +1108,6 @@
     $('#motionToggle').checked = save.settings.motion;
     $('#fastStartToggle').checked = save.settings.fastStart !== false;
     if ($('#quizToggle')) $('#quizToggle').checked = save.settings.quizEnabled !== false;
-    if ($('#quizModeBtn')) $('#quizModeBtn').textContent = L('quizMode_' + (save.settings.quizMode || 'both'));
     document.body.classList.toggle('no-motion', !save.settings.motion);
     syncParentUI();
   }
@@ -1115,96 +1119,134 @@
   $('#soundToggle').addEventListener('change', e => { save.settings.sound=e.target.checked; storeSave(); if(e.target.checked) tapSound(); });
   $('#motionToggle').addEventListener('change', e => { save.settings.motion=e.target.checked; document.body.classList.toggle('no-motion',!e.target.checked); storeSave(); });
   $('#fastStartToggle').addEventListener('change', e => { save.settings.fastStart=e.target.checked; storeSave(); tapSound(); });
-  $('#quizToggle')?.addEventListener('change', e => { save.settings.quizEnabled=e.target.checked; storeSave(); tapSound(); });
-  $('#quizModeBtn')?.addEventListener('click', () => {
-    const idx = QUIZ_MODE_ORDER.indexOf(save.settings.quizMode || 'both');
-    save.settings.quizMode = QUIZ_MODE_ORDER[(idx + 1) % QUIZ_MODE_ORDER.length];
-    storeSave(); syncSettings(); tapSound();
-  });
+  $('#quizToggle')?.addEventListener('change', e => { if (!parentAdminUnlocked) return; save.settings.quizEnabled=e.target.checked; storeSave(); tapSound(); });
 
-  /* Pre-Race Startup Quiz (Typed 2-digit Math + Reading Eggs English) */
-  let activeQuiz = null, quizMathBuf = '', quizResolved = false;
-  function launchWithOptionalQuiz() {
+  /* Mandatory 2-Step Pre-Race Quiz: Step 1 (Typed 2-digit Math) + Step 2 (400 Vietnamese Pictures). Wrong -> new question! */
+  let activeQuiz = null, quizMathBuf = '', quizBusy = false, quizStep = 0, quizToken = 0, quizReturnPause = false;
+  function launchWithOptionalQuiz(fromPause = false) {
     if (isBreakLocked()) { openBreakModal(); return; }
-    if (!save.settings.quizEnabled || state.mode === 'free' || typeof LAB.pickQuizQuestion !== 'function') {
+    if (!save.settings.quizEnabled || typeof LAB.generateMathQuestion !== 'function' || typeof LAB.generateVietnamesePictureQuestion !== 'function') {
       startRace(false);
       return;
     }
-    openStartupQuiz();
+    quizReturnPause = fromPause;
+    openStartupQuiz(1);
   }
-  function openStartupQuiz() {
-    activeQuiz = LAB.pickQuizQuestion(save.settings.quizMode || 'both');
-    quizMathBuf = ''; quizResolved = false;
+  function syncQuizStepPills() {
+    const sm = $('#qStepMath'), sv = $('#qStepVi');
+    if (sm) {
+      sm.className = 'q-step ' + (quizStep > 1 ? 'done' : 'active');
+      sm.textContent = quizStep > 1 ? L('qStepMathDone') : L('qStepMath');
+    }
+    if (sv) {
+      sv.className = 'q-step ' + (quizStep === 2 ? 'active' : (quizStep > 2 ? 'done' : ''));
+      sv.textContent = quizStep > 2 ? L('qStepViDone') : L('qStepVi');
+    }
+  }
+  function openStartupQuiz(step = 1, prevExpr = null) {
+    quizToken++;
+    quizStep = step;
+    quizMathBuf = '';
+    quizBusy = false;
+    syncQuizStepPills();
     const fb = $('#quizFeedback'); if (fb) { fb.textContent = ''; fb.classList.remove('ok'); }
     const promptBox = $('#quizPromptBox');
     const mathWrap = $('#quizMathPadWrap'), choiceWrap = $('#quizChoicesWrap');
-    if (activeQuiz.kind === 'math') {
+    if (step === 1) {
+      let q = LAB.generateMathQuestion();
+      for (let i = 0; i < 6 && prevExpr && q.expr === prevExpr; i++) q = LAB.generateMathQuestion();
+      activeQuiz = q;
       $('#quizKindBadge').textContent = L('quizMathBadge');
       promptBox.innerHTML = `<span class="q-ico">🧮</span>${activeQuiz.expr} = ?`;
       $('#quizMathExpr').textContent = `${activeQuiz.expr} =`;
       $('#quizMathValue').textContent = '?';
       mathWrap.hidden = false; choiceWrap.hidden = true;
     } else {
+      activeQuiz = LAB.generateVietnamesePictureQuestion();
       $('#quizKindBadge').textContent = L('quizViBadge')(activeQuiz.tag);
       promptBox.innerHTML = `<span class="q-ico">${activeQuiz.icon || '🎓'}</span>${activeQuiz.q}`;
       mathWrap.hidden = true; choiceWrap.hidden = false; choiceWrap.innerHTML = '';
-      choiceWrap.classList.toggle('icon-grid', Boolean(activeQuiz.iconChoices));
+      choiceWrap.classList.remove('icon-grid');
       const letters = ['A', 'B', 'C', 'D'];
       activeQuiz.choices.forEach((choice, idx) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'quiz-choice-btn'; b.dataset.idx = idx;
-        b.textContent = activeQuiz.iconChoices ? choice : `${letters[idx]}. ${choice}`;
+        b.textContent = `${letters[idx]}. ${choice}`;
         b.addEventListener('click', () => resolveChoiceQuiz(idx, b));
         choiceWrap.append(b);
       });
     }
     $('#quizModal').hidden = false;
   }
-  function finishStartupQuiz(won) {
-    if (quizResolved) return;
-    quizResolved = true;
+  function handleQuizResult(won) {
+    if (quizBusy || !activeQuiz) return;
+    quizBusy = true;
+    const tok = quizToken;
     const fb = $('#quizFeedback');
-    if (won) {
-      save.cogs += 2; storeSave(); updateStats();
-      if (fb) { fb.textContent = L('quizRight'); fb.classList.add('ok'); }
-      sfx('sfx-upgrade', .88); vibrate([25, 18, 40]);
-      setTimeout(() => { $('#quizModal').hidden = true; activeQuiz = null; startRace(true); }, 950);
+    if (quizStep === 1) {
+      if (won) {
+        save.cogs += 1; storeSave(); updateStats();
+        quizStep = 2; syncQuizStepPills();
+        if (fb) { fb.textContent = L('quizMathRight'); fb.classList.add('ok'); }
+        sfx('sfx-cog', .82); vibrate([20, 15, 25]);
+        setTimeout(() => { if (quizToken === tok && !$('#quizModal').hidden) openStartupQuiz(2); }, 820);
+      } else {
+        const prevExpr = activeQuiz.expr, ans = activeQuiz.answer;
+        if (fb) { fb.textContent = L('quizMathWrong')(prevExpr, ans); fb.classList.remove('ok'); }
+        const box = $('.math-answer-box');
+        if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+        vibrate([30, 20, 30]);
+        setTimeout(() => { if (quizToken === tok && !$('#quizModal').hidden) openStartupQuiz(1, prevExpr); }, 1350);
+      }
     } else {
-      const rightText = activeQuiz.kind === 'math' ? activeQuiz.answer : activeQuiz.choices[activeQuiz.ans];
-      if (fb) { fb.textContent = L('quizWrong')(rightText); fb.classList.remove('ok'); }
-      vibrate([30, 20, 30]);
-      setTimeout(() => { $('#quizModal').hidden = true; activeQuiz = null; startRace(false); }, 1350);
+      if (won) {
+        save.cogs += 1; storeSave(); updateStats();
+        quizStep = 3; syncQuizStepPills();
+        if (fb) { fb.textContent = L('quizViRight'); fb.classList.add('ok'); }
+        sfx('sfx-upgrade', .88); vibrate([25, 18, 40]);
+        setTimeout(() => {
+          if (quizToken !== tok) return;
+          $('#quizModal').hidden = true; activeQuiz = null; quizBusy = false; quizReturnPause = false;
+          startRace(true);
+        }, 900);
+      } else {
+        const rightText = activeQuiz.choices[activeQuiz.ans];
+        if (fb) { fb.textContent = L('quizViWrong')(rightText); fb.classList.remove('ok'); }
+        vibrate([30, 20, 30]);
+        setTimeout(() => { if (quizToken === tok && !$('#quizModal').hidden) openStartupQuiz(2); }, 1350);
+      }
     }
   }
   function resolveChoiceQuiz(idx, btnEl) {
-    if (quizResolved || !activeQuiz || activeQuiz.kind === 'math') return;
+    if (quizBusy || !activeQuiz || activeQuiz.kind === 'math') return;
     const right = idx === activeQuiz.ans;
     btnEl.classList.add(right ? 'right' : 'wrong');
     if (!right) $(`.quiz-choice-btn[data-idx="${activeQuiz.ans}"]`)?.classList.add('right');
-    finishStartupQuiz(right);
+    handleQuizResult(right);
   }
   function pushQuizDigit(d) {
-    if (quizResolved || !activeQuiz || activeQuiz.kind !== 'math' || quizMathBuf.length >= 3) return;
+    if (quizBusy || !activeQuiz || activeQuiz.kind !== 'math' || quizMathBuf.length >= 3) return;
     quizMathBuf += String(d);
     $('#quizMathValue').textContent = quizMathBuf;
     tapSound();
   }
   function submitQuizMath() {
-    if (quizResolved || !activeQuiz || activeQuiz.kind !== 'math' || !quizMathBuf.length) return;
-    finishStartupQuiz(Number(quizMathBuf) === Number(activeQuiz.answer));
+    if (quizBusy || !activeQuiz || activeQuiz.kind !== 'math' || !quizMathBuf.length) return;
+    handleQuizResult(Number(quizMathBuf) === Number(activeQuiz.answer));
   }
   $('#quizMathPad')?.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || quizResolved) return;
+    const b = e.target.closest('button'); if (!b || quizBusy) return;
     if (b.dataset.digit !== undefined) pushQuizDigit(b.dataset.digit);
     else if (b.dataset.act === 'back') { tapSound(); quizMathBuf = quizMathBuf.slice(0, -1); $('#quizMathValue').textContent = quizMathBuf || '?'; }
     else if (b.dataset.act === 'submit') submitQuizMath();
   });
-  $('#quizSkipBtn')?.addEventListener('click', () => {
-    if (quizResolved) return;
-    tapSound(); quizResolved = true; activeQuiz = null; $('#quizModal').hidden = true; startRace(false);
+  $('#quizBackBtn')?.addEventListener('click', () => {
+    tapSound(); quizToken++; quizBusy = false; activeQuiz = null; $('#quizModal').hidden = true;
+    if (quizReturnPause && race && !race.over) $('#pauseModal').hidden = false;
+    quizReturnPause = false;
   });
   window.addEventListener('keydown', e => {
-    if ($('#quizModal')?.hidden || quizResolved || !activeQuiz) return;
+    if ($('#quizModal')?.hidden || quizBusy || !activeQuiz) return;
     if (activeQuiz.kind === 'math') {
       if (/^Digit[0-9]$/.test(e.code) || /^Numpad[0-9]$/.test(e.code)) { e.preventDefault(); pushQuizDigit(e.key); }
       else if (e.code === 'Backspace') { e.preventDefault(); quizMathBuf = quizMathBuf.slice(0, -1); $('#quizMathValue').textContent = quizMathBuf || '?'; }
@@ -2275,7 +2317,7 @@
     quitRace();
     showToast(L('freeSavedToast')(earned), 3200);
   });
-  $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;startRace(false)});
+  $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;launchWithOptionalQuiz(true)});
   $('#quitRaceButton').addEventListener('click',()=>{tapSound();quitRace()});
   function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#pauseModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
 

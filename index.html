@@ -193,8 +193,6 @@
         <label class="switch-row"><span id="lblSound">🔊 ÂM THANH</span><input id="soundToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblMotion">✨ HIỆU ỨNG & RUNG</span><input id="motionToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblFastStart">⚡ VÀO THẲNG MENU</span><input id="fastStartToggle" type="checkbox" checked><i></i></label>
-        <label class="switch-row"><span id="lblQuizToggle">🎓 CÂU ĐỐ SIÊU BOOST</span><input id="quizToggle" type="checkbox" checked><i></i></label>
-        <div class="switch-row lang-row"><span id="lblQuizMode">📚 LOẠI CÂU ĐỐ</span><button id="quizModeBtn" class="lang-pill" type="button">🔢 Toán & 🇻🇳 Tiếng Việt</button></div>
         <div class="switch-row lang-row"><span id="lblLang">🌐 NGÔN NGỮ</span><button id="langToggleBtn" class="lang-pill" type="button">🇻🇳 Tiếng Việt</button></div>
         <div class="offline-box">
           <div class="offline-head"><strong id="offlineTitle">📥 CHƠI OFFLINE 100%</strong><span id="offlineStatusText">Đang kiểm tra…</span></div>
@@ -212,6 +210,7 @@
           </div>
           <div id="parentAdminArea" class="parent-admin" hidden>
             <label class="switch-row compact"><span id="lblParentLimit">📚 BẬT NGHỈ SAU MỖI LƯỢT</span><input id="parentLockToggle" type="checkbox" checked><i></i></label>
+            <label class="switch-row compact"><span id="lblQuizToggle">🎓 BẮT BUỘC 1 TOÁN + 1 TV</span><input id="quizToggle" type="checkbox" checked><i></i></label>
             <div class="switch-row compact lang-row"><span id="lblRaceLimit">🏁 SỐ TRẬN MỖI LƯỢT</span><button id="raceLimitCycleBtn" class="lang-pill" type="button">5 TRẬN</button></div>
             <div class="switch-row compact lang-row"><span id="lblLockDuration">⏳ THỜI GIAN KHÓA</span><button id="lockDurationCycleBtn" class="lang-pill" type="button">1 GIỜ</button></div>
             <div class="pin-inline-row">
@@ -257,11 +256,15 @@
       <div class="modal-card quiz-card paper-panel" id="quizCard" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
         <div class="quiz-left">
           <div class="quiz-badge-row">
-            <span id="quizKindBadge" class="quiz-badge">🎓 SIÊU BOOST</span>
-            <button id="quizSkipBtn" class="quiz-skip-btn" type="button">⏭ Bỏ qua</button>
+            <span id="quizKindBadge" class="quiz-badge">🔢 BƯỚC 1/2 • TOÁN</span>
+            <button id="quizBackBtn" class="quiz-skip-btn" type="button">← Quay lại</button>
           </div>
-          <h2 id="quizTitle">GIẢI ĐỐ NHẬN SIÊU BOOST!</h2>
-          <p id="quizSub" class="quiz-sub">Trả lời đúng nhận ngay 🚀 Siêu Boost xuất phát + 2 ⚙!</p>
+          <div class="quiz-steps" aria-label="Quiz progress">
+            <span id="qStepMath" class="q-step active">1. 🔢 Toán</span>
+            <span id="qStepVi" class="q-step">2. 🇻🇳 Tiếng Việt</span>
+          </div>
+          <h2 id="quizTitle">TRẢ LỜI ĐÚNG 2 CÂU ĐỂ ĐUA!</h2>
+          <p id="quizSub" class="quiz-sub">Đúng 1 Toán + 1 Tiếng Việt để xuất phát (+2 ⚙ & 🚀 Siêu Boost)!</p>
           <div id="quizPromptBox" class="quiz-prompt-box"></div>
           <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
         </div>

@@ -206,6 +206,11 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .quiz-badge-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:.35rem}
 .quiz-badge{display:inline-block;padding:.22rem .72rem;border-radius:999px;background:linear-gradient(#7a5cf0,#4c2ec4);color:#fff;font-size:clamp(.62rem,1.1vw,.8rem);font-weight:1000;letter-spacing:.05em}
 .quiz-skip-btn{padding:.22rem .68rem;border:2px solid #c5dbe6;border-radius:999px;background:#eef6fa;color:#3f6880;font-size:clamp(.62rem,1.1vw,.78rem);font-weight:900}
+.quiz-steps{display:flex;gap:6px;margin-bottom:.4rem}
+.q-step{flex:1;padding:.24rem .55rem;border:2px solid #c5dbe6;border-radius:999px;background:#eef6fa;color:#4a6f85;font-size:clamp(.62rem,1.08vw,.8rem);font-weight:1000;text-align:center}
+.q-step.active{border-color:#1da9e6;background:#dff4ff;color:#07598f}
+.q-step.done{border-color:#16b563;background:#d8f8e6;color:#0a7c42}
+.math-answer-box.shake{animation:pin-shake .36s ease-in-out}
 .quiz-card h2{margin:0 0 .25rem;font-size:clamp(1.15rem,2.7vw,1.9rem);color:#07598f;line-height:1.05}
 .quiz-sub{margin:0 0 .55rem;color:#c96e00;font-size:clamp(.66rem,1.15vw,.84rem);font-weight:900}
 .quiz-prompt-box{padding:.75rem .9rem;border-radius:16px;background:#e8f6fc;border:3px solid #9fd4ed;color:#0a3b5c;font-size:clamp(.88rem,1.8vw,1.22rem);font-weight:1000;line-height:1.32;text-align:center}
