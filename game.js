@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v18';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v19';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -2237,7 +2237,43 @@
       ].map(p=>new THREE.Vector3(...p));
       const curve=new THREE.CatmullRomCurve3(ctrl,true,'centripetal',.5);
       const N=560, spaced=curve.getSpacedPoints(N);
+      // Sculpt 2 Cosmic Starlight Sky Jumps (before & after the 360° Cosmic Loop!)
+      const rrJumpSpecs=[
+        {id:'rr_jump1',autoStart:.19,airStart:.215,airEnd:.257,autoEnd:.282,height:25,timeScale:.33},
+        {id:'rr_jump2',autoStart:.74,airStart:.765,airEnd:.807,autoEnd:.832,height:26,timeScale:.33}
+      ];
+      rrJumpSpecs.forEach(js=>{
+        for(let i=0;i<=N;i++){
+          const u=i/N;
+          if(u>js.autoStart&&u<js.autoEnd){
+            const s=(u-js.autoStart)/(js.autoEnd-js.autoStart);
+            spaced[i].y+=js.height*.5*(1-Math.cos(Math.PI*2*s));
+          }
+        }
+      });
       const centerRoute=new PolylineRoute(spaced.map(p=>[p.x,p.y,p.z]),[[.48,.68]]);
+      const idxToArc=u=>{
+        const s=clamp(u,0,1)*N, i0=Math.min(N-1,Math.floor(s)), f=s-i0;
+        const l0=centerRoute.lengths[Math.min(i0,centerRoute.lengths.length-1)];
+        const l1=centerRoute.lengths[Math.min(i0+1,centerRoute.lengths.length-1)];
+        return (l0+(l1-l0)*f)/centerRoute.length;
+      };
+      const rrJumpZones=rrJumpSpecs.map(js=>{
+        const iAuto0=Math.max(1,Math.min(N-4,Math.round(idxToArc(js.autoStart)*N)));
+        const iTake=Math.max(iAuto0+1,Math.min(N-3,Math.round(idxToArc(js.airStart)*N)));
+        const iLand=Math.max(iTake+2,Math.min(N-2,Math.round(idxToArc(js.airEnd)*N)));
+        const iAuto1=Math.max(iLand+1,Math.min(N-1,Math.round(idxToArc(js.autoEnd)*N)));
+        return {
+          id:js.id, iAuto0, iTake, iLand, iAuto1,
+          autoStart:Number((iAuto0/N).toFixed(4)),
+          airStart:Number((iTake/N).toFixed(4)),
+          airEnd:Number((iLand/N).toFixed(4)),
+          autoEnd:Number((iAuto1/N).toFixed(4)),
+          timeScale:js.timeScale
+        };
+      });
+      const inGapSeg=i=>rrJumpZones.some(j=>i>=j.iTake&&i<j.iLand);
+      const inGapPt=f=>{const idx=f*N;return rrJumpZones.some(j=>idx>j.iTake+.5&&idx<j.iLand-.5);};
       const lane1=[], lane2=[], stations=[];
       for(let i=0;i<=N;i++){
         const t=i/N, p=centerRoute.getPointAt(t), tan=centerRoute.getTangentAt(t), up=centerRoute.getUpAt(t);
@@ -2248,7 +2284,7 @@
       }
 
       const root=new THREE.Group();
-      // 1. Extruded 3D Rainbow Road Crystal Deck + Solid Beveled Underside Hull
+      // 1. Extruded 3D Rainbow Road Crystal Deck + Solid Beveled Underside Hull (with open Starlight Jump Chasms!)
       const halfW=5.8, deckPos=[], deckUv=[], deckIdx=[];
       const hullPos=[], hullIdx=[];
       for(let i=0;i<=N;i++){
@@ -2260,7 +2296,7 @@
         deckPos.push(tl.x,tl.y,tl.z, tr.x,tr.y,tr.z);
         deckUv.push(0, t*135, 1, t*135);
         hullPos.push(tl.x,tl.y,tl.z, bl.x,bl.y,bl.z, br.x,br.y,br.z, tr.x,tr.y,tr.z);
-        if(i<N){
+        if(i<N&&!inGapSeg(i)){
           const a=i*2; deckIdx.push(a,a+1,a+2, a+1,a+3,a+2);
           const h=i*4;
           hullIdx.push(h,h+1,h+4, h+1,h+5,h+4, h+1,h+2,h+5, h+2,h+6,h+5, h+2,h+3,h+6, h+3,h+7,h+6);
@@ -2321,7 +2357,7 @@
           const c=p.clone().addScaledVector(right,off).addScaledVector(up,.15);
           const l=c.clone().addScaledVector(right,-.11), r=c.clone().addScaledVector(right,.11);
           rPos.push(l.x,l.y,l.z, r.x,r.y,r.z);
-          if(i<N){const a=i*2; rIdx.push(a,a+1,a+2, a+1,a+3,a+2);}
+          if(i<N&&!inGapSeg(i)){const a=i*2; rIdx.push(a,a+1,a+2, a+1,a+3,a+2);}
         }
         const rg=new THREE.BufferGeometry();
         rg.setAttribute('position',new THREE.Float32BufferAttribute(rPos,3));
@@ -2329,26 +2365,65 @@
         root.add(new THREE.Mesh(rg,railMat));
       });
       const basisM=new THREE.Matrix4(), instM=new THREE.Matrix4();
-      const sleeperCount=this.mobileGPU?120:190;
-      const sleepers=new THREE.InstancedMesh(new THREE.BoxGeometry(9.6,.12,.38),new THREE.MeshBasicMaterial({color:0xfff7cc,transparent:true,opacity:.42}),sleeperCount);
-      for(let i=0;i<sleeperCount;i++){
-        const st=stations[Math.floor((i/sleeperCount)*N)];
-        instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.up,.06));
-        sleepers.setMatrixAt(i,instM);
-      }
-      root.add(sleepers);
-      const postPairs=this.mobileGPU?36:56;
-      const posts=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.52,0),new THREE.MeshBasicMaterial({color:0xffffff}),postPairs*2);
-      const postCols=[0xff4f8b,0xffe033,0x38e5ff,0x52f27a,0xb76bff];
-      for(let i=0;i<postPairs;i++){
-        const st=stations[Math.floor((i/postPairs)*N)];
-        [-5.9,5.9].forEach((side,si)=>{
-          const col=new THREE.Color(postCols[(i+si)%postCols.length]);
-          instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.right,side).addScaledVector(st.up,1.1));
-          posts.setMatrixAt(i*2+si,instM); posts.setColorAt(i*2+si,col);
+      const sleeperTarget=this.mobileGPU?120:190;
+      const sleeperSts=[];
+      for(let i=0;i<sleeperTarget;i++){ const f=i/sleeperTarget; if(!inGapPt(f))sleeperSts.push(stations[Math.floor(f*N)]); }
+      if(sleeperSts.length){
+        const sleepers=new THREE.InstancedMesh(new THREE.BoxGeometry(9.6,.12,.38),new THREE.MeshBasicMaterial({color:0xfff7cc,transparent:true,opacity:.42}),sleeperSts.length);
+        sleeperSts.forEach((st,idx)=>{
+          instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.up,.06));
+          sleepers.setMatrixAt(idx,instM);
         });
+        root.add(sleepers);
       }
-      root.add(posts);
+      const postTarget=this.mobileGPU?36:56;
+      const postSts=[];
+      for(let i=0;i<postTarget;i++){ const f=i/postTarget; if(!inGapPt(f))postSts.push(stations[Math.floor(f*N)]); }
+      if(postSts.length){
+        const posts=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.52,0),new THREE.MeshBasicMaterial({color:0xffffff}),postSts.length*2);
+        const postCols=[0xff4f8b,0xffe033,0x38e5ff,0x52f27a,0xb76bff];
+        postSts.forEach((st,i)=>{
+          [-5.9,5.9].forEach((side,si)=>{
+            const col=new THREE.Color(postCols[(i+si)%postCols.length]);
+            instM.makeBasis(st.right,st.up,st.tan).setPosition(st.p.clone().addScaledVector(st.right,side).addScaledVector(st.up,1.1));
+            posts.setMatrixAt(i*2+si,instM); posts.setColorAt(i*2+si,col);
+          });
+        });
+        root.add(posts);
+      }
+      // Neon Cosmic Jump Portal Lips & Glowing Starlight Booster Pads!
+      const rrChevCv=document.createElement('canvas'); rrChevCv.width=256; rrChevCv.height=512;
+      const rcx=rrChevCv.getContext('2d');
+      rcx.fillStyle='#1f0b5c'; rcx.fillRect(0,0,256,512);
+      for(let k=0;k<4;k++){
+        const y=70+k*115; rcx.fillStyle=k%2?'#38f2ff':'#ffe033';
+        rcx.beginPath(); rcx.moveTo(22,y+60); rcx.lineTo(128,y); rcx.lineTo(234,y+60); rcx.lineTo(234,y+96); rcx.lineTo(128,y+36); rcx.lineTo(22,y+96); rcx.closePath(); rcx.fill();
+      }
+      const rrChevMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rrChevCv),side:THREE.DoubleSide});
+      const rrCapMat=new THREE.MeshBasicMaterial({color:0xffe033});
+      rrJumpZones.forEach(jz=>{
+        const iTake=jz.iTake, iLand=jz.iLand;
+        [[iTake,true],[iLand,false]].forEach(([idx,isTake])=>{
+          const st=stations[idx];
+          const lg=new THREE.Group();
+          const bar=new THREE.Mesh(new THREE.BoxGeometry(12.2,.9,.9),rrCapMat);
+          bar.position.set(0,-.35,0); lg.add(bar);
+          [-6.1,6.1].forEach(sx=>{
+            const gem=new THREE.Mesh(new THREE.OctahedronGeometry(1.1,0),new THREE.MeshBasicMaterial({color:isTake?0x38f2ff:0xff59d6}));
+            gem.position.set(sx,1.6,0); gem.userData.cosmicSpin=2.6; lg.add(gem);
+          });
+          lg.position.copy(st.p); lg.quaternion.setFromRotationMatrix(basisM.makeBasis(st.right,st.up,st.tan));
+          root.add(lg);
+          if(isTake){
+            const stP=stations[Math.max(0,idx-3)];
+            const pad=new THREE.Mesh(new THREE.PlaneGeometry(9.8,14),rrChevMat); pad.rotation.x=-Math.PI/2;
+            const pg=new THREE.Group(); pg.add(pad);
+            pg.position.copy(stP.p).addScaledVector(stP.up,.2);
+            pg.quaternion.setFromRotationMatrix(basisM.makeBasis(stP.right,stP.up,stP.tan));
+            root.add(pg);
+          }
+        });
+      });
 
       // 3. 1,400+ Multi-Color 3D Cosmic Stars
       const starN=this.mobileGPU?800:1450, sPos=new Float32Array(starN*3), sCol=new Float32Array(starN*3);
@@ -2387,8 +2462,8 @@
       addPlanet(465,98,-125,34,'neptune',0x0a5368,0xb8f6ff,.24);
       addPlanet(-235,84,-290,28,'mars',0x6e1022,null,-.22);
 
-      // 5. 10 Giant Glowing Neon Star-Gate Arches along the Rainbow Track
-      [0.0, 0.10, 0.21, 0.33, 0.44, 0.57, 0.68, 0.78, 0.88, 0.95].forEach((frac, idx)=>{
+      // 5. 10 Giant Glowing Neon Star-Gate Arches along the Rainbow Track (cleanly framing jumps & loop!)
+      [0.0, 0.09, 0.155, 0.325, 0.43, 0.57, 0.68, 0.71, 0.875, 0.945].forEach((frac, idx)=>{
         const p=centerRoute.getPointAt(frac), tan=centerRoute.getTangentAt(frac), up=centerRoute.getUpAt(frac);
         const right=new THREE.Vector3().crossVectors(up,tan).normalize();
         const ag=new THREE.Group();
@@ -2420,9 +2495,42 @@
         root.add(cg);
       }
 
+      const worldUp=new THREE.Vector3(0,1,0);
+      const ptArr=v=>[Number(v.x.toFixed(2)),Number(v.y.toFixed(2)),Number(v.z.toFixed(2))];
+      const rrFrame=(idx,sideSign)=>{
+        const t=stations[idx].tan, fwd=new THREE.Vector3(t.x,0,t.z);
+        if(fwd.lengthSq()<1e-4)fwd.set(0,0,1);else fwd.normalize();
+        const side=new THREE.Vector3().crossVectors(worldUp,fwd).normalize().multiplyScalar(sideSign);
+        return {p:stations[idx].p,fwd,side};
+      };
+      const makeRRJumps=(lanePts,sideSign)=>{
+        const lr=new PolylineRoute(lanePts,[[.48,.68]]);
+        const lf=idx=>Number((lr.lengths[Math.min(idx,lr.lengths.length-1)]/lr.length).toFixed(4));
+        return rrJumpZones.map(jz=>{
+          const iMid=Math.round((jz.iTake+jz.iLand)*.5);
+          const fTake=rrFrame(jz.iTake,sideSign), fMid=rrFrame(iMid,sideSign), fLand=rrFrame(jz.iLand,sideSign), fExit=rrFrame(jz.iAuto1,sideSign);
+          const autoStart=lf(jz.iAuto0), airStart=lf(jz.iTake), airEnd=lf(jz.iLand), autoEnd=lf(jz.iAuto1);
+          return {
+            id:jz.id, autoStart, autoEnd, airStart, airEnd, sparkStart:airEnd,
+            trickWindows:[[Number((airStart+.002).toFixed(4)),Number((airEnd-.006).toFixed(4))]],
+            timeScale:jz.timeScale, airLen:Number(((airEnd-airStart)*lr.length).toFixed(1)),
+            camSegments:[
+              {start:airStart,end:airEnd,dolly:[
+                ptArr(fTake.p.clone().addScaledVector(fTake.side,21).addScaledVector(fTake.fwd,-6).addScaledVector(worldUp,6.5)),
+                ptArr(fMid.p.clone().addScaledVector(fMid.side,26).addScaledVector(worldUp,7.0)),
+                ptArr(fLand.p.clone().addScaledVector(fLand.side,21).addScaledVector(fLand.fwd,7).addScaledVector(worldUp,6.5))
+              ]},
+              {start:airEnd,end:autoEnd,dolly:[
+                ptArr(fLand.p.clone().addScaledVector(fLand.side,17).addScaledVector(fLand.fwd,4).addScaledVector(worldUp,6.5)),
+                ptArr(fExit.p.clone().addScaledVector(fExit.side,12).addScaledVector(fExit.fwd,-4).addScaledVector(worldUp,6.5))
+              ]}
+            ]
+          };
+        });
+      };
       const bar=$('#gameLoading .original-loading-bar i');
       if(bar){bar.style.animation='none';bar.style.width='100%';}
-      return { root, manifest:{ lane1, lane2, loopRanges1:[[.48,.68]], loopRanges2:[[.48,.68]], speedScale:2.35 }, skybox:this.makeCosmicSkyTexture() };
+      return { root, manifest:{ lane1, lane2, loopRanges1:[[.48,.68]], loopRanges2:[[.48,.68]], unityJumps1:makeRRJumps(lane1,-1), unityJumps2:makeRRJumps(lane2,1), speedScale:2.35 }, skybox:this.makeCosmicSkyTexture() };
     }
     loadTrackPrototype(c) {
       if(this.trackCache.has(c.id))return this.trackCache.get(c.id);
@@ -2454,6 +2562,20 @@
         // fallback length with the recovered Unity route length, which removes the
         // half-speed feeling caused by normalising every course to 720 units.
         const exactTarget=(this.curves.p1.getLength()+this.curves.p2.getLength())*.5;
+        // Keep smashable wooden/rock obstacles off open-air jump chasms & 360° vertical loops across all 10 tracks!
+        const safeObsFrac=f=>{
+          let cur=f;
+          const jzs=this.curves.p1.jumpZones||[], lzs=this.curves.p1.loopZones||[];
+          for(let guard=0;guard<4;guard++){
+            const hitJ=jzs.find(z=>cur>=z.rampStart-.015&&cur<=z.rampEnd+.015);
+            if(hitJ){ cur=Math.min(.95,hitJ.rampEnd+.024); continue; }
+            const hitL=lzs.find(z=>cur>=z.start-.012&&cur<=z.end+.012);
+            if(hitL){ cur=Math.min(.95,hitL.end+.022); continue; }
+            break;
+          }
+          return cur;
+        };
+        race.obsFracs=race.obsFracs.map(safeObsFrac);
         race.speedScale=manifest.speedScale||1;race.lapLength=exactTarget;race.target=race.mode==='free'?Infinity:exactTarget*race.laps;race.cogMarks=race.cogFracs.map(x=>exactTarget*x);race.obsMarks=race.obsFracs.map(x=>exactTarget*x);this.syntheticObjects.forEach(o=>o.visible=false);
         this.cogMeshes.forEach((g,i)=>{const mark=race.cogMarks[i];if(mark===undefined){g.visible=false;return;}g.userData.mark=mark;const t=clamp(mark/exactTarget,0,1),p=this.curves.p1.getPointAt(t),up=this.curves.p1.getUpAt(t);g.position.copy(p).addScaledVector(up,2.2);g.userData.basePos=g.position.clone();g.userData.up=up.clone()});
         this.obstacleMeshes.forEach(o=>{const frac=race.obsFracs[o.idx],curve=this.curves[o.who];if(!curve||frac===undefined)return;const p=curve.getPointAt(frac),tan=curve.getTangentAt(frac),up=curve.getUpAt(frac),right=new THREE.Vector3().crossVectors(up,tan).normalize();o.group.position.copy(p).addScaledVector(up,.22);o.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,tan))});

@@ -142,6 +142,30 @@
     });
   }
 
+  let chevronTexCache = null;
+  function makeChevronRampTex() {
+    if (chevronTexCache) return chevronTexCache;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512;
+    const cx = cv.getContext('2d');
+    const bg = cx.createLinearGradient(0, 0, 0, 512);
+    bg.addColorStop(0, '#ff4d00'); bg.addColorStop(0.5, '#ff8800'); bg.addColorStop(1, '#e63900');
+    cx.fillStyle = bg; cx.fillRect(0, 0, 256, 512);
+    // Bold bright-yellow animated-style >>> launch chevrons pointing forward (+Z / top)
+    cx.fillStyle = '#fff04d';
+    for (let k = 0; k < 4; k++) {
+      const y = 70 + k * 115;
+      cx.beginPath();
+      cx.moveTo(22, y + 60); cx.lineTo(128, y); cx.lineTo(234, y + 60);
+      cx.lineTo(234, y + 96); cx.lineTo(128, y + 36); cx.lineTo(22, y + 96);
+      cx.closePath(); cx.fill();
+    }
+    cx.fillStyle = '#ffffff';
+    cx.fillRect(0, 0, 14, 512); cx.fillRect(242, 0, 14, 512);
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
+    chevronTexCache = tx;
+    return tx;
+  }
+
   function makeCheckeredBanner(bgHex = '#172936') {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
     const cx = cv.getContext('2d');
@@ -158,9 +182,11 @@
   }
 
   /* Build twin-rail bed, side embankment hull, 4 steel rails, instanced sleepers,
-     automatic bridge piers whenever the track rises above ground/water, and finish arch */
-  function buildRailwayRibbon(root, stations, N, cfg, mobileGPU) {
+     automatic bridge piers, open-air jump chasms with chevron launch pads, and finish arch */
+  function buildRailwayRibbon(root, stations, N, cfg, mobileGPU, jumpZones = []) {
     const halfW = 5.6;
+    const inGapSeg = i => jumpZones.some(j => i >= j.iTake && i < j.iLand);
+    const inGapPt = f => { const idx = f * N; return jumpZones.some(j => idx > j.iTake + 0.5 && idx < j.iLand - 0.5); };
     const deckPos = [], deckUv = [], deckIdx = [];
     const hullPos = [], hullIdx = [];
     for (let i = 0; i <= N; i++) {
@@ -172,7 +198,7 @@
       deckPos.push(tl.x, tl.y, tl.z, tr.x, tr.y, tr.z);
       deckUv.push(0, t, 1, t);
       hullPos.push(tl.x, tl.y, tl.z, bl.x, bl.y, bl.z, br.x, br.y, br.z, tr.x, tr.y, tr.z);
-      if (i < N) {
+      if (i < N && !inGapSeg(i)) {
         const a = i * 2; deckIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
         const h = i * 4;
         hullIdx.push(h, h + 1, h + 4, h + 1, h + 5, h + 4, h + 1, h + 2, h + 5, h + 2, h + 6, h + 5, h + 2, h + 3, h + 6, h + 3, h + 7, h + 6);
@@ -192,7 +218,7 @@
     hullGeo.setIndex(hullIdx); hullGeo.computeVertexNormals();
     root.add(new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: cfg.hullColor, roughness: 0.82, side: THREE.DoubleSide })));
 
-    // 4 gleaming steel rails
+    // 4 gleaming steel rails (cleanly broken across open-air jump chasms!)
     const railMat = new THREE.MeshStandardMaterial({ color: 0xe6eef4, metalness: 0.78, roughness: 0.22, side: THREE.DoubleSide });
     [-3.52, -1.68, 1.68, 3.52].forEach(off => {
       const rPos = [], rIdx = [];
@@ -201,7 +227,7 @@
         const c = p.clone().addScaledVector(right, off).addScaledVector(up, 0.16);
         const l = c.clone().addScaledVector(right, -0.11), r = c.clone().addScaledVector(right, 0.11);
         rPos.push(l.x, l.y, l.z, r.x, r.y, r.z);
-        if (i < N) { const a = i * 2; rIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        if (i < N && !inGapSeg(i)) { const a = i * 2; rIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
       }
       const rg = new THREE.BufferGeometry();
       rg.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
@@ -209,25 +235,32 @@
       root.add(new THREE.Mesh(rg, railMat));
     });
 
-    // Instanced wooden/stone railway sleepers
-    const sleeperCount = mobileGPU ? 150 : 230;
-    const sleepers = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(9.6, 0.14, 0.42),
-      new THREE.MeshStandardMaterial({ color: cfg.sleeperColor || 0x5c3a21, roughness: 0.9 }),
-      sleeperCount
-    );
-    const instM = new THREE.Matrix4();
-    for (let i = 0; i < sleeperCount; i++) {
-      const st = stations[Math.floor((i / sleeperCount) * N)];
-      instM.makeBasis(st.right, st.up, st.tan).setPosition(st.p.clone().addScaledVector(st.up, 0.06));
-      sleepers.setMatrixAt(i, instM);
+    // Instanced wooden/stone railway sleepers (excluding airborne jump gaps)
+    const sleeperTarget = mobileGPU ? 150 : 230;
+    const sleeperSts = [];
+    for (let i = 0; i < sleeperTarget; i++) {
+      const f = i / sleeperTarget;
+      if (!inGapPt(f)) sleeperSts.push(stations[Math.floor(f * N)]);
     }
-    root.add(sleepers);
+    if (sleeperSts.length) {
+      const sleepers = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(9.6, 0.14, 0.42),
+        new THREE.MeshStandardMaterial({ color: cfg.sleeperColor || 0x5c3a21, roughness: 0.9 }),
+        sleeperSts.length
+      );
+      const instM = new THREE.Matrix4();
+      sleeperSts.forEach((st, idx) => {
+        instM.makeBasis(st.right, st.up, st.tan).setPosition(st.p.clone().addScaledVector(st.up, 0.06));
+        sleepers.setMatrixAt(idx, instM);
+      });
+      root.add(sleepers);
+    }
 
-    // Automatic Bridge Piers whenever track rises above baseFloorY + 4
+    // Automatic Bridge Piers whenever track rises above baseFloorY + 4 (excluding airborne jump gaps!)
     const pierStep = mobileGPU ? 10 : 7;
     const pierPts = [];
     for (let i = 0; i < N; i += pierStep) {
+      if (inGapPt(i / N)) continue;
       const st = stations[i];
       if (st.p.y > cfg.baseFloorY + 4.5) pierPts.push(st);
     }
@@ -253,10 +286,11 @@
       root.add(piers);
     }
 
-    // Trackside Low Safety Railings on high sections (elevated bridges)
+    // Trackside Low Safety Railings on high sections (excluding airborne jump gaps!)
     const guardStep = mobileGPU ? 8 : 5;
     const guardPts = [];
     for (let i = 0; i < N; i += guardStep) {
+      if (inGapPt(i / N)) continue;
       const st = stations[i];
       if (st.p.y > cfg.baseFloorY + 7.5) guardPts.push(st);
     }
@@ -273,6 +307,54 @@
         });
       });
       root.add(posts);
+    }
+
+    // 3D Trestle Jump Ramp Abutments, End-Caps, Beacon Lights & Glowing >>> Chevron Launch Pads!
+    if (jumpZones.length) {
+      const capMat = new THREE.MeshStandardMaterial({ color: cfg.guardColor || 0xd63829, roughness: 0.48, metalness: 0.2 });
+      const timberMat = new THREE.MeshStandardMaterial({ color: cfg.pierColor || 0x8c5530, map: cfg.pierTex || null, roughness: 0.85 });
+      const chevMat = new THREE.MeshBasicMaterial({ map: makeChevronRampTex(), side: THREE.DoubleSide });
+      const glowGold = new THREE.MeshBasicMaterial({ color: 0xffe033 });
+      const basis = new THREE.Matrix4();
+      jumpZones.forEach(jz => {
+        const iTake = jz.iTake ?? Math.max(1, Math.min(N - 1, Math.round(jz.airStart * N)));
+        const iLand = jz.iLand ?? Math.max(1, Math.min(N - 1, Math.round(jz.airEnd * N)));
+        [[iTake, true], [iLand, false]].forEach(([idx, isTakeoff]) => {
+          const st = stations[idx];
+          // End-cap bumper sealing the cut embankment lip
+          const cap = new THREE.Group();
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.85, 1.1), capMat);
+          beam.position.set(0, -0.78, 0); cap.add(beam);
+          [-5.8, 5.8].forEach(sx => {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 2.5, 8), capMat);
+            post.position.set(sx, 1.1, 0); cap.add(post);
+            const orb = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), glowGold);
+            orb.position.set(sx, 2.5, 0); cap.add(orb);
+          });
+          cap.position.copy(st.p);
+          cap.quaternion.setFromRotationMatrix(basis.makeBasis(st.right, st.up, st.tan));
+          root.add(cap);
+          // Sturdy vertical abutment support columns grounding the ramp lip!
+          const topY = st.p.y - 1.2, botY = cfg.baseFloorY - 4.0, h = Math.max(2, topY - botY);
+          const yaw = Math.atan2(st.tan.x, st.tan.z);
+          [-4.2, 4.2].forEach(sx => {
+            const wp = st.p.clone().addScaledVector(st.right, sx);
+            const col = new THREE.Mesh(new THREE.BoxGeometry(3.1, h, 3.1), timberMat);
+            col.position.set(wp.x, botY + h * 0.5, wp.z); col.rotation.y = yaw;
+            root.add(col);
+          });
+          // Glowing >>> Chevron Launch Booster Pad flush on the launch ramp!
+          if (isTakeoff) {
+            const stPad = stations[Math.max(0, idx - 3)];
+            const pad = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 13.5), chevMat);
+            pad.rotation.x = -Math.PI / 2;
+            const pg = new THREE.Group(); pg.add(pad);
+            pg.position.copy(stPad.p).addScaledVector(stPad.up, 0.21);
+            pg.quaternion.setFromRotationMatrix(basis.makeBasis(stPad.right, stPad.up, stPad.tan));
+            root.add(pg);
+          }
+        });
+      });
     }
 
     // Checkered Start / Finish Portal at station 0
@@ -637,12 +719,43 @@
     return g;
   }
 
-  /* Shared spline builder returning { root, stations, centerRoute, lane1, lane2 } */
-  function buildBaseCourse(ctrlArr, N, PolylineRoute) {
+  /* Shared spline builder with sculpted open-air Sky Jumps & Cinemachine Dolly Camera tracks! */
+  function buildBaseCourse(ctrlArr, N, PolylineRoute, jumpSpecs = []) {
     const ctrl = ctrlArr.map(p => new THREE.Vector3(p[0] * 1.12, p[1], p[2] * 1.12));
     const curve = new THREE.CatmullRomCurve3(ctrl, true, 'centripetal', 0.5);
     const spaced = curve.getSpacedPoints(N);
+    // Sculpt smooth C1 raised-cosine parabolic jump arches onto the spline!
+    jumpSpecs.forEach(js => {
+      const h = js.height || 24;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        if (u > js.autoStart && u < js.autoEnd) {
+          const s = (u - js.autoStart) / (js.autoEnd - js.autoStart);
+          spaced[i].y += h * 0.5 * (1 - Math.cos(Math.PI * 2 * s));
+        }
+      }
+    });
     const centerRoute = new PolylineRoute(spaced.map(p => [p.x, p.y, p.z]), []);
+    const idxToArc = u => {
+      const s = clamp(u, 0, 1) * N, i0 = Math.min(N - 1, Math.floor(s)), f = s - i0;
+      const l0 = centerRoute.lengths[Math.min(i0, centerRoute.lengths.length - 1)];
+      const l1 = centerRoute.lengths[Math.min(i0 + 1, centerRoute.lengths.length - 1)];
+      return (l0 + (l1 - l0) * f) / centerRoute.length;
+    };
+    const jumpZones = jumpSpecs.map(js => {
+      const iAuto0 = Math.max(1, Math.min(N - 4, Math.round(idxToArc(js.autoStart) * N)));
+      const iTake  = Math.max(iAuto0 + 1, Math.min(N - 3, Math.round(idxToArc(js.airStart) * N)));
+      const iLand  = Math.max(iTake + 2,  Math.min(N - 2, Math.round(idxToArc(js.airEnd) * N)));
+      const iAuto1 = Math.max(iLand + 1,  Math.min(N - 1, Math.round(idxToArc(js.autoEnd) * N)));
+      return {
+        id: js.id, iAuto0, iTake, iLand, iAuto1,
+        autoStart: Number((iAuto0 / N).toFixed(4)),
+        airStart:  Number((iTake / N).toFixed(4)),
+        airEnd:    Number((iLand / N).toFixed(4)),
+        autoEnd:   Number((iAuto1 / N).toFixed(4)),
+        timeScale: js.timeScale || 0.35
+      };
+    });
     const lane1 = [], lane2 = [], stations = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N, p = centerRoute.getPointAt(t), tan = centerRoute.getTangentAt(t), up = centerRoute.getUpAt(t);
@@ -651,7 +764,53 @@
       const p1 = p.clone().addScaledVector(right, -2.6), p2 = p.clone().addScaledVector(right, 2.6);
       lane1.push([p1.x, p1.y, p1.z]); lane2.push([p2.x, p2.y, p2.z]);
     }
-    return { root: new THREE.Group(), stations, centerRoute, lane1, lane2 };
+    // Build open-sky Cinemachine Dolly Camera tracks for both lanes (exact per-lane arc fractions + local curve framing!)
+    const worldUp = new THREE.Vector3(0, 1, 0);
+    const ptArr = v => [Number(v.x.toFixed(2)), Number(v.y.toFixed(2)), Number(v.z.toFixed(2))];
+    const localFrame = (idx, sideSign) => {
+      const t = stations[idx].tan;
+      const fwd = new THREE.Vector3(t.x, 0, t.z);
+      if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, 1); else fwd.normalize();
+      const side = new THREE.Vector3().crossVectors(worldUp, fwd).normalize().multiplyScalar(sideSign);
+      return { p: stations[idx].p, fwd, side };
+    };
+    const makeUnityJumps = (lanePts, sideSign) => {
+      const laneRoute = new PolylineRoute(lanePts, []);
+      const laneFrac = idx => Number((laneRoute.lengths[Math.min(idx, laneRoute.lengths.length - 1)] / laneRoute.length).toFixed(4));
+      return jumpZones.map(jz => {
+        const iMid = Math.round((jz.iTake + jz.iLand) * 0.5);
+        const fTake = localFrame(jz.iTake, sideSign);
+        const fMid  = localFrame(iMid, sideSign);
+        const fLand = localFrame(jz.iLand, sideSign);
+        const fExit = localFrame(jz.iAuto1, sideSign);
+        const autoStart = laneFrac(jz.iAuto0), airStart = laneFrac(jz.iTake);
+        const airEnd = laneFrac(jz.iLand), autoEnd = laneFrac(jz.iAuto1);
+        const jumpDolly = [
+          ptArr(fTake.p.clone().addScaledVector(fTake.side, 21).addScaledVector(fTake.fwd, -6).addScaledVector(worldUp, 6.4)),
+          ptArr(fMid.p.clone().addScaledVector(fMid.side, 25).addScaledVector(worldUp, 6.8)),
+          ptArr(fLand.p.clone().addScaledVector(fLand.side, 21).addScaledVector(fLand.fwd, 7).addScaledVector(worldUp, 6.4))
+        ];
+        const landDolly = [
+          ptArr(fLand.p.clone().addScaledVector(fLand.side, 17).addScaledVector(fLand.fwd, 4).addScaledVector(worldUp, 6.5)),
+          ptArr(fExit.p.clone().addScaledVector(fExit.side, 12).addScaledVector(fExit.fwd, -4).addScaledVector(worldUp, 6.5))
+        ];
+        return {
+          id: jz.id,
+          autoStart, autoEnd, airStart, airEnd, sparkStart: airEnd,
+          trickWindows: [[Number((airStart + 0.002).toFixed(4)), Number((airEnd - 0.006).toFixed(4))]],
+          timeScale: jz.timeScale,
+          airLen: Number(((airEnd - airStart) * laneRoute.length).toFixed(1)),
+          camSegments: [
+            { start: airStart, end: airEnd,  dolly: jumpDolly },
+            { start: airEnd,   end: autoEnd, dolly: landDolly }
+          ]
+        };
+      });
+    };
+    return {
+      root: new THREE.Group(), stations, centerRoute, lane1, lane2, jumpZones,
+      unityJumps1: makeUnityJumps(lane1, -1), unityJumps2: makeUnityJumps(lane2, 1)
+    };
   }
 
   /* ============================================================================
@@ -667,7 +826,10 @@
       [-68, 24, -158], [-82, 10, -86], [-26, 4, -54]
     ];
     const N = 500;
-    const { root, stations, centerRoute, lane1, lane2 } = buildBaseCourse(ctrlClean, N, PolylineRoute);
+    const { root, stations, centerRoute, lane1, lane2, jumpZones, unityJumps1, unityJumps2 } = buildBaseCourse(ctrlClean, N, PolylineRoute, [
+      { id: 'th_jump1', autoStart: 0.33, airStart: 0.354, airEnd: 0.396, autoEnd: 0.42, height: 23, timeScale: 0.35 },
+      { id: 'th_jump2', autoStart: 0.55, airStart: 0.574, airEnd: 0.616, autoEnd: 0.64, height: 24, timeScale: 0.35 }
+    ]);
     const rnd = seeded('thomas-hd');
     const stoneTex = makeStoneTex('sodor_brick', '#b5563b', '#7d3a27', '#cc6b4b');
 
@@ -676,7 +838,7 @@
       hullColor: 0x5c4738, sleeperColor: 0x54361f,
       baseFloorY: -1.5, pierColor: 0xb5563b, pierTex: stoneTex, pierW: 2.8, pierD: 2.8,
       guardColor: 0xc93b2b, archColor: 0x1680d4, bannerDark: '#123a63'
-    }, view.mobileGPU);
+    }, view.mobileGPU, jumpZones);
 
     // Sculpted lush emerald countryside with a river channel running through x ≈ 115..165
     const thomasY = addSculptedTerrain(root, stations, {
@@ -719,7 +881,7 @@
     addClouds(root, rnd, view.mobileGPU ? 12 : 20, 88, 138, 0xffffff, 680);
 
     const sky = makeSkyTex('thomas', [[0, '#2b95e8'], [0.48, '#7ad0f8'], [0.78, '#d4f2ff'], [1, '#e8f7e6']], [780, 105, 175], ['#fffbe0', 'rgba(255,244,170,0.45)'], 'rgba(255,255,255,0.72)');
-    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], speedScale: 2.25 }, skybox: sky };
+    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], unityJumps1, unityJumps2, speedScale: 2.25 }, skybox: sky };
   }
 
   function buildPercy(view, PolylineRoute) {
@@ -731,7 +893,10 @@
       [-65, 30, -148], [-80, 14, -84], [-28, 8, -54]
     ];
     const N = 500;
-    const { root, stations, centerRoute, lane1, lane2 } = buildBaseCourse(ctrlClean, N, PolylineRoute);
+    const { root, stations, centerRoute, lane1, lane2, jumpZones, unityJumps1, unityJumps2 } = buildBaseCourse(ctrlClean, N, PolylineRoute, [
+      { id: 'pc_jump1', autoStart: 0.34, airStart: 0.364, airEnd: 0.406, autoEnd: 0.43, height: 24, timeScale: 0.35 },
+      { id: 'pc_jump2', autoStart: 0.66, airStart: 0.684, airEnd: 0.726, autoEnd: 0.75, height: 25, timeScale: 0.34 }
+    ]);
     const rnd = seeded('percy-hd');
     const concTex = makeStoneTex('bridge_conc', '#cfd8e0', '#96a5b3', '#e2e9ef');
 
@@ -740,7 +905,7 @@
       hullColor: 0x3b4856, sleeperColor: 0x4b3524,
       baseFloorY: -4.0, pierColor: 0xcfd8e0, pierTex: concTex, pierW: 3.2, pierD: 3.2,
       guardColor: 0xe63946, archColor: 0x28a745, bannerDark: '#0f3d21'
-    }, view.mobileGPU);
+    }, view.mobileGPU, jumpZones);
 
     // Sparkling turquoise ocean bay spanning the entire horizon
     const ocean = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), makeWaterMaterial(view.rainbowTimeUniform, 0x0b5ea8, 0x22b5e6, 0xf0fdff));
@@ -779,7 +944,7 @@
     addClouds(root, rnd, view.mobileGPU ? 14 : 22, 92, 145, 0xffffff, 720);
 
     const sky = makeSkyTex('percy', [[0, '#187de0'], [0.46, '#58c0fa'], [0.76, '#c4eeff'], [1, '#e8f9ff']], [250, 115, 185], ['#fffde8', 'rgba(255,246,185,0.45)'], 'rgba(255,255,255,0.78)');
-    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], speedScale: 2.25 }, skybox: sky };
+    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], unityJumps1, unityJumps2, speedScale: 2.25 }, skybox: sky };
   }
 
   function buildJames(view, PolylineRoute) {
@@ -791,7 +956,10 @@
       [-72, 22, -138], [-82, 10, -78], [-26, 5, -50]
     ];
     const N = 500;
-    const { root, stations, centerRoute, lane1, lane2 } = buildBaseCourse(ctrlClean, N, PolylineRoute);
+    const { root, stations, centerRoute, lane1, lane2, jumpZones, unityJumps1, unityJumps2 } = buildBaseCourse(ctrlClean, N, PolylineRoute, [
+      { id: 'jm_jump1', autoStart: 0.44, airStart: 0.464, airEnd: 0.506, autoEnd: 0.53, height: 24, timeScale: 0.35 },
+      { id: 'jm_jump2', autoStart: 0.68, airStart: 0.704, airEnd: 0.746, autoEnd: 0.77, height: 24, timeScale: 0.35 }
+    ]);
     const rnd = seeded('james-hd');
     const brickTex = makeStoneTex('dock_brick', '#9c4330', '#5e291d', '#b8543d');
     const dockTex = makeStoneTex('dock_stone', '#7b8085', '#55595e', '#92979d');
@@ -801,7 +969,7 @@
       hullColor: 0x454952, sleeperColor: 0x4a321f,
       baseFloorY: -2.0, pierColor: 0x7b8085, pierTex: dockTex, pierW: 3.0, pierD: 3.0,
       guardColor: 0xf4a261, archColor: 0xe63946, bannerDark: '#2b1824'
-    }, view.mobileGPU);
+    }, view.mobileGPU, jumpZones);
 
     // Golden sunset harbor water
     const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), makeWaterMaterial(view.rainbowTimeUniform, 0x1e3f6e, 0xd97d48, 0xffe8a3));
@@ -866,7 +1034,7 @@
 
     addClouds(root, rnd, view.mobileGPU ? 12 : 18, 92, 145, 0xffd1b3, 720);
     const sky = makeSkyTex('james', [[0, '#2c255e'], [0.35, '#8a3e6b'], [0.64, '#eb6b48'], [0.85, '#ffbe5c'], [1, '#ffe49e']], [720, 295, 220], ['#fff7cc', 'rgba(255,165,70,0.52)'], 'rgba(255,195,150,0.55)', 90);
-    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], speedScale: 2.25 }, skybox: sky };
+    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], unityJumps1, unityJumps2, speedScale: 2.25 }, skybox: sky };
   }
 
   function buildEmily(view, PolylineRoute) {
@@ -878,7 +1046,10 @@
       [-74, 34, -142], [-84, 14, -80], [-28, 8, -52]
     ];
     const N = 510;
-    const { root, stations, centerRoute, lane1, lane2 } = buildBaseCourse(ctrlClean, N, PolylineRoute);
+    const { root, stations, centerRoute, lane1, lane2, jumpZones, unityJumps1, unityJumps2 } = buildBaseCourse(ctrlClean, N, PolylineRoute, [
+      { id: 'em_jump1', autoStart: 0.21, airStart: 0.234, airEnd: 0.276, autoEnd: 0.30, height: 25, timeScale: 0.34 },
+      { id: 'em_jump2', autoStart: 0.64, airStart: 0.664, airEnd: 0.706, autoEnd: 0.73, height: 25, timeScale: 0.34 }
+    ]);
     const rnd = seeded('emily-hd');
     const sandTex = makeSandstoneTex();
 
@@ -887,7 +1058,7 @@
       hullColor: 0x6e3a24, sleeperColor: 0x5c341d,
       baseFloorY: -3.0, pierColor: 0x7c4828, pierW: 2.4, pierD: 2.4,
       guardColor: 0xd97706, archColor: 0x9b30c4, bannerDark: '#2b1140'
-    }, view.mobileGPU);
+    }, view.mobileGPU, jumpZones);
 
     // Sculpted terracotta desert floor & red canyon rims
     const emilyY = addSculptedTerrain(root, stations, {
@@ -942,7 +1113,7 @@
     addClouds(root, rnd, view.mobileGPU ? 10 : 16, 102, 152, 0xf2b5d4, 720);
 
     const sky = makeSkyTex('emily', [[0, '#14123b'], [0.32, '#4a246b'], [0.62, '#c84b52'], [0.84, '#f59a4c'], [1, '#ffd98c']], [290, 265, 210], ['#fff5c4', 'rgba(255,145,70,0.48)'], 'rgba(245,175,180,0.48)', 220);
-    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], speedScale: 2.25 }, skybox: sky };
+    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], unityJumps1, unityJumps2, speedScale: 2.25 }, skybox: sky };
   }
 
   function buildToby(view, PolylineRoute) {
@@ -954,7 +1125,10 @@
       [-76, 32, -144], [-84, 12, -82], [-28, 6, -52]
     ];
     const N = 510;
-    const { root, stations, centerRoute, lane1, lane2 } = buildBaseCourse(ctrlClean, N, PolylineRoute);
+    const { root, stations, centerRoute, lane1, lane2, jumpZones, unityJumps1, unityJumps2 } = buildBaseCourse(ctrlClean, N, PolylineRoute, [
+      { id: 'tb_jump1', autoStart: 0.22, airStart: 0.244, airEnd: 0.286, autoEnd: 0.31, height: 24, timeScale: 0.35 },
+      { id: 'tb_jump2', autoStart: 0.64, airStart: 0.664, airEnd: 0.706, autoEnd: 0.73, height: 25, timeScale: 0.34 }
+    ]);
     const rnd = seeded('toby-hd');
     const stoneTex = makeStoneTex('castle_wall', '#cfc6b8', '#8c8376', '#e3dcd0');
 
@@ -963,7 +1137,7 @@
       hullColor: 0x5c554d, sleeperColor: 0x543822,
       baseFloorY: -2.0, pierColor: 0xcfc6b8, pierTex: stoneTex, pierW: 3.0, pierD: 3.0,
       guardColor: 0x1e5bd8, archColor: 0xd99116, bannerDark: '#1b2845'
-    }, view.mobileGPU);
+    }, view.mobileGPU, jumpZones);
 
     // Sculpted emerald highland hills with circular moat around the central storybook castle!
     const tobyY = addSculptedTerrain(root, stations, {
@@ -1010,7 +1184,7 @@
     addClouds(root, rnd, view.mobileGPU ? 12 : 20, 96, 148, 0xffffff, 700);
 
     const sky = makeSkyTex('toby', [[0, '#2279db'], [0.45, '#68b9f7'], [0.76, '#cdeeff'], [1, '#f4f0dc']], [820, 110, 180], ['#fffbe0', 'rgba(255,238,160,0.45)'], 'rgba(255,255,255,0.75)');
-    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], speedScale: 2.25 }, skybox: sky };
+    return { root, manifest: { lane1, lane2, loopRanges1: [], loopRanges2: [], unityJumps1, unityJumps2, speedScale: 2.25 }, skybox: sky };
   }
 
   const BUILDERS = {
