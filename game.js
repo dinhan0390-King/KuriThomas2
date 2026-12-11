@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v20';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v21';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -86,8 +86,12 @@
       settingsEyebrow: 'PHÒNG ĐIỀU KHIỂN', settingsTitle: 'CÀI ĐẶT',
       lblMusic: '♫ NHẠC NỀN', lblSound: '🔊 ÂM THANH', lblMotion: '✨ HIỆU ỨNG & RUNG',
       lblFastStart: '⚡ VÀO THẲNG MENU', lblLang: '🌐 NGÔN NGỮ', langBtn: '🇻🇳 Tiếng Việt',
-      lblRaceSpeed: '🚂 TỐC ĐỘ ĐUA', speedSlow: '🐢 CHẬM', speedMedium: '🚂 VỪA', speedFast: '⚡ NHANH',
-      speedPinReq: '🔒 Nhập mã PIN phụ huynh (4 số) bên dưới để đổi tốc độ đua nhé!',
+      lblRaceSpeedLocked: '🔒 🚂 TỐC ĐỘ ĐUA',
+      lblRaceSpeed: '🚂 TỐC ĐỘ ĐUA (0.25 – 1.20)',
+      speedInputPh: 'VD: 0.44, 0.68',
+      saveRaceSpeedBtn: '💾 LƯU',
+      speedPinReq: '🔒 Nhập mã PIN phụ huynh (4 số) bên dưới để chỉnh tốc độ đua nhé!',
+      speedRangeErr: 'Nhập hệ số tốc độ hợp lệ (ví dụ: 0.44, 0.68 hoặc 68%) nhé!',
       speedSavedOk: lbl => `✅ Đã đặt tốc độ đua: ${lbl}!`,
       stuntBtn: 'XOAY!', stuntJumpBadge: '🚀 BAY CAO! • BẤM 🔄 NHÀO LỘN!', stuntDoingBadge: '✨ 🌀 NHÀO LỘN 360°!', stuntLoopBadge: '🌀 VÒNG XOAY 360°!',
       stuntRollLand: '🌀 XOAY TRÒN 360°! +1 ⚙ & 🚀 BOOST!', stuntFlipLand: '🤸 LỘN NGƯỢC 360°! +1 ⚙ & 🚀 BOOST!', stuntFrontLand: '⚡ LỘN NHÀO 360°! +1 ⚙ & 🚀 BOOST!', stuntComboLand: n => `🔥 COMBO ${n}x NHÀO LỘN 360°! +${n} ⚙ & 🚀 BOOST!`,
@@ -228,8 +232,12 @@
       settingsEyebrow: 'SIGNAL BOX', settingsTitle: 'SETTINGS',
       lblMusic: '♫ MUSIC', lblSound: '🔊 SOUND', lblMotion: '✨ MOTION & HAPTICS',
       lblFastStart: '⚡ FAST START (SKIP INTRO)', lblLang: '🌐 LANGUAGE', langBtn: '🇬🇧 English',
-      lblRaceSpeed: '🚂 RACE SPEED', speedSlow: '🐢 SLOW', speedMedium: '🚂 MED', speedFast: '⚡ FAST',
-      speedPinReq: '🔒 Enter 4-digit Parent PIN below to change race speed!',
+      lblRaceSpeedLocked: '🔒 🚂 RACE SPEED',
+      lblRaceSpeed: '🚂 RACE SPEED (0.25 – 1.20)',
+      speedInputPh: 'e.g. 0.44, 0.68',
+      saveRaceSpeedBtn: '💾 SAVE',
+      speedPinReq: '🔒 Enter 4-digit Parent PIN below to adjust race speed!',
+      speedRangeErr: 'Enter a valid speed multiplier (e.g. 0.44, 0.68, or 68%).',
       speedSavedOk: lbl => `✅ Race speed set to ${lbl}!`,
       stuntBtn: 'STUNT!', stuntJumpBadge: '🚀 BIG JUMP! • TAP 🔄 TO FLIP!', stuntDoingBadge: '✨ 🌀 360° STUNT!', stuntLoopBadge: '🌀 360° VERTICAL LOOP!',
       stuntRollLand: '🌀 360° BARREL ROLL! +1 ⚙ & 🚀 BOOST!', stuntFlipLand: '🤸 360° BACKFLIP! +1 ⚙ & 🚀 BOOST!', stuntFrontLand: '⚡ 360° FRONT FLIP! +1 ⚙ & 🚀 BOOST!', stuntComboLand: n => `🔥 ${n}x 360° STUNT COMBO! +${n} ⚙ & 🚀 BOOST!`,
@@ -339,11 +347,25 @@
     pro:    { id:'pro',    minInterval:0.17, boostChance:0.24, accel:10.5 }
   };
 
-  const RACE_SPEEDS = {
-    slow:   { id:'slow',   mul:0.68, freeMul:0.44 },
-    medium: { id:'medium', mul:0.84, freeMul:0.46 },
-    fast:   { id:'fast',   mul:1.00, freeMul:0.56 }
-  };
+  const DEFAULT_SPEED_MUL = 0.68;
+  const LEGACY_SPEED_MAP = { slow: 0.68, medium: 0.84, fast: 1.00 };
+  function normalizeSpeedMul(raw) {
+    if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+    const cleaned = String(raw).trim().replace(',', '.').replace(/%/g, '').trim();
+    let num = Number(cleaned);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    if (num > 2) num = num / 100;
+    return Number(clamp(num, 0.25, 1.20).toFixed(2));
+  }
+  function formatSpeedMul(mul) {
+    const m = normalizeSpeedMul(mul) ?? DEFAULT_SPEED_MUL;
+    return `${m.toFixed(2)} (${Math.round(m * 100)}%)`;
+  }
+  function getRaceSpeedProfile() {
+    const mul = normalizeSpeedMul(save?.settings?.raceSpeedMul) ?? DEFAULT_SPEED_MUL;
+    const freeMul = Number(clamp(mul * 0.65, 0.36, 0.72).toFixed(2));
+    return { mul, freeMul };
+  }
   // Exact 4 original Go Go Thomas Unity eStuntType motions!
   const STUNT_TYPES = ['barrel_left', 'back_flip', 'barrel_right', 'front_flip'];
 
@@ -397,7 +419,7 @@
     upgrades: { start:1, steam:1, boost:1 },
     decor: { smoke:'classic', hat:'none', cargo:'none', ownedSmoke:['classic'], ownedHat:['none'], ownedCargo:['none'] },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', raceSpeed:'slow', speedPinMigrated:false, quizEnabled:true, quizMode:'both', mathMin:1, mathMax:50, mathTerms:'2' },
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', raceSpeedMul:0.68, raceSpeed:'slow', speedPinMigrated:false, quizEnabled:true, quizMode:'both', mathMin:1, mathMax:50, mathTerms:'2' },
     parentLock: { enabled:true, limit:5, lockMinutes:60, racesPlayed:0, locked:false, lockedUntil:0, pin:'1234', studyCount:0 }
   };
 
@@ -409,11 +431,13 @@
       if (!WEATHERS[mergedSettings.weather]) mergedSettings.weather = 'sunny';
       let needsSpeedMigrationPersist = false;
       if (!(saved.settings && saved.settings.speedPinMigrated)) {
+        mergedSettings.raceSpeedMul = DEFAULT_SPEED_MUL;
         mergedSettings.raceSpeed = 'slow';
         mergedSettings.speedPinMigrated = true;
         needsSpeedMigrationPersist = true;
-      } else if (!RACE_SPEEDS[mergedSettings.raceSpeed]) {
-        mergedSettings.raceSpeed = 'slow';
+      } else {
+        const parsedMul = normalizeSpeedMul(saved.settings.raceSpeedMul ?? LEGACY_SPEED_MAP[saved.settings.raceSpeed]);
+        mergedSettings.raceSpeedMul = parsedMul ?? DEFAULT_SPEED_MUL;
       }
       if (!QUIZ_MODE_ORDER.includes(mergedSettings.quizMode)) mergedSettings.quizMode = 'both';
       mergedSettings.quizEnabled = mergedSettings.quizEnabled !== false;
@@ -1010,7 +1034,6 @@
     set('#lblMusic', 'lblMusic'); set('#lblSound', 'lblSound'); set('#lblMotion', 'lblMotion');
     set('#lblFastStart', 'lblFastStart'); set('#lblQuizToggle', 'lblQuizToggle');
     set('#lblLang', 'lblLang'); set('#langToggleBtn', 'langBtn');
-    set('#speedSlow', 'speedSlow'); set('#speedMedium', 'speedMedium'); set('#speedFast', 'speedFast');
     set('#fullscreenButton', 'fullscreen'); set('#aboutCopy', 'aboutCopy');
     set('#offlineTitle', 'offlineTitle');
     set('#garageEyebrow', 'garageEyebrow'); set('#garageTitle', 'garageTitle');
@@ -1149,7 +1172,6 @@
   let breakTickInterval = 0;
   let toastTimer = 0;
   let parentAdminUnlocked = false;
-  let pendingRaceSpeed = null;
 
   function showToast(text, duration = 2800) {
     const el = $('#kuriToast'); if (!el) return;
@@ -1265,10 +1287,22 @@
     $$('#mathTermsGroup button').forEach(b => {
       b.classList.toggle('active', b.dataset.terms === mTerms);
     });
-    const curSpd = RACE_SPEEDS[save.settings.raceSpeed] ? save.settings.raceSpeed : 'slow';
-    setTxt('#lblRaceSpeed', `${parentAdminUnlocked ? '🔓' : '🔒'} ${L('lblRaceSpeed')}`);
-    $('#speedRow')?.classList.toggle('is-locked', !parentAdminUnlocked);
-    $$('#raceSpeedGroup button').forEach(b => b.classList.toggle('active', b.dataset.speed === curSpd));
+    const curMul = normalizeSpeedMul(save.settings.raceSpeedMul) ?? DEFAULT_SPEED_MUL;
+    const fmtMul = formatSpeedMul(curMul);
+    setTxt('#lblRaceSpeedLocked', L('lblRaceSpeedLocked'));
+    setTxt('#speedLockedValue', fmtMul);
+    if ($('#speedLockedRow')) $('#speedLockedRow').hidden = parentAdminUnlocked;
+    setTxt('#lblRaceSpeed', L('lblRaceSpeed'));
+    setTxt('#raceSpeedPreview', fmtMul);
+    setTxt('#saveRaceSpeedBtn', L('saveRaceSpeedBtn'));
+    const spIn = $('#raceSpeedInput');
+    if (spIn) {
+      spIn.placeholder = L('speedInputPh');
+      if (document.activeElement !== spIn) spIn.value = curMul.toFixed(2);
+    }
+    $$('#raceSpeedPresets button').forEach(b => {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.mul) - curMul) < 0.004);
+    });
     const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
   }
   function openBreakModal() {
@@ -1341,7 +1375,6 @@
   });
   function lockParentAdmin() {
     parentAdminUnlocked = false;
-    pendingRaceSpeed = null;
     const gate = $('#parentGateRow'), admin = $('#parentAdminArea');
     if (gate) gate.hidden = false;
     if (admin) admin.hidden = true;
@@ -1359,20 +1392,7 @@
       $('#parentGateRow').hidden = true;
       $('#parentAdminArea').hidden = false;
       if (msg) msg.textContent = '';
-      if (pendingRaceSpeed && RACE_SPEEDS[pendingRaceSpeed]) {
-        const sp = pendingRaceSpeed;
-        pendingRaceSpeed = null;
-        save.settings.raceSpeed = sp;
-        save.settings.speedPinMigrated = true;
-        storeSave();
-        const adminMsg = $('#parentAdminMsg');
-        const spKey = sp === 'fast' ? 'speedFast' : (sp === 'medium' ? 'speedMedium' : 'speedSlow');
-        if (adminMsg) { adminMsg.textContent = L('speedSavedOk')(L(spKey)); adminMsg.classList.add('ok'); }
-        sfx('sfx-upgrade', .82);
-      } else {
-        tapSound();
-      }
-      syncParentUI();
+      tapSound(); syncParentUI();
     } else {
       if (msg) { msg.textContent = L('pinWrong'); msg.classList.remove('ok'); }
       vibrate([30, 20, 30]);
@@ -1472,26 +1492,35 @@
   $('#soundToggle').addEventListener('change', e => { save.settings.sound=e.target.checked; storeSave(); if(e.target.checked) tapSound(); });
   $('#motionToggle').addEventListener('change', e => { save.settings.motion=e.target.checked; document.body.classList.toggle('no-motion',!e.target.checked); storeSave(); });
   $('#fastStartToggle').addEventListener('change', e => { save.settings.fastStart=e.target.checked; storeSave(); tapSound(); });
-  $('#raceSpeedGroup')?.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const sp = RACE_SPEEDS[b.dataset.speed] ? b.dataset.speed : 'slow';
-    if (!parentAdminUnlocked) {
-      if (sp === save.settings.raceSpeed) { tapSound(); return; }
-      pendingRaceSpeed = sp;
-      const msg = $('#parentVerifyMsg');
-      if (msg) { msg.textContent = L('speedPinReq'); msg.classList.remove('ok'); }
-      showToast(L('speedPinReq'), 2500);
+  $('#speedLockedRow')?.addEventListener('click', () => {
+    if (parentAdminUnlocked) return;
+    const msg = $('#parentVerifyMsg');
+    if (msg) { msg.textContent = L('speedPinReq'); msg.classList.remove('ok'); }
+    showToast(L('speedPinReq'), 2500);
+    vibrate([25, 18, 25]);
+    $('#parentVerifyInput')?.focus();
+  });
+  function applyRaceSpeedMul(rawVal) {
+    if (!parentAdminUnlocked) return;
+    const msg = $('#parentAdminMsg');
+    const parsed = normalizeSpeedMul(rawVal);
+    if (parsed === null) {
+      if (msg) { msg.textContent = L('speedRangeErr'); msg.classList.remove('ok'); }
       vibrate([25, 18, 25]);
-      const inp = $('#parentVerifyInput');
-      if (inp) { inp.focus(); }
       return;
     }
-    save.settings.raceSpeed = sp;
+    save.settings.raceSpeedMul = parsed;
     save.settings.speedPinMigrated = true;
-    storeSave(); syncSettings(); tapSound();
-    const adminMsg = $('#parentAdminMsg');
-    const spKey = sp === 'fast' ? 'speedFast' : (sp === 'medium' ? 'speedMedium' : 'speedSlow');
-    if (adminMsg) { adminMsg.textContent = L('speedSavedOk')(L(spKey)); adminMsg.classList.add('ok'); }
+    if ($('#raceSpeedInput')) $('#raceSpeedInput').value = parsed.toFixed(2);
+    storeSave(); syncParentUI();
+    if (msg) { msg.textContent = L('speedSavedOk')(formatSpeedMul(parsed)); msg.classList.add('ok'); }
+    sfx('sfx-upgrade', .82);
+  }
+  $('#saveRaceSpeedBtn')?.addEventListener('click', () => applyRaceSpeedMul($('#raceSpeedInput')?.value));
+  $('#raceSpeedInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') applyRaceSpeedMul($('#raceSpeedInput')?.value); });
+  $('#raceSpeedPresets')?.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    applyRaceSpeedMul(b.dataset.mul);
   });
   $('#quizToggle')?.addEventListener('change', e => { if (!parentAdminUnlocked) return; save.settings.quizEnabled=e.target.checked; storeSave(); tapSound(); });
   function applyMathRange(rawMin, rawMax) {
@@ -3653,14 +3682,14 @@
 
   function updateRacer(r,dt,who,realDt=dt) {
     const isFree = race.mode === 'free';
-    const speedCfg = RACE_SPEEDS[save.settings.raceSpeed] || RACE_SPEEDS.slow;
+    const speedCfg = getRaceSpeedProfile();
     const speedMul = isFree ? speedCfg.freeMul : speedCfg.mul;
     const curve = threeRace.curves?.[who];
     const curLapFrac = race.lapLength > 0 ? clamp(((r.distance % race.lapLength) + race.lapLength) % race.lapLength / race.lapLength, 0, 1) : 0;
     const jump = curve?.getJumpAt ? curve.getJumpAt(curLapFrac) : null;
     const loop = curve?.getLoopAt ? curve.getLoopAt(curLapFrac) : null;
     const steepAir = !jump && !loop && curve?.isSteepAt ? curve.isSteepAt(curLapFrac) : false;
-    const inJumpMotion = Boolean(jump && (jump.phase === 'ramp' || jump.phase === 'air' || curLapFrac <= jump.zone.rampEnd));
+    const inJumpMotion = Boolean(jump);
     const onInertia = Boolean(inJumpMotion || loop || steepAir);
 
     // Track airborne jump phase transitions, multi-trick windows (e.g. Roaring Falls MouthDrop x3!) & landing squash/sparks!
@@ -3766,7 +3795,7 @@
     }
     if(!race.running)return;
     const isFree = race.mode === 'free';
-    const speedCfg = RACE_SPEEDS[save.settings.raceSpeed] || RACE_SPEEDS.slow;
+    const speedCfg = getRaceSpeedProfile();
     let simDt = dt;
     let timeScale = 1;
     if(!isFree){
@@ -3819,7 +3848,8 @@
         const winCount = (z.trickWindows && z.trickWindows.length) || 1;
         const targetAirSec = winCount > 1 ? 4.8 : (isFree ? 2.6 : 2.75);
         const unityTS = z.timeScale || 0.35;
-        const idealScale = clamp(Math.min(unityTS, z.airLen / Math.max(rawDistPerSec * targetAirSec, 1)), 0.24, 0.48);
+        const dynamicTS = z.airLen / Math.max(rawDistPerSec * targetAirSec, 1);
+        const idealScale = clamp(speedMul < 0.78 ? dynamicTS : Math.min(unityTS, dynamicTS), 0.24, 0.95);
         const sm = x => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
         const slowEnv = sm(heroAir.j.u / 0.10) * sm((1 - heroAir.j.u) / 0.14);
         const maxSlow = winCount > 1 ? 5.8 : 3.5;

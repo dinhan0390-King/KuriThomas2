@@ -241,12 +241,12 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .wide-button{display:block;width:100%;margin:.7rem 0;background:linear-gradient(#1da9e6,#076bb2);box-shadow:0 5px 0 #064b79}.about-copy{margin:1rem 0 0;color:#557687;font:600 .72rem/1.35 Grobold,Arial,sans-serif}.pause-card{width:min(430px,82vw)}
 .settings-card{overflow-y:auto;overflow-x:hidden;padding:clamp(16px,2.8vw,28px)}.settings-card h2{margin-bottom:.35rem;font-size:clamp(1.4rem,3.6vw,2.4rem)}.settings-card .modal-close,.garage-card .modal-close{right:10px;top:10px;width:40px;height:40px;font-size:1.7rem}
 .lang-row{cursor:default}.lang-pill{padding:.32rem .8rem;border:3px solid #fff;border-radius:999px;background:linear-gradient(#1da9e6,#076bb2);box-shadow:0 3px 0 #064b79;color:#fff;font-size:clamp(.7rem,1.25vw,.9rem);font-weight:1000}
-.speed-row{cursor:default;gap:8px;flex-wrap:wrap}
-.speed-pills{display:flex;gap:5px}
-.speed-pills button{padding:.26rem .56rem;border:2px solid #9dc9df;border-radius:999px;background:#fff;color:#0e537d;font:900 clamp(.6rem,1.08vw,.78rem) Arial,sans-serif;transition:.14s;white-space:nowrap}
-.speed-pills button.active{border-color:#fff;background:linear-gradient(#1cd673,#078e4e);box-shadow:0 2px 0 #055930;color:#fff}
-.speed-row.is-locked .speed-pills button:not(.active){opacity:.68;background:#f4f7f9;border-style:dashed;color:#56768a}
-.speed-row.is-locked .speed-pills button:not(.active):before{content:"🔒 ";font-size:.86em}
+.speed-locked-btn{width:100%;border:2px dashed #e2ba6d;background:#fffaf0;cursor:pointer;text-align:left}
+.speed-locked-btn[hidden]{display:none}
+.speed-locked-badge{padding:.2rem .62rem;border-radius:999px;background:linear-gradient(#1cd673,#078e4e);border:2px solid #fff;box-shadow:0 2px 0 #055930;color:#fff;font:900 clamp(.62rem,1.1vw,.8rem) Arial,sans-serif;font-variant-numeric:tabular-nums}
+.speed-num-input{letter-spacing:.05em}
+.speed-presets{grid-template-columns:repeat(5,1fr)}
+.speed-presets button.active{border-color:#fff;background:linear-gradient(#1cd673,#078e4e);box-shadow:0 2px 0 #055930;color:#fff}
 .offline-box{margin:.65rem 0;padding:.65rem .85rem;border-radius:16px;background:#e6f3f7;border:2px solid #c5e2ec;text-align:left}
 .offline-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem;color:#084e7d;font-size:clamp(.68rem,1.2vw,.88rem)}
 .offline-head span{font:700 clamp(.6rem,1.05vw,.76rem) Arial,sans-serif;color:#2c6682}

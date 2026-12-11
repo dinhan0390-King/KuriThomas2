@@ -224,14 +224,10 @@
         </div>
         <div class="parent-box">
           <div class="parent-head"><strong id="parentTitle">🔒 PHỤ HUYNH (NGHỈ 5 TRẬN)</strong><span id="parentStatusText">0/5 trận</span></div>
-          <div class="switch-row compact speed-row is-locked" id="speedRow">
-            <span id="lblRaceSpeed">🔒 🚂 TỐC ĐỘ ĐUA</span>
-            <div class="speed-pills" id="raceSpeedGroup">
-              <button type="button" data-speed="slow" id="speedSlow">🐢 CHẬM</button>
-              <button type="button" data-speed="medium" id="speedMedium">🚂 VỪA</button>
-              <button type="button" data-speed="fast" id="speedFast">⚡ NHANH</button>
-            </div>
-          </div>
+          <button class="switch-row compact speed-locked-btn" id="speedLockedRow" type="button">
+            <span id="lblRaceSpeedLocked">🔒 🚂 TỐC ĐỘ ĐUA</span>
+            <b class="speed-locked-badge" id="speedLockedValue">0.68 (68%)</b>
+          </button>
           <div id="parentGateRow">
             <div class="pin-inline-row">
               <input id="parentVerifyInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="PIN 4 số" autocomplete="off">
@@ -240,6 +236,20 @@
             <small id="parentVerifyMsg" class="parent-msg"></small>
           </div>
           <div id="parentAdminArea" class="parent-admin" hidden>
+            <div class="math-range-box speed-range-box">
+              <div class="math-range-head"><span id="lblRaceSpeed">🚂 TỐC ĐỘ ĐUA (HỆ SỐ / %)</span><b id="raceSpeedPreview">0.68 (68%)</b></div>
+              <div class="math-range-inputs">
+                <input id="raceSpeedInput" class="pin-input math-num-input speed-num-input" type="text" inputmode="decimal" maxlength="6" value="0.68" placeholder="VD: 0.44, 0.68" aria-label="Race speed multiplier">
+                <button id="saveRaceSpeedBtn" class="lang-pill green-pill" type="button">💾 LƯU</button>
+              </div>
+              <div class="math-presets speed-presets" id="raceSpeedPresets">
+                <button type="button" data-mul="0.44">0.44</button>
+                <button type="button" data-mul="0.56">0.56</button>
+                <button type="button" data-mul="0.68">0.68</button>
+                <button type="button" data-mul="0.84">0.84</button>
+                <button type="button" data-mul="1.00">1.00</button>
+              </div>
+            </div>
             <label class="switch-row compact"><span id="lblParentLimit">📚 BẬT NGHỈ SAU MỖI LƯỢT</span><input id="parentLockToggle" type="checkbox" checked><i></i></label>
             <label class="switch-row compact"><span id="lblQuizToggle">🎓 BẮT BUỘC 1 TOÁN + 1 TV</span><input id="quizToggle" type="checkbox" checked><i></i></label>
             <div class="math-range-box">
