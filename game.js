@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v16';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v18';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -87,7 +87,8 @@
       lblMusic: '♫ NHẠC NỀN', lblSound: '🔊 ÂM THANH', lblMotion: '✨ HIỆU ỨNG & RUNG',
       lblFastStart: '⚡ VÀO THẲNG MENU', lblLang: '🌐 NGÔN NGỮ', langBtn: '🇻🇳 Tiếng Việt',
       lblRaceSpeed: '🚂 TỐC ĐỘ ĐUA', speedSlow: '🐢 CHẬM', speedMedium: '🚂 VỪA', speedFast: '⚡ NHANH',
-      stuntJumpBadge: '🚀 BAY CAO! • QUAY CHẬM', stuntLoopBadge: '🌀 XOAY 360°! • QUAY CHẬM', stuntDropBadge: '🎢 LAO DỐC! • QUAY CHẬM',
+      stuntBtn: 'XOAY!', stuntJumpBadge: '🚀 BAY CAO! • BẤM 🔄 NHÀO LỘN!', stuntDoingBadge: '✨ 🌀 NHÀO LỘN 360°!', stuntLoopBadge: '🌀 VÒNG XOAY 360°!',
+      stuntRollLand: '🌀 XOAY TRÒN 360°! +1 ⚙ & 🚀 BOOST!', stuntFlipLand: '🤸 LỘN NGƯỢC 360°! +1 ⚙ & 🚀 BOOST!', stuntFrontLand: '⚡ LỘN NHÀO 360°! +1 ⚙ & 🚀 BOOST!', stuntComboLand: n => `🔥 COMBO ${n}x NHÀO LỘN 360°! +${n} ⚙ & 🚀 BOOST!`,
       fullscreen: '⛶ TOÀN MÀN HÌNH',
       aboutCopy: 'Phiên bản KuriThomas 2 với 22 đầu tàu 3D, 10 đường đua (gồm 4 đường HD 2025 & Đường Cầu Vồng Vũ Trụ độc quyền), Xưởng Trang trí, Lái Tự Do Giáng Sinh và chơi Offline 100%.',
       garageEyebrow: 'NHÀ GA TIDMOUTH', garageTitle: 'XƯỞNG TÀU CỦA KURI', garageBal: 'BÁNH RĂNG HIỆN CÓ',
@@ -226,7 +227,8 @@
       lblMusic: '♫ MUSIC', lblSound: '🔊 SOUND', lblMotion: '✨ MOTION & HAPTICS',
       lblFastStart: '⚡ FAST START (SKIP INTRO)', lblLang: '🌐 LANGUAGE', langBtn: '🇬🇧 English',
       lblRaceSpeed: '🚂 RACE SPEED', speedSlow: '🐢 SLOW', speedMedium: '🚂 MED', speedFast: '⚡ FAST',
-      stuntJumpBadge: '🚀 BIG JUMP! • SLOW-MO', stuntLoopBadge: '🌀 360° LOOP! • SLOW-MO', stuntDropBadge: '🎢 BIG DROP! • SLOW-MO',
+      stuntBtn: 'STUNT!', stuntJumpBadge: '🚀 BIG JUMP! • TAP 🔄 TO FLIP!', stuntDoingBadge: '✨ 🌀 360° STUNT!', stuntLoopBadge: '🌀 360° VERTICAL LOOP!',
+      stuntRollLand: '🌀 360° BARREL ROLL! +1 ⚙ & 🚀 BOOST!', stuntFlipLand: '🤸 360° BACKFLIP! +1 ⚙ & 🚀 BOOST!', stuntFrontLand: '⚡ 360° FRONT FLIP! +1 ⚙ & 🚀 BOOST!', stuntComboLand: n => `🔥 ${n}x 360° STUNT COMBO! +${n} ⚙ & 🚀 BOOST!`,
       fullscreen: '⛶ FULL SCREEN',
       aboutCopy: 'KuriThomas 2 edition with 22 3D engines, 10 tracks (including 4 HD 2025 tracks & exclusive Cosmic Rainbow Road), Decor Garage, Christmas Free Drive, and 100% offline support.',
       garageEyebrow: 'TIDMOUTH SHEDS', garageTitle: "KURI'S ENGINE GARAGE", garageBal: 'COGS AVAILABLE',
@@ -338,6 +340,8 @@
     medium: { id:'medium', mul:0.84, freeMul:0.46 },
     fast:   { id:'fast',   mul:1.00, freeMul:0.56 }
   };
+  // Exact 4 original Go Go Thomas Unity eStuntType motions!
+  const STUNT_TYPES = ['barrel_left', 'back_flip', 'barrel_right', 'front_flip'];
 
   const CHARACTERS = [
     /* Original 2014 engines */
@@ -986,6 +990,7 @@
     set('#loadingLabel', 'loading');
     $$('.tap-label').forEach(el => { el.textContent = L('tap'); });
     $$('.steam-label').forEach(el => { el.textContent = L('steam'); });
+    $$('.stunt-label').forEach(el => { el.textContent = L('stuntBtn'); });
     set('#resTimeLabel', 'resTime'); set('#resCogsLabel', 'resCogs');
     set('#raceAgain', 'raceAgain'); set('#resultGarage', 'resGarage'); set('#resultHome', 'resHome');
     set('#settingsEyebrow', 'settingsEyebrow'); set('#settingsTitle', 'settingsTitle');
@@ -1630,7 +1635,7 @@
   /* Genuine Three.js race view. The five OBJ files and texture maps are the APK's
      original Unity meshes; the scene, rails, lights, props and effects are live WebGL. */
   class PolylineRoute {
-    constructor(points, loopRanges=[]){
+    constructor(points, loopRanges=[], unityJumps=null, unityCams=null){
       this.points=[];points.forEach(p=>{const v=new THREE.Vector3(...p);if(!this.points.length||this.points[this.points.length-1].distanceTo(v)>.002)this.points.push(v)});
       if(this.points.length>=4){
         const d0=this.points[1].clone().sub(this.points[0]);
@@ -1691,12 +1696,19 @@
         }
         this.ups=next;
       }
-      this.stuntZones=this._detectStuntZones(loopRanges);
+      this._buildStuntZones(loopRanges, unityJumps, unityCams);
     }
-    _detectStuntZones(loopRanges=[]){
+    _sampleDolly(wps, u){
+      if(!wps||!wps.length)return null;
+      if(wps.length===1)return wps[0].clone();
+      const s=clamp(u,0,1)*(wps.length-1);
+      const i=Math.min(wps.length-2,Math.floor(s));
+      return wps[i].clone().lerp(wps[i+1],s-i);
+    }
+    _buildStuntZones(loopRanges=[], unityJumps=null, unityCams=null){
       const worldUp=new THREE.Vector3(0,1,0);
-      const zones=[];
-      // 1. Explicit 360° loops trimmed to active non-flat arc so camera/slow-mo ends right on landing
+      // 1. Explicit 360° vertical loops trimmed cleanly to active non-flat arc
+      this.loopZones=[];
       for(const [la,lb] of loopRanges){
         let s=lb,e=la;
         for(let i=0;i<this.points.length;i++){
@@ -1705,77 +1717,169 @@
             if(f<s)s=f; if(f>e)e=f;
           }
         }
-        if(e>s) zones.push({start:Math.max(0,s-.008),end:Math.min(1,e+.008),kind:'loop'});
-        else zones.push({start:la,end:lb,kind:'loop'});
+        const ls=e>s?Math.max(0,s-.008):la, le=e>s?Math.min(1,e+.008):lb;
+        this.loopZones.push({id:`loop:${ls.toFixed(3)}`,start:ls,end:le});
       }
-      // 2. Auto-detect jumps & dramatic vertical plunges outside loops
-      const inLoop=f=>zones.some(z=>z.kind==='loop'&&f>=z.start&&f<=z.end);
-      const raw=[];let cur=null;
-      for(let i=0;i<this.points.length;i++){
-        const f=this.lengths[i]/this.length;
-        if(inLoop(f)){if(cur){raw.push(cur);cur=null;}continue;}
-        const ty=this.tangents[i].y,y=this.points[i].y;
-        if(Math.abs(ty)>=.44){
-          if(!cur)cur={start:f,end:f,maxTy:ty,minTy:ty,minY:y,maxY:y};
-          else{cur.end=f;cur.maxTy=Math.max(cur.maxTy,ty);cur.minTy=Math.min(cur.minTy,ty);cur.minY=Math.min(cur.minY,y);cur.maxY=Math.max(cur.maxY,y);}
-        }else if(cur){
-          if(f-cur.end>.024){raw.push(cur);cur=null;}
-          else{cur.minY=Math.min(cur.minY,y);cur.maxY=Math.max(cur.maxY,y);}
-        }
+      // 2. Standalone Unity Cinemachine Dolly cameras (e.g. Roaring Falls 1st & 2nd Helix!)
+      this.unityCams=(Array.isArray(unityCams)?unityCams:[]).map(c=>({
+        ...c, dolly:(c.dolly||[]).map(p=>new THREE.Vector3(p[0],p[1],p[2]))
+      }));
+      // 3. Use EXACT Unity Jump/Autopilot/Airborne/Dolly/Trick events when present in manifest!
+      if(Array.isArray(unityJumps)&&unityJumps.length){
+        this.jumpZones=unityJumps.map(j=>{
+          const segs=(j.camSegments||[]).map(cs=>({
+            start:cs.start, end:cs.end, dolly:(cs.dolly||[]).map(p=>new THREE.Vector3(p[0],p[1],p[2]))
+          }));
+          const lastCamEnd=segs.length?Math.max(...segs.map(s=>s.end)):j.airEnd;
+          const rampStart=Math.min(j.autoStart,j.airStart);
+          const rampEnd=Math.max(j.autoEnd,j.airEnd);
+          const exitCamEnd=Math.max(rampEnd,lastCamEnd);
+          return {
+            id:j.id, isUnity:true,
+            rampStart, airStart:j.airStart, airEnd:j.airEnd, rampEnd, exitCamEnd,
+            sparkStart:j.sparkStart||j.airEnd,
+            trickWindows:j.trickWindows||[[j.airStart,j.airEnd]],
+            timeScale:j.timeScale||.35,
+            airLen:j.airLen||((j.airEnd-j.airStart)*this.length),
+            camSegments:segs
+          };
+        });
+        this.stuntZones=[...this.jumpZones,...this.loopZones];
+        return;
       }
-      if(cur)raw.push(cur);
-      for(const r of raw){
-        const heightSpan=r.maxY-r.minY;
-        const isJump=r.maxTy>=.48&&r.minTy<=-.48&&heightSpan>=14;
-        const isBigDrop=!isJump&&(r.minTy<=-.80||r.maxTy>=.90)&&heightSpan>=35;
-        if(isJump||isBigDrop){
-          const zs=Math.max(0,r.start-.008), ze=Math.min(1,r.end+.008);
-          // Merge seamlessly if a launch jump feeds straight into a 360° loop
-          const adjLoop=zones.find(z=>z.kind==='loop'&&z.start>=zs&&z.start-ze<.018);
-          if(adjLoop){ adjLoop.start=Math.min(adjLoop.start,zs); }
-          else zones.push({start:zs,end:ze,kind:isJump?'jump':'drop'});
-        }
+      // 4. Fallback precision crest-based jump ramp detector for tracks without explicit Unity events
+      const n=this.points.length;
+      const tys=new Array(n);
+      for(let i=0;i<n;i++){
+        const a=this.points[Math.max(0,i-2)], b=this.points[Math.min(n-1,i+2)];
+        const d=b.clone().sub(a); const L=d.length()||1;
+        tys[i]=d.y/L;
       }
-      zones.sort((a,b)=>a.start-b.start);
-      // 3. Precompute steady horizontal entry frame & bounding center per stunt zone (never flips in 360° loops!)
       const horizTan=f=>{
         const s=this.segmentAt(clamp(f,0,1)),t=this.tangents[s.i];
         const h=new THREE.Vector3(t.x,0,t.z);
         return h.lengthSq()>.09?h.normalize():null;
       };
-      return zones.map(z=>{
-        const candidates=[z.start,z.start-.012,z.start+.012,z.end,z.end+.012,(z.start+z.end)*.5];
-        let entryFwd=null;
-        for(const cf of candidates){ entryFwd=horizTan(cf); if(entryFwd)break; }
-        if(!entryFwd) entryFwd=new THREE.Vector3(0,0,1);
-        const baseRight=new THREE.Vector3().crossVectors(entryFwd,worldUp);
-        if(baseRight.lengthSq()<1e-4)baseRight.set(1,0,0);else baseRight.normalize();
-        const minP=new THREE.Vector3(Infinity,Infinity,Infinity),maxP=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
-        for(let k=0;k<=16;k++){
-          const pt=this.getPointAt(z.start+(z.end-z.start)*(k/16));
-          minP.min(pt); maxP.max(pt);
+      this.jumpZones=[];
+      for(let i=5;i<n-5;i++){
+        if(!(tys[i-1]>0&&tys[i]<=0))continue;
+        const fPeak=this.lengths[i]/this.length;
+        if(this.loopZones.some(z=>fPeak>=z.start-.01&&fPeak<=z.end+.01))continue;
+        let s=i, maxUp=0, minYBefore=this.points[i].y;
+        for(let j=i;j>=0&&this.lengths[i]-this.lengths[j]<150;j--){
+          if(tys[j]>maxUp)maxUp=tys[j];
+          if(this.points[j].y<minYBefore)minYBefore=this.points[j].y;
+          s=j;
+          if(maxUp>.35&&tys[j]<.08)break;
         }
-        const center=minP.add(maxP).multiplyScalar(.5);
-        return { ...z, id:`${z.kind}:${z.start.toFixed(3)}`, entryFwd, baseRight, center, sideSign:-1 };
-      });
+        let e=i, minDn=0, minYAfter=this.points[i].y;
+        for(let j=i;j<n&&this.lengths[j]-this.lengths[i]<150;j++){
+          if(tys[j]<minDn)minDn=tys[j];
+          if(this.points[j].y<minYAfter)minYAfter=this.points[j].y;
+          e=j;
+          if(minDn<-.35&&tys[j]>-.08)break;
+        }
+        const rise=this.points[i].y-minYBefore, fall=this.points[i].y-minYAfter;
+        let takeIdx=i, landIdx=i;
+        for(let j=s;j<=i;j++)if(tys[j]>=maxUp*.88){takeIdx=j;break;}
+        for(let j=e;j>=i;j--)if(tys[j]<=minDn*.88){landIdx=j;break;}
+        const airLen=this.lengths[landIdx]-this.lengths[takeIdx];
+        if(maxUp>=.45&&maxUp<=.92&&minDn<=-.45&&minDn>=-.92&&rise>=14&&fall>=14&&airLen>=35&&airLen<=145){
+          if(!this.jumpZones.length||fPeak-this.jumpZones[this.jumpZones.length-1].peakF>.05){
+            const rampStart=this.lengths[s]/this.length;
+            const airStart=this.lengths[takeIdx]/this.length;
+            let airEnd=this.lengths[landIdx]/this.length;
+            const nextLoop=this.loopZones.find(z=>z.start>airStart&&z.start<airEnd+.02);
+            if(nextLoop) airEnd=Math.min(airEnd,Math.max(airStart+.015,nextLoop.start-.004));
+            const rampEnd=Math.min(nextLoop?nextLoop.start-.002:1,this.lengths[e]/this.length);
+            const exitCamEnd=Math.min(nextLoop?nextLoop.start-.002:1,airEnd+Math.min(.034,38/this.length));
+            let entryFwd=null;
+            for(const cf of [airStart,rampStart,fPeak,airEnd]){ entryFwd=horizTan(cf); if(entryFwd)break; }
+            if(!entryFwd)entryFwd=new THREE.Vector3(0,0,1);
+            const baseRight=new THREE.Vector3().crossVectors(entryFwd,worldUp);
+            if(baseRight.lengthSq()<1e-4)baseRight.set(1,0,0);else baseRight.normalize();
+            this.jumpZones.push({
+              id:`jump:${fPeak.toFixed(3)}`, isUnity:false, rampStart, airStart, peakF:fPeak, airEnd, rampEnd, exitCamEnd,
+              sparkStart:airEnd, trickWindows:[[airStart,airEnd]], timeScale:.35,
+              airLen:(airEnd-airStart)*this.length, entryFwd, baseRight, sideSign:-1
+            });
+          }
+        }
+      }
+      this.stuntZones=[...this.jumpZones,...this.loopZones];
     }
-    getStuntAt(t){
+    getJumpAt(t){
       const f=clamp(t,0,1);
-      for(let i=0;i<this.stuntZones.length;i++){
-        const z=this.stuntZones[i];
+      const sm=x=>{const c=clamp(x,0,1);return c*c*(3-2*c);};
+      for(let i=0;i<this.jumpZones.length;i++){
+        const z=this.jumpZones[i];
+        if(f>=z.rampStart&&f<=z.exitCamEnd){
+          let phase='exit', rampU=1, u=1, exitU=0, lip=0;
+          if(f<z.airStart){
+            phase='ramp';
+            rampU=clamp((f-z.rampStart)/Math.max(z.airStart-z.rampStart,1e-4),0,1);
+            u=0; lip=sm((rampU-.4)/.6);
+          }else if(f<=z.airEnd){
+            phase='air';
+            u=clamp((f-z.airStart)/Math.max(z.airEnd-z.airStart,1e-4),0,1);
+            lip=1;
+          }else{
+            exitU=clamp((f-z.airEnd)/Math.max(z.exitCamEnd-z.airEnd,1e-4),0,1);
+          }
+          let activeTrickIdx=-1;
+          if(phase==='air'&&z.trickWindows){
+            for(let k=0;k<z.trickWindows.length;k++){
+              if(f>=z.trickWindows[k][0]&&f<=z.trickWindows[k][1]){ activeTrickIdx=k; break; }
+            }
+          }
+          let dollyPos=null, dollyBlend=0;
+          if(z.isUnity&&z.camSegments&&z.camSegments.length){
+            const firstStart=z.camSegments[0].start, lastEnd=z.camSegments[z.camSegments.length-1].end;
+            for(let k=0;k<z.camSegments.length;k++){
+              const cs=z.camSegments[k];
+              if(f>=cs.start&&f<=cs.end){
+                const su=clamp((f-cs.start)/Math.max(cs.end-cs.start,1e-4),0,1);
+                dollyPos=this._sampleDolly(cs.dolly,su);
+                const totalSpan=Math.max(lastEnd-firstStart,1e-4);
+                const fullU=clamp((f-firstStart)/totalSpan,0,1);
+                dollyBlend=sm(fullU/.08)*sm((1-fullU)/.14);
+                break;
+              }
+            }
+          }
+          return { zone:z, phase, rampU, u, exitU, lip, activeTrickIdx, dollyPos, dollyBlend };
+        }
+      }
+      return null;
+    }
+    getDollyCamAt(t){
+      const f=clamp(t,0,1);
+      const sm=x=>{const c=clamp(x,0,1);return c*c*(3-2*c);};
+      for(let i=0;i<(this.unityCams||[]).length;i++){
+        const c=this.unityCams[i];
+        if(f>=c.start&&f<=c.end){
+          const u=clamp((f-c.start)/Math.max(c.end-c.start,1e-4),0,1);
+          const pos=this._sampleDolly(c.dolly,u);
+          if(pos) return { pos, blend:sm(u/.14)*sm((1-u)/.14) };
+        }
+      }
+      return null;
+    }
+    getLoopAt(t){
+      const f=clamp(t,0,1);
+      const sm=x=>{const c=clamp(x,0,1);return c*c*(3-2*c);};
+      for(let i=0;i<this.loopZones.length;i++){
+        const z=this.loopZones[i];
         if(f>=z.start&&f<=z.end){
           const u=clamp((f-z.start)/Math.max(z.end-z.start,1e-4),0,1);
-          const sm=x=>{const c=clamp(x,0,1);return c*c*(3-2*c);};
-          const blend=sm(u/.16)*sm((1-u)/.16);
-          const peak=Math.sin(clamp((u-.10)/.76,0,1)*Math.PI);
-          return { zone:z, kind:z.kind, u, blend, peak };
+          return { zone:z, u, blend:sm(u/.15)*sm((1-u)/.15) };
         }
       }
       return null;
     }
     isSteepAt(t){
       const f=clamp(t,0,1);
-      return Math.abs(this.getTangentAt(f).y)>.48||this.getUpAt(f).y<.78;
+      return Math.abs(this.getTangentAt(f).y)>.44||this.getUpAt(f).y<.78;
     }
     getLength(){return this.length}
     segmentAt(t){const distance=clamp(t,0,1)*this.length;let lo=0,hi=this.lengths.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(this.lengths[m]<=distance)lo=m;else hi=m}return {i:lo,u:(distance-this.lengths[lo])/Math.max(this.lengths[lo+1]-this.lengths[lo],1e-8)}}
@@ -2343,7 +2447,7 @@
         this.cosmicAnim=[];
         if(c.isProcedural)instance.traverse(o=>{if(o.userData?.cosmicSpin||o.userData?.spinZ||o.userData?.bob||o.userData?.comet)this.cosmicAnim.push(o)});
         this.applyWeather(save.settings.weather);
-        this.curves={p1:new PolylineRoute(manifest.lane1,manifest.loopRanges1||[]),p2:new PolylineRoute(manifest.lane2,manifest.loopRanges2||[])};this.orientStuntSides();this.chaseCamera=true;this.camPos=null;this.camLook=null;this.camPos2=null;this.camLook2=null;this.camFov1=null;this.camFov2=null;
+        this.curves={p1:new PolylineRoute(manifest.lane1,manifest.loopRanges1||[],manifest.unityJumps1||null,manifest.unityCams1||null),p2:new PolylineRoute(manifest.lane2,manifest.loopRanges2||[],manifest.unityJumps2||null,manifest.unityCams2||null)};this.orientStuntSides();this.chaseCamera=true;this.camPos=null;this.camLook=null;this.camUp=null;this.camPos2=null;this.camLook2=null;this.camUp2=null;this.camFov1=null;this.camFov2=null;
         const camPreset=CAMERA_MODES[save.settings.cameraMode]||CAMERA_MODES.chase;
         this.cameraProfile=camPreset;this.camera.fov=camPreset.fov;this.camera.updateProjectionMatrix();
         // Train.MoveBy in the APK consumes real path units. Replace the temporary
@@ -2676,32 +2780,68 @@
       if(!this.curves?.p1||!this.curves?.p2)return;
       ['p1','p2'].forEach(key=>{
         const curve=this.curves[key], other=this.curves[key==='p1'?'p2':'p1'];
-        (curve.stuntZones||[]).forEach(z=>{
-          const pSelf=curve.getPointAt(z.start), pOther=other.getPointAt(z.start);
+        (curve.jumpZones||[]).forEach(z=>{
+          if(z.isUnity)return;
+          const pSelf=curve.getPointAt(z.airStart), pOther=other.getPointAt(z.airStart);
           const toOther=pOther.clone().sub(pSelf);
           z.sideSign=toOther.lengthSq()>.25?(toOther.dot(z.baseRight)>=0?-1:1):(key==='p1'?-1:1);
         });
       });
     }
-    computeStuntCamera(focus, stunt, isSplit=false) {
-      const z=stunt.zone, sideAxis=z.baseRight.clone().multiplyScalar(z.sideSign||-1), fwdAxis=z.entryFwd, worldUp=new THREE.Vector3(0,1,0);
-      const dm=isSplit?1.16:1.0, fb=isSplit?8:0;
-      if(stunt.kind==='loop'){
-        const anchor=focus.clone().lerp(z.center,.28);
-        const pos=anchor.clone().addScaledVector(sideAxis,25.5*dm).addScaledVector(fwdAxis,2.0).addScaledVector(worldUp,3.2);
-        const look=focus.clone().lerp(z.center,.22).addScaledVector(worldUp,.8);
-        return { pos, look, fov:62+fb };
+    computeJumpOrbitCamera(focus, jump, isSplit=false) {
+      const worldUp=new THREE.Vector3(0,1,0);
+      const fb=isSplit?8:0;
+      // Authentic Budge Studios Unity Cinemachine Dolly Camera when available!
+      if(jump.zone.isUnity){
+        if(jump.dollyPos&&jump.dollyBlend>.01){
+          const dist=jump.dollyPos.distanceTo(focus);
+          // Telephoto zoom automatically keeps Thomas crisp & hero-sized even from 50-70u waterfall dollies!
+          const fov=clamp(58-(Math.max(0,dist-22)*.42),34,58)+fb;
+          const look=focus.clone().addScaledVector(worldUp,1.45);
+          return { pos:jump.dollyPos, look, fov, blend:jump.dollyBlend, lerpRate:8.5 };
+        }
+        return null;
       }
-      if(stunt.kind==='drop'){
-        const pos=focus.clone().addScaledVector(sideAxis,20.0*dm).addScaledVector(fwdAxis,4.5).addScaledVector(worldUp,4.5);
-        const look=focus.clone().addScaledVector(worldUp,-1.8).addScaledVector(fwdAxis,1.2);
-        return { pos, look, fov:60+fb };
+      const z=jump.zone, sideAxis=z.baseRight.clone().multiplyScalar(z.sideSign||-1), fwdAxis=z.entryFwd;
+      const sm=x=>{const c=clamp(x,0,1);return c*c*(3-2*c);};
+      const dm=isSplit?1.18:1.0;
+      if(jump.phase==='air'){
+        const orbitProg=sm(jump.u/.84);
+        const theta=orbitProg*2.14;
+        const R=(11.5+8.0*Math.sin(clamp(jump.u*1.08,0,1)*Math.PI*.72))*dm;
+        const H=4.5+3.2*Math.sin(jump.u*Math.PI);
+        const pos=focus.clone().addScaledVector(fwdAxis,-Math.cos(theta)*R).addScaledVector(sideAxis,Math.sin(theta)*R).addScaledVector(worldUp,H);
+        const look=focus.clone().addScaledVector(worldUp,1.25).addScaledVector(fwdAxis,2.6*(1-orbitProg*.75));
+        const fov=60+fb+4.5*Math.sin(jump.u*Math.PI);
+        return { pos, look, fov, blend:sm(jump.u/.14), lerpRate:11.0 };
       }
-      const fwdSweep=3.6-stunt.u*5.6;
-      const upArc=3.4+Math.sin(stunt.u*Math.PI)*1.5;
-      const pos=focus.clone().addScaledVector(sideAxis,17.5*dm).addScaledVector(fwdAxis,fwdSweep).addScaledVector(worldUp,upArc);
-      const look=focus.clone().addScaledVector(worldUp,1.35).addScaledVector(fwdAxis,1.4);
-      return { pos, look, fov:58+fb };
+      const backProg=sm(jump.exitU);
+      const theta=(1-backProg)*2.14;
+      const R=(11.5+4.5*(1-backProg))*dm;
+      const H=4.5;
+      const pos=focus.clone().addScaledVector(fwdAxis,-Math.cos(theta)*R).addScaledVector(sideAxis,Math.sin(theta)*R).addScaledVector(worldUp,H);
+      const look=focus.clone().addScaledVector(worldUp,1.5).addScaledVector(fwdAxis,1.5+backProg*8.5);
+      return { pos, look, fov:62+fb, blend:1-backProg, lerpRate:9.5 };
+    }
+    spawnAirTrail(who) {
+      const root=this.trainRoots[who]; if(!root||!this.scene||!save.settings.motion)return;
+      const mat=new THREE.SpriteMaterial({map:this.smokeTexture||this.fxTexture,color:0xe8f9ff,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false});
+      const sp=new THREE.Sprite(mat);
+      const back=new THREE.Vector3(0,1.1,-2.2).applyQuaternion(root.quaternion);
+      sp.position.copy(root.position).add(back); sp.scale.setScalar(1.35); this.scene.add(sp);
+      this.fxParticles.push({sprite:sp,age:0,life:.52,vx:(Math.random()-.5)*.8,vy:.35,vz:(Math.random()-.5)*.8,grav:0});
+    }
+    spawnLandingSparks(who) {
+      const root=this.trainRoots[who]; if(!root||!this.scene||!save.settings.motion)return;
+      const cols=[0xff3b30,0xffe033,0xff9500,0x38b8ff,0xffffff];
+      const origin=root.position.clone().add(new THREE.Vector3(0,.4,0));
+      for(let i=0;i<(this.mobileGPU?14:26);i++){
+        const mat=new THREE.SpriteMaterial({map:this.starTexture||this.fxTexture,color:cols[i%cols.length],transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false});
+        const sp=new THREE.Sprite(mat);
+        sp.position.copy(origin); sp.scale.setScalar(.55+Math.random()*.65); this.scene.add(sp);
+        const ang=Math.random()*Math.PI*2, spd=4+Math.random()*11;
+        this.fxParticles.push({sprite:sp,age:0,life:.45+Math.random()*.35,vx:Math.cos(ang)*spd,vy:3.5+Math.random()*8,vz:Math.sin(ang)*spd,grav:18});
+      }
     }
     spawnStuntSparkles(who) {
       const root=this.trainRoots[who]; if(!root||!this.scene||!save.settings.motion)return;
@@ -2755,8 +2895,20 @@
         const h=root.userData.holder;
         const wheelie=(r.char.boostType==='water'&&r.boostFx>0)?-Math.sin(clamp(r.boostFx/.85,0,1)*Math.PI)*.22:0;
         const bump=r.bumpFx>0?Math.sin(time*55)*r.bumpFx*.16:0;
-        h.rotation.x=wheelie+bump;
-        root.userData.glow.intensity=r.boostFx*9;
+        // All 4 original Unity eStuntType 360° motions (BARREL_LEFT/RIGHT, BACK_FLIP, FRONT_FLIP) + OnJumpSquashDone!
+        const p=r.trickActive?clamp(r.trickProg,0,1):0;
+        const eased=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+        const trickAng=r.trickActive?eased*Math.PI*2:0;
+        const tt=r.trickType||'barrel_left';
+        const trickRoll=r.trickActive?(tt==='barrel_left'?trickAng:(tt==='barrel_right'?-trickAng:0)):0;
+        const trickFlip=r.trickActive?(tt==='back_flip'?-trickAng:(tt==='front_flip'?trickAng:0)):0;
+        const centerLift=r.trickActive?(1.35*(1-Math.cos(trickAng))+Math.sin(p*Math.PI)*.9):0;
+        const sq=r.landBounce>0?Math.sin(clamp(r.landBounce/.34,0,1)*Math.PI):0;
+        h.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002)+centerLift-sq*.22;
+        h.scale.set(1+sq*.14, 1-sq*.18, 1+sq*.08);
+        h.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003)+trickRoll;
+        h.rotation.x=wheelie+bump+trickFlip;
+        root.userData.glow.intensity=r.boostFx*9+(r.trickActive?4:0);
         const aura=root.userData.aura;
         if(aura){
           aura.visible=r.boostFx>0;
@@ -2783,8 +2935,8 @@
           root.position.copy(p).addScaledVector(up,.22);
           root.quaternion.setFromRotationMatrix(basisM.makeBasis(right,up,tangent));
           const simScale=currentRace.timeScale||1;
-          root.userData.holder.position.y=Math.sin(time*10+i)*Math.min(.08,r.velocity*.002);root.userData.holder.rotation.z=Math.sin(time*8+i)*Math.min(.015,r.velocity*.0003);
           animateBoostAura(key,r,root,i);
+          if(r.jumpAir&&Math.random()<dt*22)this.spawnAirTrail(key);
           (root.userData.eyes||[]).forEach((eye,j)=>{eye.rotation.y=Math.sin(time*.85+i*.9)*.085;eye.rotation.z=Math.sin(time*.47+j)*.025});const bp=(time+i*1.1)%4.2,blink=bp<.14?Math.sin(bp/.14*Math.PI):0;(root.userData.eyelids||[]).forEach(lid=>lid.scale.y=1+blink*1.35);
           (root.userData.wheels||[]).forEach(w=>{w.rotation.z+=r.velocity*dt*simScale*.48});
         });
@@ -2804,38 +2956,56 @@
           });
         }
         if(isSplit){
-          const buildSplitPlayer=(key,posProp,lookProp,fovProp)=>{
+          const worldUp=new THREE.Vector3(0,1,0);
+          const buildSplitPlayer=(key,posProp,lookProp,upProp,fovProp)=>{
             const curve=this.curves[key], t=lapFrac(currentRace[key].distance);
             const focus=curve.getPointAt(t), forward=curve.getTangentAt(t), railUp=curve.getUpAt(t);
-            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            const loop=curve.getLoopAt?curve.getLoopAt(t):null;
+            const jump=curve.getJumpAt?curve.getJumpAt(t):null;
+            const loopB=loop?loop.blend:0;
+            const desiredUp=loopB>.01?worldUp.clone().lerp(railUp,loopB).normalize():worldUp.clone();
+            const up=loopB>.01?desiredUp:(Math.abs(forward.y)>.86?railUp:worldUp);
             const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
             const isWide=camMode==='wide';
             const sideShift=isWide?(key==='p1'?-1.5:1.5):(key==='p1'?-.4:.4);
-            const fwdOff=isWide?-18.2:-10.8, upOff=isWide?10.0:4.6;
+            let fwdOff=isWide?-18.2:-10.8, upOff=isWide?10.0:4.6;
+            if(loopB>.01){ fwdOff=isWide?-19.5:-13.2; upOff=isWide?9.0:5.2; }
+            else if(jump&&jump.phase==='ramp'){ fwdOff-=1.8*jump.lip; upOff-=1.2*jump.lip; }
             const desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideShift);
             const look=focus.clone().addScaledVector(forward,isWide?14:12).addScaledVector(up,1.9);
             let targetFov=isWide?78:74, lerpRate=8.5;
-            const stunt=curve.getStuntAt?curve.getStuntAt(t):null;
-            if(stunt&&stunt.blend>.01){
-              const sc=this.computeStuntCamera(focus,stunt,true);
-              desired.lerp(sc.pos,stunt.blend);
-              look.lerp(sc.look,stunt.blend);
-              targetFov+=(sc.fov-targetFov)*stunt.blend;
-              lerpRate=10.5;
+            const dollyCam=(!jump&&curve.getDollyCamAt)?curve.getDollyCamAt(t):null;
+            if(jump&&(jump.phase==='air'||jump.phase==='exit'||jump.dollyPos)){
+              const jc=this.computeJumpOrbitCamera(focus,jump,true);
+              if(jc){
+                desired.lerp(jc.pos,jc.blend);
+                look.lerp(jc.look,jc.blend);
+                targetFov+=(jc.fov-targetFov)*jc.blend;
+                lerpRate=jc.lerpRate;
+              }else if(jump.zone.isUnity){
+                lerpRate=13.5;
+              }
+            }else if(dollyCam&&dollyCam.blend>.01){
+              const dist=dollyCam.pos.distanceTo(focus);
+              const dFov=clamp(62-(Math.max(0,dist-22)*.38),38,62)+8;
+              desired.lerp(dollyCam.pos,dollyCam.blend);
+              look.lerp(focus.clone().addScaledVector(worldUp,1.45),dollyCam.blend);
+              targetFov+=(dFov-targetFov)*dollyCam.blend;
+              lerpRate=7.5;
             }
             const alpha=this[posProp]?1-Math.exp(-lerpRate*Math.max(dt,.001)):1;
-            if(!this[posProp]){this[posProp]=desired.clone();this[lookProp]=look.clone();this[fovProp]=targetFov;}
-            else{this[posProp].lerp(desired,alpha);this[lookProp].lerp(look,alpha);this[fovProp]+=(targetFov-this[fovProp])*alpha;}
-            return { pos:this[posProp], look:this[lookProp], focus, fov:this[fovProp] };
+            if(!this[posProp]){this[posProp]=desired.clone();this[lookProp]=look.clone();this[upProp]=desiredUp.clone();this[fovProp]=targetFov;}
+            else{this[posProp].lerp(desired,alpha);this[lookProp].lerp(look,alpha);this[upProp].lerp(desiredUp,alpha).normalize();this[fovProp]+=(targetFov-this[fovProp])*alpha;}
+            return { pos:this[posProp], look:this[lookProp], up:this[upProp], focus, fov:this[fovProp] };
           };
-          splitCamP1=buildSplitPlayer('p1','camPos','camLook','camFov1');
-          splitCamP2=buildSplitPlayer('p2','camPos2','camLook2','camFov2');
+          splitCamP1=buildSplitPlayer('p1','camPos','camLook','camUp','camFov1');
+          splitCamP2=buildSplitPlayer('p2','camPos2','camLook2','camUp2','camFov2');
           this.updateWeather(splitCamP1.focus,dt,time);
           this.updateFallingGifts(currentRace,dt,time);
           this.trackCameraReady=true;
         }else{
-          const camT=lapFrac(currentRace.p1.distance);
-          let desired, look, targetFov, camLerpRate = 8.5;
+          const camT=lapFrac(currentRace.p1.distance), worldUp=new THREE.Vector3(0,1,0);
+          let desired, look, targetFov, camLerpRate = 8.5, desiredUp = worldUp.clone();
           let weatherFocus;
           if(currentRace.photoFinish){
             const leadKey=currentRace.winner||(currentRace.p1.distance>=currentRace.p2.distance?'p1':'p2');
@@ -2851,7 +3021,7 @@
             const pairGap=pA.distanceTo(pB);
             const focus=pairGap<18?pLead.clone().lerp(leadKey==='p1'?pB:pA,.32):pLead.clone();
             const forward=this.curves[leadKey].getTangentAt(leadT), railUp=this.curves[leadKey].getUpAt(leadT);
-            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            const up=Math.abs(forward.y)>.86?railUp:worldUp;
             const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
             const sweep=currentRace.over?clamp((currentRace.photoElapsed-currentRace.photoCrossedAt)/1.35,0,1):0;
             const sideSign=(leadKey==='p1'?-1:1);
@@ -2866,21 +3036,39 @@
           }else{
             const a=this.curves.p1.getPointAt(camT),b=this.curves.p2.getPointAt(camT);
             const laneGap=a.distanceTo(b);
-            const focusWeight=camMode==='chase'?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45));
+            const loop=this.curves.p1.getLoopAt?this.curves.p1.getLoopAt(camT):null;
+            const jump=this.curves.p1.getJumpAt?this.curves.p1.getJumpAt(camT):null;
+            const loopB=loop?loop.blend:0;
+            const focusWeight=(camMode==='chase'||loopB>.01)?0:(laneGap>14?0:(laneGap>9?.45*(1-(laneGap-9)/5):.45));
             const focus=a.clone().lerp(b,focusWeight),forward=this.curves.p1.getTangentAt(camT),railUp=this.curves.p1.getUpAt(camT);
-            const up=Math.abs(forward.y)>.86?railUp:new THREE.Vector3(0,1,0);
+            if(loopB>.01) desiredUp=worldUp.clone().lerp(railUp,loopB).normalize();
+            const up=loopB>.01?desiredUp:(Math.abs(forward.y)>.86?railUp:worldUp);
             const right=new THREE.Vector3().crossVectors(forward,up);if(right.lengthSq()<1e-4)right.crossVectors(forward,railUp);right.normalize();
             const cp=CAMERA_MODES[camMode]||CAMERA_MODES.chase,co=cp.offset,cl=cp.lookOffset;
-            desired=focus.clone().addScaledVector(forward,co[0]).addScaledVector(up,co[1]).addScaledVector(right,co[2]);
+            let fwdOff=co[0], upOff=co[1], sideOff=co[2];
+            if(loopB>.01){ fwdOff=camMode==='wide'?-19.5:-13.2; upOff=camMode==='wide'?9.0:5.2; sideOff=0; camLerpRate=10.0; }
+            else if(jump&&jump.phase==='ramp'){ fwdOff-=1.8*jump.lip; upOff-=1.2*jump.lip; }
+            desired=focus.clone().addScaledVector(forward,fwdOff).addScaledVector(up,upOff).addScaledVector(right,sideOff);
             look=focus.clone().addScaledVector(forward,cl[0]).addScaledVector(up,cl[1]).addScaledVector(right,cl[2]);
             targetFov=cp.fov;
-            const stunt=this.curves.p1.getStuntAt?this.curves.p1.getStuntAt(camT):null;
-            if(stunt&&stunt.blend>.01){
-              const sc=this.computeStuntCamera(a,stunt,false);
-              desired.lerp(sc.pos,stunt.blend);
-              look.lerp(sc.look,stunt.blend);
-              targetFov+=(sc.fov-targetFov)*stunt.blend;
-              camLerpRate=10.5;
+            const dollyCam=(!jump&&this.curves.p1.getDollyCamAt)?this.curves.p1.getDollyCamAt(camT):null;
+            if(jump&&(jump.phase==='air'||jump.phase==='exit'||jump.dollyPos)){
+              const jc=this.computeJumpOrbitCamera(a,jump,false);
+              if(jc){
+                desired.lerp(jc.pos,jc.blend);
+                look.lerp(jc.look,jc.blend);
+                targetFov+=(jc.fov-targetFov)*jc.blend;
+                camLerpRate=jc.lerpRate;
+              }else if(jump.zone.isUnity){
+                camLerpRate=13.5;
+              }
+            }else if(dollyCam&&dollyCam.blend>.01){
+              const dist=dollyCam.pos.distanceTo(a);
+              const dFov=clamp(58-(Math.max(0,dist-22)*.38),36,58);
+              desired.lerp(dollyCam.pos,dollyCam.blend);
+              look.lerp(a.clone().addScaledVector(worldUp,1.45),dollyCam.blend);
+              targetFov+=(dFov-targetFov)*dollyCam.blend;
+              camLerpRate=7.5;
             }
             weatherFocus=focus;
           }
@@ -2888,11 +3076,12 @@
           this.updateWeather(weatherFocus,dt,time);
           this.updateFallingGifts(currentRace,dt,time);
           const alpha=this.camPos?1-Math.exp(-camLerpRate*Math.max(dt,.001)):1;
-          if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();}
-          else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);}
+          if(!this.camPos){this.camPos=desired.clone();this.camLook=look.clone();this.camUp=desiredUp.clone();}
+          else{this.camPos.lerp(desired,alpha);this.camLook.lerp(look,alpha);this.camUp.lerp(desiredUp,alpha).normalize();}
           this.camera.aspect=vw/vh;
           if(Math.abs(this.camera.fov-targetFov)>.05)this.camera.fov+=(targetFov-this.camera.fov)*alpha;
           this.camera.updateProjectionMatrix();
+          this.camera.up.copy(this.camUp);
           this.camera.position.copy(this.camPos);this.camera.lookAt(this.camLook);
           this.trackCameraReady=true;
         }
@@ -2907,7 +3096,7 @@
           splitCamP1={ pos:new THREE.Vector3(-2.45,isWide?11.5:6.4,z1+(isWide?21:13.5)), look:new THREE.Vector3(-2.45,1.8,z1-12), focus:new THREE.Vector3(-2.45,1.5,z1), fov:isWide?74:68 };
           splitCamP2={ pos:new THREE.Vector3( 2.45,isWide?11.5:6.4,z2+(isWide?21:13.5)), look:new THREE.Vector3( 2.45,1.8,z2-12), focus:new THREE.Vector3( 2.45,1.5,z2), fov:isWide?74:68 };
         }else{
-          this.camera.aspect=vw/vh; this.camera.updateProjectionMatrix();
+          this.camera.aspect=vw/vh; this.camera.up.set(0,1,0); this.camera.updateProjectionMatrix();
           this.camera.position.set(isWide?6.2:3.6,isWide?13.6:7.0,cz+(isWide?23.5:14.2));this.camera.lookAt(0,1.9,cz-(isWide?14:11));
         }
       }
@@ -2928,6 +3117,7 @@
         this.renderer.setViewport(0,0,halfW,vh);
         this.renderer.setScissor(0,0,halfW,vh);
         this.camera.aspect=halfW/vh; this.camera.fov=splitCamP1.fov; this.camera.updateProjectionMatrix();
+        this.camera.up.copy(splitCamP1.up||new THREE.Vector3(0,1,0));
         this.camera.position.copy(splitCamP1.pos); this.camera.lookAt(splitCamP1.look);
         this.sun.position.copy(splitCamP1.focus).add(new THREE.Vector3(-25,40,22)); this.sunTarget.position.copy(splitCamP1.focus);
         if(this.snowPoints&&this.snowPoints.visible)this.snowPoints.position.set(splitCamP1.focus.x,splitCamP1.focus.y+12,splitCamP1.focus.z);
@@ -2937,6 +3127,7 @@
         this.renderer.setViewport(halfW,0,rightW,vh);
         this.renderer.setScissor(halfW,0,rightW,vh);
         this.camera.aspect=rightW/vh; this.camera.fov=splitCamP2.fov; this.camera.updateProjectionMatrix();
+        this.camera.up.copy(splitCamP2.up||new THREE.Vector3(0,1,0));
         this.camera.position.copy(splitCamP2.pos); this.camera.lookAt(splitCamP2.look);
         this.sun.position.copy(splitCamP2.focus).add(new THREE.Vector3(-25,40,22)); this.sunTarget.position.copy(splitCamP2.focus);
         if(this.snowPoints&&this.snowPoints.visible)this.snowPoints.position.set(splitCamP2.focus.x,splitCamP2.focus.y+12,splitCamP2.focus.z);
@@ -2983,7 +3174,8 @@
 
   function makeRacer(charIndex, human=true) {
     return { char:CHARACTERS[charIndex], human, distance:0, velocity:0, acceleration:0, boostReady:true, boostCooldown:0, boostMaxCooldown:3, boostFx:0, bumpFx:0, taps:0,
-      lap:1, collectedLap:new Set(), smashedLap:new Set(), combo:0, comboTimer:0, holdTimer:0, starCogs:0, wasBoostReady:true, inInertia:false, inertiaVel:0,
+      lap:1, collectedLap:new Set(), smashedLap:new Set(), combo:0, comboTimer:0, holdTimer:0, starCogs:0, wasBoostReady:true,
+      inInertia:false, inertiaVel:0, jumpPhase:null, jumpAir:false, canTrickNow:false, trickWindowKey:null, trickDoneKey:null, trickActive:false, trickDone:false, trickType:'barrel_left', trickProg:0, stuntSeq:0, jumpTricksLanded:0, landBounce:0, aiTriedTrickKey:null,
       inputDeltas:[.5,.5,.5,.5,.5],inputIndex:0,lastInputTime:0 };
   }
 
@@ -3060,10 +3252,12 @@
     syncCameraButton(); syncWeatherUI();
     $('#raceScreen').classList.toggle('two-player', state.mode==='two');
     $('#raceScreen').classList.toggle('free-drive', isFree);
-    $('#raceScreen').classList.remove('photo-finish');
+    $('#raceScreen').classList.remove('photo-finish', 'jump-air');
     if($('#photoBadge'))$('#photoBadge').hidden=true;
     if($('#stuntBadge'))$('#stuntBadge').hidden=true;
     if($('#photoStamp'))$('#photoStamp').hidden=true;
+    $$('.stunt-control').forEach(b=>{b.hidden=true});
+    $$('.boost-control').forEach(b=>{b.hidden=false});
     if($('#photoFlash'))$('#photoFlash').classList.remove('snap');
     if ($('#finishFreeButton')) $('#finishFreeButton').hidden = !isFree;
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
@@ -3172,9 +3366,28 @@
     const session=race?.session;setTimeout(()=>{if(race?.session===session)el.classList.remove('show')},duration);
   }
 
+  function triggerJumpStunt(who) {
+    if(!race?.running||race.paused||race.over)return false;
+    const r=race[who]; if(!r||!r.canTrickNow||r.trickActive)return false;
+    r.trickActive=true;
+    r.trickDoneKey=r.trickWindowKey;
+    r.canTrickNow=false;
+    r.trickType=STUNT_TYPES[(r.stuntSeq++)%STUNT_TYPES.length];
+    r.trickProg=0;
+    if(threeRace.active) threeRace.spawnStuntSparkles(who);
+    if(r.human){
+      sfx('sfx-boost-ready',.72);
+      sfx(r.char.whistle||'whistle-thomas',.72);
+      vibrate([20,14,32]);
+    }
+    updateRaceControls();
+    return true;
+  }
+
   function accelerate(who, visualButton=null, fromHold=false) {
     if(!race?.running||race.paused||race.over)return;
     const r=race[who]; if(!r?.human)return;
+    if(!fromHold && r.canTrickNow && !r.trickActive){ triggerJumpStunt(who); return; }
     const inputNow=performance.now()/1000;
     const delta=r.lastInputTime?(inputNow-r.lastInputTime):1;
     if(r.lastInputTime){r.inputDeltas[r.inputIndex%5]=clamp(delta,.04,2);r.inputIndex++}
@@ -3198,7 +3411,9 @@
 
   function useBoost(who) {
     if(!race?.running||race.paused||race.over)return;
-    const r=race[who];if(!r||!r.human||!r.boostReady)return;
+    const r=race[who];if(!r||!r.human)return;
+    if(r.jumpAir){ triggerJumpStunt(who); return; }
+    if(!r.boostReady)return;
     const bLv = (save.upgrades.boost||1)-1;
     let power = UPGRADE_CONFIG[2].values[bLv] || 18;
     let cd = UPGRADE_CONFIG[2].cooldowns[bLv] || 3;
@@ -3248,6 +3463,7 @@
     b.addEventListener('lostpointercapture', release);
   });
   $$('.boost-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();useBoost(b.dataset.player)}));
+  $$('.stunt-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();triggerJumpStunt(b.dataset.player)}));
   $$('.horn-control').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();blowHorn(b.dataset.player)}));
   window.addEventListener('keydown', e => {
     if(state.currentScreen!=='raceScreen')return;
@@ -3268,20 +3484,72 @@
   });
   window.addEventListener('blur', clearHeldInputs);
 
-  function updateRacer(r,dt,who) {
+  function updateRacer(r,dt,who,realDt=dt) {
     const isFree = race.mode === 'free';
     const speedCfg = RACE_SPEEDS[save.settings.raceSpeed] || RACE_SPEEDS.medium;
     const speedMul = isFree ? speedCfg.freeMul : speedCfg.mul;
     const curve = threeRace.curves?.[who];
     const curLapFrac = race.lapLength > 0 ? clamp(((r.distance % race.lapLength) + race.lapLength) % race.lapLength / race.lapLength, 0, 1) : 0;
-    const stunt = curve?.getStuntAt ? curve.getStuntAt(curLapFrac) : null;
-    const steepAir = !stunt && curve?.isSteepAt ? curve.isSteepAt(curLapFrac) : false;
-    const onInertia = Boolean(stunt || steepAir);
+    const jump = curve?.getJumpAt ? curve.getJumpAt(curLapFrac) : null;
+    const loop = curve?.getLoopAt ? curve.getLoopAt(curLapFrac) : null;
+    const steepAir = !jump && !loop && curve?.isSteepAt ? curve.isSteepAt(curLapFrac) : false;
+    const inJumpMotion = Boolean(jump && (jump.phase === 'ramp' || jump.phase === 'air' || curLapFrac <= jump.zone.rampEnd));
+    const onInertia = Boolean(inJumpMotion || loop || steepAir);
+
+    // Track airborne jump phase transitions, multi-trick windows (e.g. Roaring Falls MouthDrop x3!) & landing squash/sparks!
+    const wasAir = r.jumpAir;
+    const nowAir = Boolean(jump && jump.phase === 'air');
+    r.jumpPhase = jump ? jump.phase : null;
+    r.jumpAir = nowAir;
+    if (nowAir) {
+      if (!wasAir) { r.trickActive = false; r.trickDone = false; r.trickProg = 0; r.trickDoneKey = null; r.aiTriedTrickKey = null; r.jumpTricksLanded = 0; }
+      const winIdx = jump.activeTrickIdx;
+      const winKey = winIdx >= 0 ? `${jump.zone.id}:${winIdx}:${r.lap}` : null;
+      r.trickWindowKey = winKey;
+      r.canTrickNow = Boolean(winKey && r.trickDoneKey !== winKey && !r.trickActive);
+      if (!r.human && r.canTrickNow && r.aiTriedTrickKey !== winKey) {
+        r.aiTriedTrickKey = winKey;
+        if (Math.random() < 0.72) triggerJumpStunt(who);
+      }
+      if (r.trickActive) {
+        // Complete full 360° trick in ~1.0s real-time, guaranteed upright before touchdown!
+        const rate = jump.u > 0.86 ? Math.max(1 / 1.0, (1 - r.trickProg) / 0.12) : (1 / 1.0);
+        r.trickProg += realDt * rate;
+        if (r.trickProg >= 1) {
+          r.trickProg = 1; r.trickActive = false; r.trickDone = true;
+          r.jumpTricksLanded = (r.jumpTricksLanded || 0) + 1;
+          if (threeRace.active) threeRace.spawnStuntSparkles(who);
+        }
+      }
+    } else {
+      r.canTrickNow = false;
+      r.trickWindowKey = null;
+      if (wasAir) {
+        // Touchdown! Red/yellow/blue wheel sparks + cartoon OnJumpSquashDone bounce + 360° stunt bonus!
+        let tricks = r.jumpTricksLanded || 0;
+        if (r.trickActive && r.trickProg >= 0.5) tricks++;
+        const tType = r.trickType || 'barrel_left';
+        r.trickActive = false; r.trickProg = 0; r.trickDone = false; r.jumpTricksLanded = 0;
+        r.landBounce = 0.34;
+        if (threeRace.active) threeRace.spawnLandingSparks(who);
+        if (r.human) { sfx('sfx-smash', .42); vibrate(22); }
+        if (tricks > 0) {
+          r.acceleration += 12 + (tricks - 1) * 4; r.boostFx = Math.max(r.boostFx, .72);
+          if (r.human) {
+            race.cogs += tricks; $('#raceCogCount').textContent = race.cogs;
+            sfx('sfx-cog', .76);
+            const msg = tricks > 1 ? L('stuntComboLand')(tricks) : L(tType === 'back_flip' ? 'stuntFlipLand' : (tType === 'front_flip' ? 'stuntFrontLand' : 'stuntRollLand'));
+            announce(msg, 1550);
+          }
+        }
+      }
+    }
+    if (r.landBounce > 0) r.landBounce = Math.max(0, r.landBounce - realDt);
 
     r.velocity += r.acceleration; r.acceleration = 0;
     if (onInertia) {
-      // Carry real momentum through jumps, 360° loops, and vertical drops even without pressing gas!
-      const floorVel = isFree ? 18 : (stunt?.kind === 'loop' ? 28 : 25);
+      // Carry real momentum through jump ramps, airborne arcs, 360° loops, and steep drops even hands-off!
+      const floorVel = isFree ? 19 : (loop ? 28 : 26);
       if (!r.inInertia) {
         r.inInertia = true;
         r.inertiaVel = Math.max(r.velocity, floorVel);
@@ -3297,8 +3565,8 @@
     }
 
     r.distance += r.velocity * dt * (race.speedScale || 1) * speedMul;
-    const dragRate = onInertia ? 0.08 : (isFree ? 0.75 : 1.0);
-    const minVelAfterDrag = onInertia ? (isFree ? 18 : 24) : 0;
+    const dragRate = onInertia ? 0.06 : (isFree ? 0.75 : 1.0);
+    const minVelAfterDrag = onInertia ? (isFree ? 19 : 25) : 0;
     r.velocity = Math.max(minVelAfterDrag, r.velocity - r.velocity * dt * dragRate);
     r.boostFx=Math.max(0,r.boostFx-dt);
     r.bumpFx=Math.max(0,r.bumpFx-dt);
@@ -3356,42 +3624,56 @@
     }
     if (!race.photoFinish && threeRace.curves && race.lapLength > 0) {
       const lapF = d => clamp(((d % race.lapLength) + race.lapLength) % race.lapLength / race.lapLength, 0, 1);
-      const s1 = threeRace.curves.p1?.getStuntAt ? threeRace.curves.p1.getStuntAt(lapF(race.p1.distance)) : null;
-      const s2 = race.mode === 'two' && threeRace.curves.p2?.getStuntAt ? threeRace.curves.p2.getStuntAt(lapF(race.p2.distance)) : null;
-      const hero = (s1 && (!s2 || s1.peak >= s2.peak)) ? { who:'p1', st:s1 } : (s2 ? { who:'p2', st:s2 } : null);
+      const j1 = threeRace.curves.p1?.getJumpAt ? threeRace.curves.p1.getJumpAt(lapF(race.p1.distance)) : null;
+      const j2 = race.mode === 'two' && threeRace.curves.p2?.getJumpAt ? threeRace.curves.p2.getJumpAt(lapF(race.p2.distance)) : null;
+      const air1 = j1?.phase === 'air' ? { who:'p1', j:j1 } : null;
+      const air2 = j2?.phase === 'air' ? { who:'p2', j:j2 } : null;
+      const heroAir = air1 || air2;
+      const l1 = threeRace.curves.p1?.getLoopAt ? threeRace.curves.p1.getLoopAt(lapF(race.p1.distance)) : null;
       const sb = $('#stuntBadge');
-      if (hero) {
-        const z = hero.st.zone;
-        const sid = `${hero.who}:${z.id}:${race[hero.who].lap}`;
+      $('#raceScreen').classList.toggle('jump-air', Boolean(heroAir));
+      if (heroAir) {
+        const z = heroAir.j.zone, rHero = race[heroAir.who];
+        const sid = `${heroAir.who}:${z.id}:${rHero.lap}`;
         if (race.activeStuntId !== sid) {
           race.activeStuntId = sid;
           race.stuntRealTime = 0;
           const nowMs = performance.now();
-          if (nowMs - (race.lastStuntSfxAt || 0) > 1500) {
+          if (nowMs - (race.lastStuntSfxAt || 0) > 1200) {
             race.lastStuntSfxAt = nowMs;
-            if (threeRace.active) threeRace.spawnStuntSparkles(hero.who);
-            sfx(hero.st.kind === 'loop' ? 'sfx-boost-ready' : 'sfx-lap', .45);
+            sfx('sfx-lap', .48);
             vibrate(18);
           }
         }
         race.stuntRealTime += dt;
-        const maxSlowSec = hero.st.kind === 'loop' ? 4.8 : 3.6;
-        const capFade = race.stuntRealTime < maxSlowSec ? 1 : clamp(1 - (race.stuntRealTime - maxSlowSec) / 0.6, 0, 1);
-        const minScale = isFree
-          ? (hero.st.kind === 'drop' ? 0.80 : 0.74)
-          : (hero.st.kind === 'jump' ? 0.54 : (hero.st.kind === 'loop' ? 0.58 : 0.68));
-        timeScale = 1 - (1 - minScale) * hero.st.peak * capFade;
+        // Authentic Unity JumpTimeScaleEvent bullet-time calibrated for smooth ~2.6-3.0s airtime (or ~5s for 3-trick MouthDrop!)
+        const speedMul = isFree ? speedCfg.freeMul : speedCfg.mul;
+        const rawDistPerSec = Math.max(18, rHero.velocity) * (race.speedScale || 1) * speedMul;
+        const winCount = (z.trickWindows && z.trickWindows.length) || 1;
+        const targetAirSec = winCount > 1 ? 4.8 : (isFree ? 2.6 : 2.75);
+        const unityTS = z.timeScale || 0.35;
+        const idealScale = clamp(Math.min(unityTS, z.airLen / Math.max(rawDistPerSec * targetAirSec, 1)), 0.24, 0.48);
+        const sm = x => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
+        const slowEnv = sm(heroAir.j.u / 0.10) * sm((1 - heroAir.j.u) / 0.14);
+        const maxSlow = winCount > 1 ? 5.8 : 3.5;
+        const capFade = race.stuntRealTime < maxSlow ? 1 : clamp(1 - (race.stuntRealTime - maxSlow) / 0.5, 0, 1);
+        timeScale = 1 - (1 - idealScale) * slowEnv * capFade;
         simDt = dt * timeScale;
         if (sb) {
-          const bKey = hero.st.kind === 'loop' ? 'stuntLoopBadge' : (hero.st.kind === 'drop' ? 'stuntDropBadge' : 'stuntJumpBadge');
-          sb.textContent = L(bKey);
-          sb.hidden = hero.st.blend < 0.18;
+          sb.textContent = L(rHero.canTrickNow ? 'stuntJumpBadge' : 'stuntDoingBadge');
+          sb.hidden = heroAir.j.u < 0.04 || heroAir.j.u > 0.96;
         }
+      } else if (l1 && l1.blend > 0.2) {
+        race.activeStuntId = null; race.stuntRealTime = 0;
+        timeScale = 1 - 0.14 * l1.blend;
+        simDt = dt * timeScale;
+        if (sb) { sb.textContent = L('stuntLoopBadge'); sb.hidden = false; }
       } else {
-        race.activeStuntId = null;
-        race.stuntRealTime = 0;
+        race.activeStuntId = null; race.stuntRealTime = 0;
         if (sb && !sb.hidden) sb.hidden = true;
       }
+    } else {
+      $('#raceScreen').classList.remove('jump-air');
     }
     race.timeScale = timeScale;
     race.elapsed+=simDt;if(race.mode==='one')updateAI(simDt);
@@ -3402,7 +3684,7 @@
         if(r.holdTimer<=0){ r.holdTimer=0.22; accelerate(who,null,true); }
       }
     });
-    updateRacer(race.p1,simDt,'p1');
+    updateRacer(race.p1,simDt,'p1',dt);
     if (isFree) {
       const targetDist = clamp(race.p1.distance + Math.sin(race.elapsed * .65) * 1.4, 0, race.lapLength);
       const prevD = race.p2.distance;
@@ -3419,7 +3701,7 @@
         }
       });
     } else {
-      updateRacer(race.p2,simDt,'p2');
+      updateRacer(race.p2,simDt,'p2',dt);
     }
     (isFree ? ['p1'] : ['p1','p2']).forEach(who=>{
       const r=race[who];
@@ -3505,7 +3787,11 @@
   function updateRaceControls() {
     if(!race)return;
     ['p1','p2'].forEach(who=>{
-      const b=$(`.boost-control[data-player="${who}"]`),r=race[who];if(!b||!r)return;
+      const b=$(`.boost-control[data-player="${who}"]`), sb=$(`.stunt-control[data-player="${who}"]`), r=race[who]; if(!b||!r)return;
+      const hideBoost = Boolean(r.jumpPhase === 'ramp' || r.jumpAir);
+      const showStunt = Boolean(r.human && r.canTrickNow && !r.trickActive && !race.photoFinish);
+      b.hidden = hideBoost;
+      if(sb) sb.hidden = !showStunt;
       const maxCd=r.boostMaxCooldown||3;
       b.classList.toggle('ready',r.boostReady);$('i',b).style.height=`${r.boostReady?100:clamp(1-r.boostCooldown/maxCd,0,1)*100}%`;
     });
@@ -3600,7 +3886,7 @@
   });
   $('#restartButton').addEventListener('click',()=>{tapSound();$('#pauseModal').hidden=true;launchWithOptionalQuiz(true)});
   $('#quitRaceButton').addEventListener('click',()=>{tapSound();quitRace()});
-  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#raceScreen').classList.remove('photo-finish');if($('#photoBadge'))$('#photoBadge').hidden=true;if($('#stuntBadge'))$('#stuntBadge').hidden=true;if($('#photoStamp'))$('#photoStamp').hidden=true;if($('#photoFlash'))$('#photoFlash').classList.remove('snap');$('#pauseModal').hidden=true;if($('#junctionModal'))$('#junctionModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
+  function quitRace(){clearCountdown();clearHeldInputs();raceSession++;race=null;$('#raceScreen').classList.remove('photo-finish','jump-air');if($('#photoBadge'))$('#photoBadge').hidden=true;if($('#stuntBadge'))$('#stuntBadge').hidden=true;$$('.stunt-control').forEach(b=>{b.hidden=true});$$('.boost-control').forEach(b=>{b.hidden=false});if($('#photoStamp'))$('#photoStamp').hidden=true;if($('#photoFlash'))$('#photoFlash').classList.remove('snap');$('#pauseModal').hidden=true;if($('#junctionModal'))$('#junctionModal').hidden=true;$('#gameLoading').hidden=true;setMusic('menu');updateStats();showScreen('modeScreen')}
 
   function makeConfetti(active=true) {
     const wrap=$('#confetti');wrap.innerHTML='';if(!active||!save.settings.motion)return;
