@@ -156,6 +156,7 @@
       <div class="photo-letterbox top" aria-hidden="true"></div>
       <div class="photo-letterbox bottom" aria-hidden="true"></div>
       <div id="photoBadge" class="photo-badge" hidden>📸 PHOTO FINISH!</div>
+      <div id="stuntBadge" class="stunt-badge" hidden>🚀 BAY CAO! • QUAY CHẬM</div>
       <div id="photoStamp" class="photo-stamp" hidden>📸 THOMAS CÁN ĐÍCH!</div>
       <div id="photoFlash" class="photo-flash" aria-hidden="true"></div>
       <div id="raceControls" class="race-controls">
@@ -213,6 +214,14 @@
         <label class="switch-row"><span id="lblMotion">✨ HIỆU ỨNG & RUNG</span><input id="motionToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblFastStart">⚡ VÀO THẲNG MENU</span><input id="fastStartToggle" type="checkbox" checked><i></i></label>
         <div class="switch-row lang-row"><span id="lblLang">🌐 NGÔN NGỮ</span><button id="langToggleBtn" class="lang-pill" type="button">🇻🇳 Tiếng Việt</button></div>
+        <div class="switch-row speed-row">
+          <span id="lblRaceSpeed">🚂 TỐC ĐỘ ĐUA</span>
+          <div class="speed-pills" id="raceSpeedGroup">
+            <button type="button" data-speed="slow" id="speedSlow">🐢 CHẬM</button>
+            <button type="button" data-speed="medium" id="speedMedium">🚂 VỪA</button>
+            <button type="button" data-speed="fast" id="speedFast">⚡ NHANH</button>
+          </div>
+        </div>
         <div class="offline-box">
           <div class="offline-head"><strong id="offlineTitle">📥 CHƠI OFFLINE 100%</strong><span id="offlineStatusText">Đang kiểm tra…</span></div>
           <div class="offline-bar"><i id="offlineProgressBar"></i></div>
