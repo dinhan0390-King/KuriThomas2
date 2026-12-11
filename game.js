@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v14';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v15';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -44,9 +44,11 @@
       quizBack: '← Quay lại',
       qStepMath: '1. 🔢 Toán', qStepMathDone: '✅ 1. Toán',
       qStepVi: '2. 🇻🇳 Tiếng Việt', qStepViDone: '✅ 2. Tiếng Việt',
-      quizMathBadge: (a, b) => `🔢 BƯỚC 1/2 • TOÁN (${a} – ${b})`, quizViBadge: t => `🇻🇳 BƯỚC 2/2 • ${t}`,
+      quizMathBadge: (a, b, t) => `🔢 BƯỚC 1/2 • TOÁN${t === 3 ? ' 3 SỐ' : ''} (${a} – ${b})`, quizViBadge: t => `🇻🇳 BƯỚC 2/2 • ${t}`,
       lblMathRange: '🔢 PHẠM VI TOÁN (A – B)', saveMathRangeBtn: '💾 LƯU',
+      lblMathTerms: '🧮 KIỂU PHÉP TÍNH', mathTerms2: '2 SỐ', mathTerms3: '3 SỐ', mathTermsMix: '2 & 3 SỐ',
       mathRangeSavedOk: (a, b) => `✅ Đã đặt phạm vi Toán từ ${a} đến ${b}!`,
+      mathTermsSavedOk: t => `✅ Đã chuyển sang phép tính ${t === '3' ? '3 số' : (t === 'mix' ? 'trộn 2 & 3 số' : '2 số')}!`,
       mathRangeErr: 'Nhập 2 số hợp lệ từ 0 đến 999 nhé.',
       quizMathRight: '🎉 Đúng rồi! +1 ⚙ — Tiếp câu Tiếng Việt nào!',
       quizMathWrong: (expr, ans) => `Chưa đúng rồi! ${expr} = ${ans} — Làm câu tính khác nhé!`,
@@ -179,9 +181,11 @@
       quizBack: '← Back',
       qStepMath: '1. 🔢 Math', qStepMathDone: '✅ 1. Math',
       qStepVi: '2. 🇻🇳 Vietnamese', qStepViDone: '✅ 2. Vietnamese',
-      quizMathBadge: (a, b) => `🔢 STEP 1/2 • MATH (${a} – ${b})`, quizViBadge: t => `🇻🇳 STEP 2/2 • ${t}`,
+      quizMathBadge: (a, b, t) => `🔢 STEP 1/2 • ${t === 3 ? '3-NUM ' : ''}MATH (${a} – ${b})`, quizViBadge: t => `🇻🇳 STEP 2/2 • ${t}`,
       lblMathRange: '🔢 MATH RANGE (A – B)', saveMathRangeBtn: '💾 SAVE',
+      lblMathTerms: '🧮 EQUATION TYPE', mathTerms2: '2 NUMS', mathTerms3: '3 NUMS', mathTermsMix: '2 & 3',
       mathRangeSavedOk: (a, b) => `✅ Math range set to ${a} – ${b}!`,
+      mathTermsSavedOk: t => `✅ Math mode set to ${t === '3' ? '3 numbers' : (t === 'mix' ? '2 & 3 numbers mix' : '2 numbers')}!`,
       mathRangeErr: 'Enter valid numbers between 0 and 999.',
       quizMathRight: '🎉 Correct! +1 ⚙ — Now 1 Vietnamese picture!',
       quizMathWrong: (expr, ans) => `Not quite! ${expr} = ${ans} — Try a new math problem!`,
@@ -375,7 +379,7 @@
     upgrades: { start:1, steam:1, boost:1 },
     decor: { smoke:'classic', hat:'none', cargo:'none', ownedSmoke:['classic'], ownedHat:['none'], ownedCargo:['none'] },
     racePrefs: { difficulty:'normal', laps:1 },
-    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', quizEnabled:true, quizMode:'both', mathMin:1, mathMax:50 },
+    settings: { music:true, sound:true, motion:true, fastStart:true, lang:'vi', cameraMode:'chase', weather:'sunny', quizEnabled:true, quizMode:'both', mathMin:1, mathMax:50, mathTerms:'2' },
     parentLock: { enabled:true, limit:5, lockMinutes:60, racesPlayed:0, locked:false, lockedUntil:0, pin:'1234', studyCount:0 }
   };
 
@@ -391,6 +395,7 @@
         ? LAB.normalizeMathRange(mergedSettings.mathMin ?? 1, mergedSettings.mathMax ?? 50)
         : [1, 50];
       mergedSettings.mathMin = mLo; mergedSettings.mathMax = mHi;
+      if (!['2', '3', 'mix'].includes(String(mergedSettings.mathTerms))) mergedSettings.mathTerms = '2';
       const mergedDecor = {
         ...defaults.decor, ...(saved.decor || {}),
         ownedSmoke: [...new Set(['classic', ...((saved.decor && saved.decor.ownedSmoke) || [])])],
@@ -1214,12 +1219,20 @@
     setTxt('#unlockAllBtn', L('unlockAllBtn')(CHARACTERS.length));
     setTxt('#lblMathRange', L('lblMathRange'));
     setTxt('#saveMathRangeBtn', L('saveMathRangeBtn'));
+    setTxt('#lblMathTerms', L('lblMathTerms'));
+    setTxt('#mathTerms2', L('mathTerms2'));
+    setTxt('#mathTerms3', L('mathTerms3'));
+    setTxt('#mathTermsMix', L('mathTermsMix'));
     const mLo = save.settings.mathMin ?? 1, mHi = save.settings.mathMax ?? 50;
+    const mTerms = String(save.settings.mathTerms || '2');
     setTxt('#mathRangePreview', `${mLo} – ${mHi}`);
     if ($('#mathMinInput')) $('#mathMinInput').value = String(mLo);
     if ($('#mathMaxInput')) $('#mathMaxInput').value = String(mHi);
     $$('#mathPresets button').forEach(b => {
       b.classList.toggle('active', Number(b.dataset.min) === mLo && Number(b.dataset.max) === mHi);
+    });
+    $$('#mathTermsGroup button').forEach(b => {
+      b.classList.toggle('active', b.dataset.terms === mTerms);
     });
     const tog = $('#parentLockToggle'); if (tog) tog.checked = Boolean(pl.enabled);
   }
@@ -1430,6 +1443,15 @@
     const b = e.target.closest('button'); if (!b || !parentAdminUnlocked) return;
     applyMathRange(b.dataset.min, b.dataset.max);
   });
+  $('#mathTermsGroup')?.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !parentAdminUnlocked) return;
+    const t = ['2', '3', 'mix'].includes(b.dataset.terms) ? b.dataset.terms : '2';
+    save.settings.mathTerms = t;
+    storeSave(); syncParentUI();
+    const msg = $('#parentAdminMsg');
+    if (msg) { msg.textContent = L('mathTermsSavedOk')(t); msg.classList.add('ok'); }
+    sfx('sfx-upgrade', .82);
+  });
 
   /* Mandatory 2-Step Pre-Race Quiz: Step 1 (Typed 2-digit Math) + Step 2 (400 Vietnamese Pictures). Wrong -> new question! */
   let activeQuiz = null, quizMathBuf = '', quizBusy = false, quizStep = 0, quizToken = 0, quizReturnPause = false;
@@ -1463,13 +1485,14 @@
     const promptBox = $('#quizPromptBox');
     const mathWrap = $('#quizMathPadWrap'), choiceWrap = $('#quizChoicesWrap');
     if (step === 1) {
-      const mLo = save.settings.mathMin ?? 1, mHi = save.settings.mathMax ?? 50;
-      let q = LAB.generateMathQuestion(mLo, mHi);
-      for (let i = 0; i < 6 && prevExpr && q.expr === prevExpr; i++) q = LAB.generateMathQuestion(mLo, mHi);
+      const mLo = save.settings.mathMin ?? 1, mHi = save.settings.mathMax ?? 50, mTerms = String(save.settings.mathTerms || '2');
+      let q = LAB.generateMathQuestion(mLo, mHi, mTerms);
+      for (let i = 0; i < 6 && prevExpr && q.expr === prevExpr; i++) q = LAB.generateMathQuestion(mLo, mHi, mTerms);
       activeQuiz = q;
-      $('#quizKindBadge').textContent = L('quizMathBadge')(q.min ?? mLo, q.max ?? mHi);
+      $('#quizKindBadge').textContent = L('quizMathBadge')(q.min ?? mLo, q.max ?? mHi, q.terms || 2);
       promptBox.innerHTML = `<span class="q-ico">🧮</span>${activeQuiz.expr} = ?`;
       $('#quizMathExpr').textContent = `${activeQuiz.expr} =`;
+      $('.math-answer-box')?.classList.toggle('is-3term', activeQuiz.terms === 3);
       $('#quizMathValue').textContent = '?';
       mathWrap.hidden = false; choiceWrap.hidden = true;
     } else {

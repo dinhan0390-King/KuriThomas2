@@ -69,14 +69,79 @@ window.KURI_LAB = (() => {
     return [lo, hi];
   }
 
-  function generateMathQuestion(minVal = 1, maxVal = 50) {
+  function generateMathQuestion(minVal = 1, maxVal = 50, termsMode = '2') {
     const [lo, hi] = normalizeMathRange(minVal, maxVal);
+    const useThree = termsMode === '3' || (termsMode === 'mix' && Math.random() < 0.5);
+    const minOp = lo === 0 && hi >= 2 ? 1 : lo;
+    if (useThree) {
+      // Child-friendly 3-term arithmetic: NEVER negative mid-step or final answer, and stays within [lo, hi] when feasible!
+      const patterns = [];
+      if (minOp * 3 <= hi) patterns.push('++', '++');
+      else patterns.push('++');
+      patterns.push('+-', '-+');
+      if (hi - minOp * 2 >= minOp) patterns.push('--');
+      const pat = patterns[randInt(0, patterns.length - 1)];
+      let a, b, c, op1, op2, answer;
+      if (pat === '++') {
+        op1 = '+'; op2 = '+';
+        if (minOp * 3 <= hi) {
+          const sum = randInt(minOp * 3, hi);
+          const rem = sum - minOp * 3;
+          const k1 = randInt(0, rem), k2 = randInt(0, rem);
+          const loCut = Math.min(k1, k2), hiCut = Math.max(k1, k2);
+          a = minOp + loCut;
+          b = minOp + (hiCut - loCut);
+          c = minOp + (rem - hiCut);
+        } else {
+          a = randInt(lo, hi); b = randInt(lo, hi); c = randInt(lo, hi);
+        }
+        answer = a + b + c;
+      } else if (pat === '+-') {
+        op1 = '+'; op2 = '−';
+        if (minOp * 2 <= hi) {
+          const midSum = randInt(minOp * 2, hi);
+          const rem = midSum - minOp * 2;
+          const split = randInt(0, rem);
+          a = minOp + split;
+          b = minOp + (rem - split);
+        } else {
+          a = randInt(lo, hi); b = randInt(lo, hi);
+        }
+        const mid = a + b;
+        const maxC = Math.min(hi, mid);
+        c = randInt(Math.min(minOp, maxC), Math.max(Math.min(minOp, maxC), maxC));
+        answer = mid - c;
+      } else if (pat === '-+') {
+        op1 = '−'; op2 = '+';
+        const minA = Math.min(hi, lo + 1);
+        a = randInt(minA, hi);
+        const bLo = Math.min(minOp, a);
+        const bHi = Math.max(bLo, a - (a > bLo ? 1 : 0));
+        b = randInt(bLo, bHi);
+        const mid = a - b;
+        if (mid + minOp <= hi) {
+          c = randInt(minOp, Math.max(minOp, hi - mid));
+        } else {
+          c = randInt(lo, hi);
+        }
+        answer = mid + c;
+      } else {
+        op1 = '−'; op2 = '−';
+        a = randInt(Math.min(hi, minOp * 2 + 1), hi);
+        const sub = randInt(minOp * 2, a);
+        const rem = sub - minOp * 2;
+        const split = randInt(0, rem);
+        b = minOp + split;
+        c = minOp + (rem - split);
+        answer = a - b - c;
+      }
+      return { kind:'math', terms:3, a, b, c, op:op1, op2, answer:String(answer), expr:`${a} ${op1} ${b} ${op2} ${c}`, min:lo, max:hi };
+    }
     const isAdd = Math.random() < 0.55;
     let a, b, answer, op;
     if (isAdd) {
       op = '+';
       if (lo * 2 <= hi) {
-        const minOp = lo === 0 && hi >= 2 ? 1 : lo;
         const maxA = Math.max(minOp, hi - minOp);
         a = randInt(minOp, maxA);
         const maxB = Math.max(minOp, hi - a);
@@ -96,7 +161,7 @@ window.KURI_LAB = (() => {
       b = randInt(minB, maxB);
       answer = a - b;
     }
-    return { kind:'math', a, b, op, answer:String(answer), expr:`${a} ${op} ${b}`, min:lo, max:hi };
+    return { kind:'math', terms:2, a, b, op, answer:String(answer), expr:`${a} ${op} ${b}`, min:lo, max:hi };
   }
 
   const recentVi = [];
@@ -140,9 +205,9 @@ window.KURI_LAB = (() => {
     return { kind:'vietnamese', tag:meta.tag, icon, q:meta.q, choices, ans, iconChoices:false };
   }
 
-  function pickQuizQuestion(mode = 'both', minVal = 1, maxVal = 50) {
+  function pickQuizQuestion(mode = 'both', minVal = 1, maxVal = 50, termsMode = '2') {
     const useMath = mode === 'math' ? true : (mode === 'vietnamese' ? false : Math.random() < 0.5);
-    return useMath ? generateMathQuestion(minVal, maxVal) : generateVietnamesePictureQuestion();
+    return useMath ? generateMathQuestion(minVal, maxVal, termsMode) : generateVietnamesePictureQuestion();
   }
 
   return { WEATHER_ORDER, WEATHERS, DECOR_SHOP, VIETNAMESE_PICTURE_BANK, normalizeMathRange, generateMathQuestion, generateVietnamesePictureQuestion, pickQuizQuestion };

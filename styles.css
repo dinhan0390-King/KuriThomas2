@@ -212,6 +212,11 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .math-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:.4rem}
 .math-presets button{padding:.26rem .3rem;border:2px solid #9dc9df;border-radius:999px;background:#fff;color:#0e537d;font:900 clamp(.6rem,1.08vw,.76rem) Arial,sans-serif;transition:.14s}
 .math-presets button.active{border-color:#fff;background:linear-gradient(#ffab2e,#e06d00);box-shadow:0 2px 0 #8f4300;color:#fff}
+.math-terms-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:.45rem;padding-top:.4rem;border-top:1px dashed #a8cde0;color:#14516f;font-size:clamp(.6rem,1.08vw,.78rem);font-weight:1000}
+.math-terms-pills{display:flex;gap:4px}
+.math-terms-pills button{padding:.24rem .5rem;border:2px solid #9dc9df;border-radius:999px;background:#fff;color:#0e537d;font:900 clamp(.58rem,1.02vw,.74rem) Arial,sans-serif;transition:.14s;white-space:nowrap}
+.math-terms-pills button.active{border-color:#fff;background:linear-gradient(#7b5ce8,#4a2fb5);box-shadow:0 2px 0 #2b1875;color:#fff}
+.math-answer-box.is-3term{font-size:clamp(.9rem,1.95vw,1.35rem);gap:.38rem;padding:.48rem .6rem}
 #resultSummary{position:absolute;left:10%;right:10%;bottom:21%;margin:0;font-size:clamp(.75rem,1.5vw,1.05rem);font-weight:900}.result-stats{position:absolute;left:15%;right:15%;bottom:13%;display:flex;justify-content:center;gap:2rem;font:800 clamp(.65rem,1.25vw,.9rem) Grobold,Arial,sans-serif;color:#2d5e79}.result-stats b{color:#d68400}
 .result-actions{position:absolute;left:8%;right:8%;bottom:3%;display:flex;justify-content:center;gap:clamp(8px,1.5vw,18px)}
 .action-button,.wide-button{padding:.65rem 1.25rem;border:4px solid #fff;border-radius:999px;box-shadow:0 5px 0 #794115;color:#fff;font-size:clamp(.68rem,1.35vw,1rem);font-weight:1000;letter-spacing:.035em;text-shadow:0 2px rgba(0,0,0,.25)}.action-button.red,.wide-button.red{background:linear-gradient(#f5573f,#c81d2d);box-shadow:0 5px 0 #7d1420}.action-button.green,.wide-button.green{background:linear-gradient(#1dcd72,#078b50);box-shadow:0 5px 0 #075b38}.action-button.yellow,.wide-button.yellow{background:linear-gradient(#ffd836,#ef9200);box-shadow:0 5px 0 #9d5700}
