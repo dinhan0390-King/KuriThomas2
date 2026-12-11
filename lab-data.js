@@ -3,30 +3,30 @@ window.KURI_LAB = (() => {
 
   const WEATHER_ORDER = ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = {
-    sunny:  { id:'sunny',  icon:'☀️', vi:'NẮNG ĐẸP',  en:'SUNNY',  sky:0x7bc8ed, fog:null,     fogDensity:0,      hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4,  sunCol:0xfff4d7, sunInt:2.15, headlight:0,    exposure:1.08 },
-    sunset: { id:'sunset', icon:'🌅', vi:'HOÀNG HÔN', en:'SUNSET', sky:0xf5844e, fog:0xf2875c, fogDensity:0.0038, hemiSky:0xffcba4, hemiGround:0x4b2442, hemiInt:1.25, sunCol:0xff8f40, sunInt:2.3,  headlight:0.55, exposure:1.02 },
-    night:  { id:'night',  icon:'🌙', vi:'BAN ĐÊM',   en:'NIGHT',  sky:0x071329, fog:0x091933, fogDensity:0.0052, hemiSky:0x36548c, hemiGround:0x0c1526, hemiInt:0.62, sunCol:0x7aa4e8, sunInt:0.55, headlight:1.0,  exposure:0.96 },
-    snow:   { id:'snow',   icon:'❄️', vi:'TUYẾT RƠI', en:'SNOW',   sky:0x89c4eb, fog:0xcce3f5, fogDensity:0.0014, hemiSky:0xeaf6ff, hemiGround:0x668299, hemiInt:1.5,  sunCol:0xf0f8ff, sunInt:1.85, headlight:0.25, exposure:1.06 }
+    sunny:  { id:'sunny',  icon:'☀️', vi:'NẮNG ĐẸP',  ja:'はれ',     en:'SUNNY',  sky:0x7bc8ed, fog:null,     fogDensity:0,      hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4,  sunCol:0xfff4d7, sunInt:2.15, headlight:0,    exposure:1.08 },
+    sunset: { id:'sunset', icon:'🌅', vi:'HOÀNG HÔN', ja:'ゆうやけ', en:'SUNSET', sky:0xf5844e, fog:0xf2875c, fogDensity:0.0038, hemiSky:0xffcba4, hemiGround:0x4b2442, hemiInt:1.25, sunCol:0xff8f40, sunInt:2.3,  headlight:0.55, exposure:1.02 },
+    night:  { id:'night',  icon:'🌙', vi:'BAN ĐÊM',   ja:'よる',     en:'NIGHT',  sky:0x071329, fog:0x091933, fogDensity:0.0052, hemiSky:0x36548c, hemiGround:0x0c1526, hemiInt:0.62, sunCol:0x7aa4e8, sunInt:0.55, headlight:1.0,  exposure:0.96 },
+    snow:   { id:'snow',   icon:'❄️', vi:'TUYẾT RƠI', ja:'ゆき',     en:'SNOW',   sky:0x89c4eb, fog:0xcce3f5, fogDensity:0.0014, hemiSky:0xeaf6ff, hemiGround:0x668299, hemiInt:1.5,  sunCol:0xf0f8ff, sunInt:1.85, headlight:0.25, exposure:1.06 }
   };
 
   const DECOR_SHOP = {
     smoke: [
-      { id:'classic', icon:'☁️', cost:0,  vi:'Khói Trắng',    en:'Classic Steam',  viDesc:'Khói hơi nước cổ điển',              enDesc:'Original white steam puffs' },
-      { id:'rainbow', icon:'🌈', cost:8,  vi:'Khói Cầu Vồng', en:'Rainbow Smoke',  viDesc:'Phun khói 7 sắc cầu vồng rực rỡ',   enDesc:'Vibrant 7-color rainbow puffs' },
-      { id:'bubbles', icon:'🫧', cost:10, vi:'Khói Bong Bóng',en:'Bubble Trail',   viDesc:'Bong bóng xà phòng lấp lánh bay lên',enDesc:'Shimmering floating soap bubbles' },
-      { id:'stars',   icon:'✨', cost:12, vi:'Khói Ngôi Sao', en:'Starlight Puff', viDesc:'Ngôi sao lấp lánh phát sáng theo tàu',enDesc:'Glowing golden & neon star trail' }
+      { id:'classic', icon:'☁️', cost:0,  vi:'Khói Trắng',    ja:'しろいけむり',   en:'Classic Steam',  viDesc:'Khói hơi nước cổ điển',              jaDesc:'いつもの白い蒸気けむり',             enDesc:'Original white steam puffs' },
+      { id:'rainbow', icon:'🌈', cost:8,  vi:'Khói Cầu Vồng', ja:'にじいろけむり', en:'Rainbow Smoke',  viDesc:'Phun khói 7 sắc cầu vồng rực rỡ',   jaDesc:'7色のにじいろ煙がふわふわ！',        enDesc:'Vibrant 7-color rainbow puffs' },
+      { id:'bubbles', icon:'🫧', cost:10, vi:'Khói Bong Bóng',ja:'シャボンだま',   en:'Bubble Trail',   viDesc:'Bong bóng xà phòng lấp lánh bay lên',jaDesc:'きらきらシャボン玉がとんでいくよ',   enDesc:'Shimmering floating soap bubbles' },
+      { id:'stars',   icon:'✨', cost:12, vi:'Khói Ngôi Sao', ja:'きらきらスター', en:'Starlight Puff', viDesc:'Ngôi sao lấp lánh phát sáng theo tàu',jaDesc:'ひかるお星さまのトレイル',          enDesc:'Glowing golden & neon star trail' }
     ],
     hat: [
-      { id:'none',  icon:'🚂', cost:0,  vi:'Nguyên Bản',       en:'Original',     viDesc:'Dáng đầu tàu chuẩn nguyên gốc',           enDesc:'Classic engine look' },
-      { id:'party', icon:'🎉', cost:8,  vi:'Mũ Sinh Nhật',     en:'Party Hat',    viDesc:'Đội mũ tiệc sọc màu có quả bông vàng',    enDesc:'Colorful striped party hat' },
-      { id:'crown', icon:'👑', cost:10, vi:'Vương Miện Vàng',  en:'Royal Crown',  viDesc:'Vương miện vua đường ray nạm ngọc 3D',    enDesc:'3D golden crown with jewels' },
-      { id:'gold',  icon:'✨', cost:18, vi:'Tàu Vàng Hoàng Kim',en:'Golden Engine',viDesc:'Ánh kim hoàng kim + vương miện phát sáng',enDesc:'Metallic gold shine + crown' }
+      { id:'none',  icon:'🚂', cost:0,  vi:'Nguyên Bản',       ja:'オリジナル',     en:'Original',     viDesc:'Dáng đầu tàu chuẩn nguyên gốc',           jaDesc:'いつものカッコいい姿',               enDesc:'Classic engine look' },
+      { id:'party', icon:'🎉', cost:8,  vi:'Mũ Sinh Nhật',     ja:'パーティーぼうし',en:'Party Hat',    viDesc:'Đội mũ tiệc sọc màu có quả bông vàng',    jaDesc:'カラフルなパーティーとんがり帽子',   enDesc:'Colorful striped party hat' },
+      { id:'crown', icon:'👑', cost:10, vi:'Vương Miện Vàng',  ja:'おうごんの王冠', en:'Royal Crown',  viDesc:'Vương miện vua đường ray nạm ngọc 3D',    jaDesc:'宝石つき3Dゴールデン王冠',           enDesc:'3D golden crown with jewels' },
+      { id:'gold',  icon:'✨', cost:18, vi:'Tàu Vàng Hoàng Kim',ja:'ゴールデン機関車',en:'Golden Engine',viDesc:'Ánh kim hoàng kim + vương miện phát sáng',jaDesc:'ピカピカの黄金ボディ＋王冠',         enDesc:'Metallic gold shine + crown' }
     ],
     cargo: [
-      { id:'none',       icon:'➖', cost:0,  count:0, bonus:0, vi:'Không Kéo Toa',        en:'Engine Only',         viDesc:'Chạy nhẹ không kéo thêm toa',                   enDesc:'Solo engine run' },
-      { id:'gifts',      icon:'🎁', cost:6,  count:1, bonus:1, vi:'Toa Quà & Kẹo (+1 ⚙)', en:'Gift Car (+1 ⚙)',     viDesc:'Kéo 1 toa đầy hộp quà thắt nơ (+1 ⚙ về đích)', enDesc:'Pulls 1 festive gift wagon (+1 ⚙ finish)' },
-      { id:'coaches',    icon:'🚃', cost:12, count:2, bonus:2, vi:'2 Toa Khách (+2 ⚙)',   en:'2 Coaches (+2 ⚙)',    viDesc:'Kéo 2 toa hành khách Annie & Clarabel (+2 ⚙)', enDesc:'Pulls 2 classic passenger coaches (+2 ⚙)' },
-      { id:'partytrain', icon:'🎪', cost:18, count:3, bonus:3, vi:'Đoàn Tàu 3 Toa (+3 ⚙)',en:'3-Car Express (+3 ⚙)',viDesc:'Kéo 3 toa: Gỗ + Quà + Sao băng (+3 ⚙ về đích)',enDesc:'3 wagons: Timber + Gifts + Star (+3 ⚙)' }
+      { id:'none',       icon:'➖', cost:0,  count:0, bonus:0, vi:'Không Kéo Toa',        ja:'貨車なし',              en:'Engine Only',         viDesc:'Chạy nhẹ không kéo thêm toa',                   jaDesc:'機関車だけで軽やかに走るよ',             enDesc:'Solo engine run' },
+      { id:'gifts',      icon:'🎁', cost:6,  count:1, bonus:1, vi:'Toa Quà & Kẹo (+1 ⚙)', ja:'プレゼント貨車 (+1 ⚙)', en:'Gift Car (+1 ⚙)',     viDesc:'Kéo 1 toa đầy hộp quà thắt nơ (+1 ⚙ về đích)', jaDesc:'プレゼントいっぱいの貨車 (+1 ⚙ゴール)', enDesc:'Pulls 1 festive gift wagon (+1 ⚙ finish)' },
+      { id:'coaches',    icon:'🚃', cost:12, count:2, bonus:2, vi:'2 Toa Khách (+2 ⚙)',   ja:'客車2両 (+2 ⚙)',        en:'2 Coaches (+2 ⚙)',    viDesc:'Kéo 2 toa hành khách Annie & Clarabel (+2 ⚙)', jaDesc:'アニー＆クララベル風の客車2両 (+2 ⚙)', enDesc:'Pulls 2 classic passenger coaches (+2 ⚙)' },
+      { id:'partytrain', icon:'🎪', cost:18, count:3, bonus:3, vi:'Đoàn Tàu 3 Toa (+3 ⚙)',ja:'スペシャル3両 (+3 ⚙)',  en:'3-Car Express (+3 ⚙)',viDesc:'Kéo 3 toa: Gỗ + Quà + Sao băng (+3 ⚙ về đích)',jaDesc:'木材＋プレゼント＋流れ星の3両 (+3 ⚙)', enDesc:'3 wagons: Timber + Gifts + Star (+3 ⚙)' }
     ]
   };
 

@@ -216,7 +216,14 @@
         <label class="switch-row"><span id="lblSound">🔊 ÂM THANH</span><input id="soundToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblMotion">✨ HIỆU ỨNG & RUNG</span><input id="motionToggle" type="checkbox" checked><i></i></label>
         <label class="switch-row"><span id="lblFastStart">⚡ VÀO THẲNG MENU</span><input id="fastStartToggle" type="checkbox" checked><i></i></label>
-        <div class="switch-row lang-row"><span id="lblLang">🌐 NGÔN NGỮ</span><button id="langToggleBtn" class="lang-pill" type="button">🇻🇳 Tiếng Việt</button></div>
+        <div class="switch-row lang-row">
+          <span id="lblLang">🌐 NGÔN NGỮ</span>
+          <div class="lang-pills" id="langGroup">
+            <button type="button" data-lang="vi">🇻🇳 Tiếng Việt</button>
+            <button type="button" data-lang="ja">🇯🇵 日本語</button>
+            <button type="button" data-lang="en">🇬🇧 English</button>
+          </div>
+        </div>
         <div class="offline-box">
           <div class="offline-head"><strong id="offlineTitle">📥 CHƠI OFFLINE 100%</strong><span id="offlineStatusText">Đang kiểm tra…</span></div>
           <div class="offline-bar"><i id="offlineProgressBar"></i></div>

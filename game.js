@@ -6,7 +6,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   const IS_MOBILE_GPU = /iPad|iPhone|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && screen.width < 1400);
-  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v21';
+  const OFFLINE_CACHE_NAME = 'kuri-thomas-2-v22';
   const LAB = window.KURI_LAB || {};
   const WEATHER_ORDER = LAB.WEATHER_ORDER || ['sunny', 'sunset', 'night', 'snow'];
   const WEATHERS = LAB.WEATHERS || { sunny:{ id:'sunny', icon:'☀️', vi:'NẮNG ĐẸP', en:'SUNNY', sky:0x7bc8ed, fog:null, fogDensity:0, hemiSky:0xdff6ff, hemiGround:0x35542b, hemiInt:1.4, sunCol:0xfff4d7, sunInt:2.15, headlight:0, exposure:1.08 } };
@@ -305,6 +305,153 @@
       photoCloseBadge: '🔥 📸 NECK & NECK PHOTO FINISH!',
       photoStamp: (name, sec) => `📸 ${name.toUpperCase()} CROSSES! (+${sec}s)`,
       photoCaption: (t, sec) => `📸 ${t} • +${sec}s`
+    },
+    ja: {
+      bootStart: 'KURI、タップしてあそぼう！',
+      homeEyebrow: 'GO！GO！トーマス！しゅっぱつしんこう！',
+      homeTitle: 'レースをえらぼう',
+      cogs: 'はぐるま', trophies: 'トロフィー', races: 'レース', trains: 'きかんしゃ',
+      homeGarage: '🔧 ガレージ・かいぞう',
+      offlineBtn: '📥 オフライン', offlineReadyBtn: '✅ オフラインOK',
+      onePlayer: 'シングルプレイヤー', twoPlayers: '2人プレイヤー', freePlayer: '🎄 クリスマス・ドライブ',
+      freeModeTitle: 'クリスマス のんびりドライブ ❄️', freeModeSub: '雪とプレゼントを楽しみながら、分岐点で次のコースを選ぼう！',
+      freeGo: 'しゅっぱつ！', freeLapMsg: (n, name, buddy) => `🎄 ${name} (${n}/10) • ${buddy}といっしょ！`,
+      giftMsg: '🎄 メリークリスマス KURI！ 🎁✨',
+      junctionEyebrow: (n, t) => `🎄 ソドー島のぶんきてん • ${n} / ${t} コース`,
+      junctionTitle: 'つぎの線路をえらぼう！',
+      junctionSub: 'もうすぐ終点！左と右、どっちのコースへ進む？',
+      junctionDoneTitle: '🏆 全コース走破おめでとう！',
+      junctionDoneSub: 'すごいねKuri（+10 ⚙ クリスマスボーナス）！好きな線路を選んで続けよう！',
+      forkLeft: '⬅️ ひだりへ', forkRight: '➡️ みぎへ', forkNew: '★ NEW',
+      junctionStop: n => `🏁 おわる（+${n} ⚙ ゲット）`,
+      finishFreeBtn: '🏁 おわって歯車ゲット',
+      freeSavedToast: n => n > 0 ? `🎄 やったね！ガレージに +${n} ⚙ 保存したよ！` : '🎄 のんびり楽しいドライブだったね！',
+      weatherMsg: (ico, name) => `${ico} てんき：${name}`,
+      tabUpgrades: '⚡ パワーアップ', tabDecor: '🎨 デコ＆貨車',
+      secSmoke: '💨 えんとつのけむり', secHat: '👑 ぼうし＆ボディカラー', secCargo: '🎁 うしろにつなぐ貨車',
+      decorEquipped: '✓ そうび中', decorEquip: 'つかう',
+      cargoBonusTag: b => ` (+${b} ⚙ 貨車ボーナス)`,
+      lblQuizToggle: '🎓 クイズ2問（算数＋ベトナム語）',
+      quizTitle: '2もん正解してスタート！', quizSub: 'さんすう1問＋ベトナム語1問クリアで発車（+2 ⚙ ＆ 🚀 スーパーブースト）！',
+      quizBack: '← もどる',
+      qStepMath: '1. 🔢 さんすう', qStepMathDone: '✅ 1. さんすう',
+      qStepVi: '2. 🇻🇳 ベトナム語', qStepViDone: '✅ 2. ベトナム語',
+      quizMathBadge: (a, b, t) => `🔢 ステップ 1/2 • ${t === 3 ? '3つの数の' : ''}さんすう (${a} – ${b})`,
+      quizViBadge: t => `🇻🇳 ステップ 2/2 • ${t}`,
+      lblMathRange: '🔢 さんすうの範囲 (A – B)', saveMathRangeBtn: '💾 ほぞん',
+      lblMathTerms: '🧮 けいさんの種類', mathTerms2: '2つの数', mathTerms3: '3つの数', mathTermsMix: '2＆3ミックス',
+      mathRangeSavedOk: (a, b) => `✅ さんすうの範囲を ${a} ～ ${b} に設定しました！`,
+      mathTermsSavedOk: t => `✅ けいさんを「${t === '3' ? '3つの数' : (t === 'mix' ? '2つ＆3つミックス' : '2つの数')}」にしました！`,
+      mathRangeErr: '0～999の正しい数字を入力してください。',
+      quizMathRight: '🎉 せいかい！ +1 ⚙ — つぎはベトナム語クイズ！',
+      quizMathWrong: (expr, ans) => `おしい！ ${expr} = ${ans} だよ。つぎの問題にチャレンジ！`,
+      quizViRight: '🎉 すごいねKuri！2問クリア（+2 ⚙ ＆ 🚀 スーパーブースト）！',
+      quizViWrong: ans => `おしい！これは「${ans}」だよ。つぎの絵にチャレンジ！`,
+      quizBoostMsg: v => `🎓🚀 クイズ・スーパーブースト！ (+${v})`,
+      selectTitle: 'きかんしゃをえらぼう', bestTrophies: 'ベストトロフィー', go: 'ゴー！',
+      p1Ribbon: 'プレイヤー 1', p2Ribbon: 'プレイヤー 2',
+      p1Hint: 'SPACE / A でかそく', p2Hint: 'ENTER / L でかそく',
+      loading: 'よみこみ中…', tap: 'はしる！', steam: 'ながおし / タップ',
+      camChase: '🎥 カメラ：うしろ', camWide: '🎥 カメラ：ワイド',
+      lapWord: '周', lapsWord: '周', lapHud: 'ラップ',
+      diff_easy: '😊 やさしい', diff_normal: '⚡ ふつう', diff_pro: '🔥 むずかしい',
+      track_rainbowroad: '🌈 レインボーロード（宇宙）',
+      track_funneltunnel: '★ 煙突トンネル', track_roaringfalls: '★ 轟音の滝', track_chillycastle: '★ 氷の要塞キャッスル', track_daringdocks: '★ 型破りドック',
+      track_thomas: '🌻 ソドーの田園 HD', track_percy: '🌉 おおきな鉄橋 HD', track_james: '⚓ ブレンダムの港 HD', track_emily: '🏜️ 夕焼けの大渓谷 HD', track_toby: '🏰 おとぎのお城 HD',
+      tip_fire: '+22% ダッシュ力', tip_thunder: '高速チャージ', tip_water: '障害物クラッシュ', tip_wind: '歯車マグネット', tip_star: '歯車ボーナス',
+      up_start_t: '🚀 発車スピード', up_start_d: 'スタート時にロケット発進！',
+      up_steam_t: '💨 加速スピード', up_steam_d: 'タップごとの加速パワー増加',
+      up_boost_t: '⚡ スペシャルブースト', up_boost_d: 'ブースト強化＆チャージ短縮',
+      std: 'ノーマル', launch: '発進', power: 'パワー', maxed: 'MAX！', maxBtn: '★ MAX',
+      startBoostMsg: v => `🚀 スタートダッシュ！ (+${v})`,
+      goHint1P: 'ボタンを長押し・連打して走ろう！', goHint2P: 'P1: SPACE / P2: ENTER',
+      finalLap: '🔥 ファイナルラップ！', lapBanner: (c, t) => `🏁 ラップ ${c} / ${t}！`,
+      cogMsg: '⚙ きんのはぐるま！ +1', smashMsg: '💥 クラッシュボーナス！ +1 ⚙',
+      gustTag: ' • つむじ風！', starTag: ' • +1 ⚙!', hornMsg: n => `📣 ${n}：ポッポー！！`,
+      resTime: 'タイム', resCogs: 'はぐるま', raceAgain: '↻ もういちど', resGarage: '🔧 ガレージ', resHome: '⌂ ホームへ',
+      kickerWin: 'フォトフィニッシュ！', kickerLose: 'あとすこし！',
+      titleWin: 'KURI のしょうり！', titleLose: 'つぎは勝てるよ！',
+      p1Wins: 'プレイヤー1の勝利！', p2Wins: 'プレイヤー2の勝利！',
+      sumWin: (n, b) => `${n}がピカピカのトロフィーを獲得（+${b} ⚙ ボーナス）！`,
+      sumLose: (n, b) => `今回は${n}が1着（がんばった賞 +${b} ⚙）。`,
+      sum2P: n => `${n}が1位でゴールイン！`,
+      upHint: ' 🔧 ガレージでアップグレードできるよ！',
+      settingsEyebrow: 'しんごうじょ', settingsTitle: 'せってい',
+      lblMusic: '♫ おんがく', lblSound: '🔊 こうかおん・こえ', lblMotion: '✨ エフェクト＆振動',
+      lblFastStart: '⚡ すぐにメニューへ', lblLang: '🌐 げんご (LANGUAGE)', langBtn: '🇯🇵 日本語',
+      lblRaceSpeedLocked: '🔒 🚂 レーススピード',
+      lblRaceSpeed: '🚂 レーススピード (0.25 – 1.20)',
+      speedInputPh: '例: 0.44, 0.68',
+      saveRaceSpeedBtn: '💾 ほぞん',
+      speedPinReq: '🔒 スピードを変えるには下の4けたPINを入力してください！',
+      speedRangeErr: '正しいスピード倍率を入力してください（例: 0.44, 0.68, 68%）。',
+      speedSavedOk: lbl => `✅ レーススピードを ${lbl} に設定しました！`,
+      stuntBtn: 'かいてん！', stuntJumpBadge: '🚀 大ジャンプ！ • 🔄ボタンで回転！', stuntDoingBadge: '✨ 🌀 360° 大かいてん！', stuntLoopBadge: '🌀 360° 大ループ！',
+      stuntRollLand: '🌀 360° ロール成功！ +1 ⚙ ＆ 🚀 ブースト！', stuntFlipLand: '🤸 360° バックフリップ！ +1 ⚙ ＆ 🚀 ブースト！', stuntFrontLand: '⚡ 360° フロントフリップ！ +1 ⚙ ＆ 🚀 ブースト！', stuntComboLand: n => `🔥 ${n}連続 360° スタント！ +${n} ⚙ ＆ 🚀 ブースト！`,
+      fullscreen: '⛶ ぜんがめん表示',
+      aboutCopy: 'GO！GO！トーマス KuriThomas 2（3D機関車22台・全10コース・デコガレージ・クリスマスドライブ・日本語ボイス＆100%オフライン対応）。',
+      garageEyebrow: 'ティドマス機関庫', garageTitle: 'KURIのきかんしゃガレージ', garageBal: 'もっている歯車',
+      garageHint: 'レースやジャンプ回転、ブースト体当たりで黄金の歯車を集めよう！',
+      pauseEyebrow: 'ブレーキ中', pauseTitle: 'いちじていし', resume: '▶ つづける', restart: '↻ やりなおす', quit: '⌂ ホームへもどる',
+      rotateTitle: 'スマホを横向きにしてね', rotateSub: '横画面にすると大きくきれいに遊べるよ！',
+      offlineTitle: '📥 100% オフライン保存',
+      offlineChecking: 'チェック中…',
+      offlineStatus: (done, total, mb) => `保存ずみ ${done}/${total} ファイル (~${mb} MB)`,
+      offlineReadyText: total => `✅ 全 ${total}/${total} 保存完了 — オフラインで遊べます！`,
+      offlineDownloading: (done, total, pct) => `ダウンロード中… ${pct}% (${done}/${total})`,
+      offlineDownloadBtn: '📥 全データをオフライン保存',
+      offlineDoneBtn: '✅ オフライン準備100%完了',
+      offlineRetryBtn: '↻ のこりをダウンロード',
+      offlineLocalOnly: 'ローカル実行中（オフライン対応）',
+      breakEyebrow: 'ティドマスおやすみタイム',
+      breakTitle: 'KURIのおべんきょうタイム！',
+      breakMsg: n => `${n}回レースしたよ！絵本を読むか Reading Eggs でタマゴを200個あつめてからまた遊ぼうね！`,
+      breakTimer: t => `⏳ 自動ロック解除まで：${t}`,
+      breakBonus: '🎁 お勉強のあとパパ・ママがPIN解除すると +5 ⚙ ボーナス！',
+      breakStreak: n => `⭐ おべんきょう達成：${n}回`,
+      breakUnlockBtn: '🔓 保護者ロック解除（PIN）',
+      breakHidePinBtn: '▲ PINパッドをとじる',
+      breakPinPrompt: '保護者用4けたのPINを入力',
+      pinWrong: 'PINがちがいます！もういちど入力してね。',
+      pinUnlockToast: n => `🎉 えらいぞKuri！ +5 ⚙ ＆ あと${n}レース遊べるよ！`,
+      autoUnlockToast: n => `⏰ 休憩おわり！また${n}レース遊べるよ！`,
+      parentTitle: n => `🔒 保護者設定（${n}戦でおやすみ）`,
+      parentStatus: (p, l, on) => on ? `${p}/${l} レース • PIN ●●●●` : 'おやすみ制限オフ',
+      parentVerifyPh: '4けたPIN',
+      parentVerifyBtn: '🔓 ロック解除',
+      lblParentLimit: '📚 レース回数でおやすみ制限',
+      lblRaceLimit: '🏁 1セットのレース数',
+      lblLockDuration: '⏳ おやすみ時間',
+      raceLimitPill: n => `${n} レース`,
+      lockDurPill: m => m >= 60 ? `${m / 60} 時間` : `${m} 分`,
+      newPinPh: '新しい4けたPIN',
+      savePinBtn: '💾 PIN変更',
+      resetQuotaBtn: n => `↻ カウントを 0/${n} にリセット`,
+      pinFormatErr: 'PINは0～9の数字4けたで入力してください。',
+      pinSavedOk: '✅ 保護者PINを変更しました！',
+      quotaResetOk: '✅ レース回数を0にリセットしました！',
+      starterKicker: (i, n) => `🎁 スタート • 最初の1台をえらぼう (${i}/${n})`,
+      starterTitle: 'KURIの最初のきかんしゃをえらぼう！',
+      starterBanner: '🎁 好きな1台をえらんでスタート！ライバル21台に勝って全員アンロックしよう！',
+      starterGo: 'これに決めた！',
+      starterChosenToast: (name, n) => `🎉 ${name}でスタート (1/${n})！レースに勝ってなかまを増やそう！`,
+      rivalPill: name => `🎯 ライバル挑戦：🔒 ${name}`,
+      allUnlockedPill: n => `👑 全 ${n}/${n} 台コンプリート！`,
+      lockedChallengeToast: name => `🎯 つぎの対戦相手は ${name}！勝ってアンロックしよう！`,
+      lockedFreeToast: name => `🔒 シングルモードで ${name} に勝つと使えるよ！`,
+      onlyOneTrainToast: '🔒 まだ1台だけだよ — レースに勝って新しいなかまをゲットしよう！',
+      unlockNewBanner: (name, cnt, max) => `🎉 新しいなかまゲット：${name}！ (${cnt}/${max})`,
+      unlockAllBanner: max => `👑 おめでとうKURI！全 ${max}/${max} 台コンプリート！`,
+      driveNowBtn: '🚂 いますぐ乗る！',
+      rematchHint: name => ` 💪 がんばれ！${name}に勝ってアンロックしよう！`,
+      resetUnlocksBtn: '↻ 最初の1台からやり直す',
+      unlockAllBtn: n => `🔓 全 ${n} 台を解放`,
+      resetUnlocksOk: '✅ リセット完了 — 最初の1台をえらんでね！',
+      unlockAllOk: n => `✅ 全 ${n}/${n} 台の機関車をアンロックしました！`,
+      photoBadge: '📸 フォトフィニッシュ • スロー！',
+      photoCloseBadge: '🔥 📸 大接戦フォトフィニッシュ！',
+      photoStamp: (name, sec) => `📸 ${name} ゴールイン！ (+${sec}秒)`,
+      photoCaption: (t, sec) => `📸 ${t} • +${sec}秒`
     }
   };
 
@@ -371,29 +518,29 @@
 
   const CHARACTERS = [
     /* Original 2014 engines */
-    { id:'thomas',      name:'Thomas',     color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     boostType:'water',   boostSfx:'boost-thomas',  whistle:'whistle-thomas', scenic:'left',  isNew:false },
-    { id:'percy',       name:'Percy',      color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    boostType:'wind',    boostSfx:'boost-percy',   whistle:'whistle-percy',  scenic:'right', isNew:false },
-    { id:'james',       name:'James',      color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     boostType:'fire',    boostSfx:'boost-james',   whistle:'whistle-james',  scenic:'right', isNew:false },
-    { id:'emily',       name:'Emily',      color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', boostType:'thunder', boostSfx:'boost-emily',   whistle:'whistle-emily',  scenic:'right', isNew:false },
-    { id:'toby',        name:'Toby',       color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      boostType:'star',    boostSfx:'boost-toby',    whistle:'whistle-toby',   scenic:'right', isNew:false },
+    { id:'thomas',      name:'Thomas',     jaName:'トーマス',       color:'#0ba7e7', dark:'#075c9d', defaultTrack:'thomas', boost:'Steam Boost',     jaBoost:'スチームブースト',       boostType:'water',   boostSfx:'boost-thomas',  whistle:'whistle-thomas', scenic:'left',  isNew:false },
+    { id:'percy',       name:'Percy',      jaName:'パーシー',       color:'#32b74b', dark:'#13742d', defaultTrack:'percy',  boost:'Rocket Boost',    jaBoost:'ロケットブースト',       boostType:'wind',    boostSfx:'boost-percy',   whistle:'whistle-percy',  scenic:'right', isNew:false },
+    { id:'james',       name:'James',      jaName:'ジェームス',     color:'#ef3539', dark:'#a71428', defaultTrack:'james',  boost:'Firecracker',     jaBoost:'ファイヤークラッカー',   boostType:'fire',    boostSfx:'boost-james',   whistle:'whistle-james',  scenic:'right', isNew:false },
+    { id:'emily',       name:'Emily',      jaName:'エミリー',       color:'#8c3ea6', dark:'#52256c', defaultTrack:'emily',  boost:'Lightning Boost', jaBoost:'イナズマブースト',       boostType:'thunder', boostSfx:'boost-emily',   whistle:'whistle-emily',  scenic:'right', isNew:false },
+    { id:'toby',        name:'Toby',       jaName:'トビー',         color:'#f0a31d', dark:'#9c5d11', defaultTrack:'toby',   boost:'Rapid Fire',      jaBoost:'スターブースト',         boostType:'star',    boostSfx:'boost-toby',    whistle:'whistle-toby',   scenic:'right', isNew:false },
     /* 17 new 3D engines from 2025.3.2 (defaulting to the 4 brand-new HD 2025 tracks!) */
-    { id:'thomas-2025', name:"Thomas '25", color:'#00b4ff', dark:'#0060a8', defaultTrack:'funneltunnel', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'percy-2025',  name:"Percy '25",  color:'#3cd058', dark:'#168030', defaultTrack:'roaringfalls', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-percy',  scenic:'right', isNew:true },
-    { id:'james-2025',  name:"James '25",  color:'#ff3b3f', dark:'#a81020', defaultTrack:'daringdocks',  boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'emily-2025',  name:"Emily '25",  color:'#24a86e', dark:'#0e6642', defaultTrack:'chillycastle', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
-    { id:'diesel',      name:'Diesel',     color:'#3a4a58', dark:'#161d24', defaultTrack:'daringdocks',  boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-diesel', scenic:'right', isNew:true },
-    { id:'gordon',      name:'Gordon',     color:'#1565c0', dark:'#0a3470', defaultTrack:'roaringfalls', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-gordon', scenic:'right', isNew:true },
-    { id:'hiro',        name:'Hiro',       color:'#3d434d', dark:'#15181e', defaultTrack:'chillycastle', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
-    { id:'nia',         name:'Nia',        color:'#f57c00', dark:'#a64500', defaultTrack:'roaringfalls', boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
-    { id:'kana',        name:'Kana',       color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'funneltunnel', boost:'Thunder Drive',   boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
-    { id:'kenji',       name:'Kenji',      color:'#78909c', dark:'#37474f', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'bruno',       name:'Bruno',      color:'#d83333', dark:'#881515', defaultTrack:'chillycastle', boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
-    { id:'carly',       name:'Carly',      color:'#f4b400', dark:'#9e6d00', defaultTrack:'daringdocks',  boost:'Whirly Wind',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
-    { id:'sandy',       name:'Sandy',      color:'#e040a0', dark:'#8e1c61', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
-    { id:'farona',      name:'Farona',     color:'#f0a500', dark:'#995c00', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'frederico',   name:'Frederico',  color:'#2979ff', dark:'#10439f', defaultTrack:'chillycastle', boost:'Flash Fire',      boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
-    { id:'jiff',        name:'Jiff',       color:'#00acc1', dark:'#006064', defaultTrack:'daringdocks',  boost:'Wheelie Surf',    boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
-    { id:'riff',        name:'Riff',       color:'#ec407a', dark:'#9c1949', defaultTrack:'rainbowroad',  boost:'Shooting Star',   boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
+    { id:'thomas-2025', name:"Thomas '25", jaName:"トーマス '25",   color:'#00b4ff', dark:'#0060a8', defaultTrack:'funneltunnel', boost:'Wheelie Surf',    jaBoost:'ウィリーサーフ',       boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'percy-2025',  name:"Percy '25",  jaName:"パーシー '25",   color:'#3cd058', dark:'#168030', defaultTrack:'roaringfalls', boost:'Whirly Wind',     jaBoost:'つむじ風ブースト',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'james-2025',  name:"James '25",  jaName:"ジェームス '25", color:'#ff3b3f', dark:'#a81020', defaultTrack:'daringdocks',  boost:'Flash Fire',      jaBoost:'フラッシュファイヤー', boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'emily-2025',  name:"Emily '25",  jaName:"エミリー '25",   color:'#24a86e', dark:'#0e6642', defaultTrack:'chillycastle', boost:'Thunder Drive',   jaBoost:'サンダードライブ',     boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'diesel',      name:'Diesel',     jaName:'ディーゼル',     color:'#3a4a58', dark:'#161d24', defaultTrack:'daringdocks',  boost:'Thunder Drive',   jaBoost:'サンダードライブ',     boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'gordon',      name:'Gordon',     jaName:'ゴードン',       color:'#1565c0', dark:'#0a3470', defaultTrack:'roaringfalls', boost:'Flash Fire',      jaBoost:'フラッシュファイヤー', boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'hiro',        name:'Hiro',       jaName:'ヒロ',           color:'#3d434d', dark:'#15181e', defaultTrack:'chillycastle', boost:'Thunder Drive',   jaBoost:'サンダードライブ',     boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-gordon', scenic:'right', isNew:true },
+    { id:'nia',         name:'Nia',        jaName:'ニア',           color:'#f57c00', dark:'#a64500', defaultTrack:'roaringfalls', boost:'Whirly Wind',     jaBoost:'つむじ風ブースト',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-nia',    scenic:'right', isNew:true },
+    { id:'kana',        name:'Kana',       jaName:'カナ',           color:'#9c4dcc', dark:'#5e1f8c', defaultTrack:'funneltunnel', boost:'Thunder Drive',   jaBoost:'サンダードライブ',     boostType:'thunder', boostSfx:'boost-thunder', whistle:'whistle-emily',  scenic:'right', isNew:true },
+    { id:'kenji',       name:'Kenji',      jaName:'ケンジ',         color:'#78909c', dark:'#37474f', defaultTrack:'rainbowroad',  boost:'Shooting Star',   jaBoost:'シューティングスター', boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'bruno',       name:'Bruno',      jaName:'ブルーノ',       color:'#d83333', dark:'#881515', defaultTrack:'chillycastle', boost:'Wheelie Surf',    jaBoost:'ウィリーサーフ',       boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-toby',   scenic:'right', isNew:true },
+    { id:'carly',       name:'Carly',      jaName:'カーリー',       color:'#f4b400', dark:'#9e6d00', defaultTrack:'daringdocks',  boost:'Whirly Wind',     jaBoost:'つむじ風ブースト',     boostType:'wind',    boostSfx:'boost-wind',    whistle:'whistle-diesel', scenic:'right', isNew:true },
+    { id:'sandy',       name:'Sandy',      jaName:'サンディー',     color:'#e040a0', dark:'#8e1c61', defaultTrack:'rainbowroad',  boost:'Shooting Star',   jaBoost:'シューティングスター', boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true },
+    { id:'farona',      name:'Farona',     jaName:'ファローナ',     color:'#f0a500', dark:'#995c00', defaultTrack:'chillycastle', boost:'Flash Fire',      jaBoost:'フラッシュファイヤー', boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'frederico',   name:'Frederico',  jaName:'フレデリコ',     color:'#2979ff', dark:'#10439f', defaultTrack:'chillycastle', boost:'Flash Fire',      jaBoost:'フラッシュファイヤー', boostType:'fire',    boostSfx:'boost-fire',    whistle:'whistle-james',  scenic:'right', isNew:true },
+    { id:'jiff',        name:'Jiff',       jaName:'ジフ',           color:'#00acc1', dark:'#006064', defaultTrack:'daringdocks',  boost:'Wheelie Surf',    jaBoost:'ウィリーサーフ',       boostType:'water',   boostSfx:'boost-water',   whistle:'whistle-thomas', scenic:'right', isNew:true },
+    { id:'riff',        name:'Riff',       jaName:'リフ',           color:'#ec407a', dark:'#9c1949', defaultTrack:'rainbowroad',  boost:'Shooting Star',   jaBoost:'シューティングスター', boostType:'star',    boostSfx:'boost-star',    whistle:'whistle-percy',  scenic:'right', isNew:true }
   ].map(c => ({
     ...c,
     track: TRACK_BY_ID[c.defaultTrack].name,
@@ -427,6 +574,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem('kurithomas-2-v1') || '{}');
       const mergedSettings = { ...defaults.settings, ...(saved.settings || {}) };
+      mergedSettings.lang = ['vi', 'ja', 'en'].includes(mergedSettings.lang) ? mergedSettings.lang : 'vi';
       mergedSettings.cameraMode = mergedSettings.cameraMode === 'wide' ? 'wide' : 'chase';
       if (!WEATHERS[mergedSettings.weather]) mergedSettings.weather = 'sunny';
       let needsSpeedMigrationPersist = false;
@@ -494,6 +642,8 @@
   const save = loadSave();
   const L = key => (I18N[save.settings.lang] || I18N.vi)[key] ?? I18N.en[key] ?? key;
   const trackLabel = tr => L(`track_${tr.id}`) || tr.name;
+  const charName = c => !c ? '' : (save.settings.lang === 'ja' ? (c.jaName || c.name) : c.name);
+  const charBoost = c => !c ? '' : (save.settings.lang === 'ja' ? (c.jaBoost || c.boost) : c.boost);
   const state = { mode:'one', selected:0, p1:0, p2:1, challenger:null, starterPicking:false, pendingMode:null, lastUnlockedIdx:null, trackId:'thomas', manualTrack:false, currentScreen:'bootScreen', openingStarted:false };
   const isEngineUnlocked = id => save.unlocked.includes(id);
   const getUnlockedIndices = () => CHARACTERS.map((c, i) => i).filter(i => save.unlocked.includes(CHARACTERS[i].id));
@@ -563,10 +713,50 @@
   }
   function pauseMusic() { Object.values(music).forEach(a => a.pause()); }
   function resumeMusic() { if (currentMusic && save.settings.music) music[currentMusic].play().catch(() => {}); }
+  /* Official Japanese voiceovers extracted from Go Go Thomas 2025.3.2 OBB */
+  const JA_AUDIO_MAP = {
+    'mainmenu-intro':     'assets/audio/ja/mainmenu-intro.mp3',
+    'charselect-intro':   'assets/audio/ja/charselect-intro.mp3',
+    'charselect-2p':      'assets/audio/ja/charselect-2p.mp3',
+    'select-thomas':      'assets/audio/ja/select-thomas.mp3',
+    'select-thomas-2025': 'assets/audio/ja/select-thomas-2025.mp3',
+    'select-percy':       'assets/audio/ja/select-percy.mp3',
+    'select-percy-2025':  'assets/audio/ja/select-percy-2025.mp3',
+    'select-james':       'assets/audio/ja/select-james.mp3',
+    'select-james-2025':  'assets/audio/ja/select-james-2025.mp3',
+    'select-emily':       'assets/audio/ja/select-emily.mp3',
+    'select-emily-2025':  'assets/audio/ja/select-emily-2025.mp3',
+    'select-gordon':      'assets/audio/ja/select-gordon.mp3',
+    'select-diesel':      'assets/audio/ja/select-diesel.mp3',
+    'select-nia':         'assets/audio/ja/select-nia.mp3',
+    'youWin':             'assets/audio/ja/you-win.mp3',
+    'you-win':            'assets/audio/ja/you-win.mp3',
+    'try-again':          'assets/audio/ja/try-again.mp3',
+    'countdown-ready':    'assets/audio/ja/countdown-ready.mp3',
+    'countdown-3':        'assets/audio/ja/countdown-3.mp3',
+    'countdown-2':        'assets/audio/ja/countdown-2.mp3',
+    'countdown-1':        'assets/audio/ja/countdown-1.mp3',
+    'countdown-go':       'assets/audio/ja/countdown-go.mp3',
+    'stunt-1':            'assets/audio/ja/stunt-1.mp3',
+    'stunt-2':            'assets/audio/ja/stunt-2.mp3',
+    'stunt-3':            'assets/audio/ja/stunt-3.mp3',
+    'stunt-4':            'assets/audio/ja/stunt-4.mp3',
+    'track-funneltunnel': 'assets/audio/ja/track-funneltunnel.mp3',
+    'track-roaringfalls': 'assets/audio/ja/track-roaringfalls.mp3',
+    'track-chillycastle': 'assets/audio/ja/track-chillycastle.mp3',
+    'track-daringdocks':  'assets/audio/ja/track-daringdocks.mp3',
+    'upgrade-start':      'assets/audio/ja/upgrade-start.mp3',
+    'upgrade-steam':      'assets/audio/ja/upgrade-steam.mp3',
+    'upgrade-boost':      'assets/audio/ja/upgrade-boost.mp3'
+  };
   function sfx(name, volume = .8) {
     if (!save.settings.sound) return;
-    const src = audioSources[name] || `assets/audio/${name}.mp3`;
+    const jaSrc = save.settings.lang === 'ja' ? JA_AUDIO_MAP[name] : null;
+    const src = jaSrc || audioSources[name] || `assets/audio/${name}.mp3`;
     const a = new Audio(src); a.volume = volume; a.play().catch(() => {});
+  }
+  function voJa(name, volume = .88) {
+    if (save.settings.lang === 'ja' && JA_AUDIO_MAP[name]) sfx(name, volume);
   }
   function tapSound() { sfx('tap', .52); }
   function vibrate(pattern) { try { if (save.settings.motion && navigator.vibrate) navigator.vibrate(pattern); } catch (_) {} }
@@ -649,9 +839,10 @@
     $('#lapCycleBtn').hidden = isFree;
     $('#oneGoLabel').textContent = isFree ? L('freeGo') : L('go');
     updateCharacterPicker(false); updateTwoPlayerPicker(false); showScreen('selectScreen');
+    voJa(isTwo ? 'charselect-2p' : 'charselect-intro', .86);
   }
-  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();if(!save.starterPicked){openStarterPicker(null);}else{showScreen('modeScreen');}requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?'whistle-thomas':'mainmenu-intro',.85);if(isBreakLocked())openBreakModal()}
-  function showOriginalTitle(){showScreen('titleScreen');titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4','assets/audio/intro-en.mp3',finishOriginalOpening,true),3000)}
+  function finishOriginalOpening(){clearTimeout(titleTimer);stopOpeningMedia();setMusic('menu');updateStats();if(!save.starterPicked){openStarterPicker(null);}else{showScreen('modeScreen');}requestTrackPrefetch(CHARACTERS[state.selected],getTrack());checkOfflineStatus();sfx(save.settings.fastStart?(save.settings.lang==='ja'?'mainmenu-intro':'whistle-thomas'):'mainmenu-intro',.85);if(isBreakLocked())openBreakModal()}
+  function showOriginalTitle(){showScreen('titleScreen');const introVo=save.settings.lang==='ja'?'assets/audio/ja/intro.mp3':'assets/audio/intro-en.mp3';titleTimer=setTimeout(()=>playOpeningMovie('assets/video/intro.mp4',introVo,finishOriginalOpening,true),3000)}
   $('#bootStart').addEventListener('click',()=>{
     if(state.openingStarted)return;state.openingStarted=true;tapSound();
     if(save.settings.fastStart){ finishOriginalOpening(); }
@@ -680,9 +871,9 @@
           if (state.mode === 'one') {
             state.challenger = index;
             updateCharacterPicker(false);
-            showToast(L('lockedChallengeToast')(c.name), 2600);
+            showToast(L('lockedChallengeToast')(charName(c)), 2600);
           } else {
-            showToast(L('lockedFreeToast')(c.name), 2600);
+            showToast(L('lockedFreeToast')(charName(c)), 2600);
           }
           return;
         }
@@ -707,7 +898,7 @@
       const rc = CHARACTERS[chal];
       btn.classList.remove('all-unlocked');
       if (img) { img.hidden = false; img.src = rc.portraitImage; img.alt = rc.name; }
-      if (lbl) lbl.textContent = L('rivalPill')(rc.name.toUpperCase());
+      if (lbl) lbl.textContent = L('rivalPill')(charName(rc).toUpperCase());
     }
   }
   $('#rivalChallengeBtn')?.addEventListener('click', () => {
@@ -720,7 +911,7 @@
     updateCharacterPicker(false);
     const rc = CHARACTERS[state.challenger];
     sfx(`select-${rc.id}`, .85);
-    showToast(L('lockedChallengeToast')(rc.name), 2300);
+    showToast(L('lockedChallengeToast')(charName(rc)), 2300);
   });
 
   function updateCharacterPicker(withVoice = true) {
@@ -734,11 +925,11 @@
     $('#heroNewBadge').hidden = !c.isNew;
     const tName = trackLabel(tr);
     $('#heroTrack').src = tr.trackImage; $('#heroTrack').alt = `${tName} track`;
-    $('#heroName').textContent = c.name.toUpperCase(); $('#heroTrackName').textContent = tName.toUpperCase();
+    $('#heroName').textContent = charName(c).toUpperCase(); $('#heroTrackName').textContent = tName.toUpperCase();
     $('#trackBtnLabel').textContent = tName.toUpperCase();
-    $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = c.name;
+    $('#heroTrain').src = c.trainImage; $('#heroTrain').alt = charName(c);
     const bs = BOOST_STYLES[c.boostType] || BOOST_STYLES.fire;
-    $('#heroBoost').textContent = `${bs.icon} ${c.boost.toUpperCase()} • ${L('tip_' + (c.boostType || 'fire'))}`;
+    $('#heroBoost').textContent = `${bs.icon} ${charBoost(c).toUpperCase()} • ${L('tip_' + (c.boostType || 'fire'))}`;
     if (state.starterPicking) {
       $('#selectKicker').textContent = L('starterKicker')(state.selected + 1, CHARACTERS.length);
       if ($('#selectTitle')) $('#selectTitle').textContent = L('starterTitle');
@@ -773,6 +964,7 @@
     state.trackId = TRACKS[(idx + 1) % TRACKS.length].id;
     state.manualTrack = true;
     tapSound();
+    voJa(`track-${state.trackId}`, .88);
     if (state.mode === 'one') updateCharacterPicker(false);
     else updateTwoPlayerPicker(false);
   }
@@ -799,7 +991,10 @@
   $('#lapCycleBtn').addEventListener('click', cycleLaps);
   $('#twoLapCycleBtn').addEventListener('click', cycleLaps);
   function getWeatherObj(id = save.settings.weather) { return WEATHERS[id] || WEATHERS.sunny; }
-  function weatherName(w) { return (save.settings.lang === 'en' ? w.en : w.vi) || w.vi; }
+  function weatherName(w) {
+    const lg = save.settings.lang;
+    return (lg === 'ja' ? w.ja : (lg === 'en' ? w.en : w.vi)) || w.vi;
+  }
   function syncWeatherUI() {
     const w = getWeatherObj();
     const label = `${w.icon} ${weatherName(w)}`;
@@ -863,7 +1058,7 @@
       updateStats();
       sfx('win', .85);
       setTimeout(() => sfx(chosen.whistle || 'whistle-thomas', .85), 250);
-      showToast(L('starterChosenToast')(chosen.name, CHARACTERS.length), 3600);
+      showToast(L('starterChosenToast')(charName(chosen), CHARACTERS.length), 3600);
       const next = state.pendingMode;
       state.pendingMode = null;
       if (next) enterModeSelect(next);
@@ -887,8 +1082,8 @@
     const p1 = CHARACTERS[state.p1], p2 = CHARACTERS[state.p2];
     if (!state.manualTrack) state.trackId = p1.defaultTrack;
     const tr = getTrack();
-    $('#p1Portrait').src = p1.portraitImage; $('#p1Portrait').alt = p1.name; $('#p1Name').textContent = p1.name.toUpperCase();
-    $('#p2Portrait').src = p2.portraitImage; $('#p2Portrait').alt = p2.name; $('#p2Name').textContent = p2.name.toUpperCase();
+    $('#p1Portrait').src = p1.portraitImage; $('#p1Portrait').alt = charName(p1); $('#p1Name').textContent = charName(p1).toUpperCase();
+    $('#p2Portrait').src = p2.portraitImage; $('#p2Portrait').alt = charName(p2); $('#p2Name').textContent = charName(p2).toUpperCase();
     $('#twoTrackLabel').textContent = trackLabel(tr).toUpperCase();
     $('.select-backdrop').style.backgroundImage = `url("${tr.trackImage}")`;
     requestTrackPrefetch(p1, tr); if (withVoice) sfx(`select-${CHARACTERS[state[player]].id}`, .9);
@@ -933,7 +1128,9 @@
     $('#garageCogs').textContent = save.cogs;
     const host = $('#decorList'); if (!host) return;
     host.innerHTML = '';
-    const isEn = save.settings.lang === 'en';
+    const lg = save.settings.lang;
+    const itemTitle = it => lg === 'ja' ? (it.ja || it.vi) : (lg === 'en' ? it.en : it.vi);
+    const itemDesc  = it => lg === 'ja' ? (it.jaDesc || it.viDesc) : (lg === 'en' ? it.enDesc : it.viDesc);
     const sections = [
       { key:'smoke', ownedKey:'ownedSmoke', title:L('secSmoke'), items:DECOR_SHOP.smoke || [] },
       { key:'hat',   ownedKey:'ownedHat',   title:L('secHat'),   items:DECOR_SHOP.hat || [] },
@@ -954,7 +1151,7 @@
         card.type = 'button';
         card.className = 'decor-card' + (isEquipped ? ' equipped' : (isOwned ? '' : ' locked' + (canBuy ? '' : ' cant-afford')));
         const tagTxt = isEquipped ? L('decorEquipped') : (isOwned ? L('decorEquip') : `⚙ ${item.cost}`);
-        card.innerHTML = `<span class="d-ico">${item.icon}</span><span class="d-body"><strong>${isEn ? item.en : item.vi}</strong><small>${isEn ? item.enDesc : item.viDesc}</small><span class="d-tag">${tagTxt}</span></span>`;
+        card.innerHTML = `<span class="d-ico">${item.icon}</span><span class="d-body"><strong>${itemTitle(item)}</strong><small>${itemDesc(item)}</small><span class="d-tag">${tagTxt}</span></span>`;
         card.addEventListener('click', () => {
           if (isEquipped) return;
           if (isOwned) {
@@ -998,7 +1195,7 @@
         save.cogs -= cost;
         save.upgrades[u.key] = lv + 1;
         storeSave(); updateStats(); renderGarage(u.key);
-        sfx('sfx-upgrade', .88); vibrate([20, 20, 40]);
+        sfx('sfx-upgrade', .88); voJa(`upgrade-${u.key}`, .9); vibrate([20, 20, 40]);
       });
       row.append(btn);
       list.append(row);
@@ -1034,6 +1231,8 @@
     set('#lblMusic', 'lblMusic'); set('#lblSound', 'lblSound'); set('#lblMotion', 'lblMotion');
     set('#lblFastStart', 'lblFastStart'); set('#lblQuizToggle', 'lblQuizToggle');
     set('#lblLang', 'lblLang'); set('#langToggleBtn', 'langBtn');
+    const curLang = ['vi', 'ja', 'en'].includes(save.settings.lang) ? save.settings.lang : 'vi';
+    $$('#langGroup button').forEach(b => b.classList.toggle('active', b.dataset.lang === curLang));
     set('#fullscreenButton', 'fullscreen'); set('#aboutCopy', 'aboutCopy');
     set('#offlineTitle', 'offlineTitle');
     set('#garageEyebrow', 'garageEyebrow'); set('#garageTitle', 'garageTitle');
@@ -1553,7 +1752,7 @@
     sfx('sfx-upgrade', .82);
   });
 
-  /* Mandatory 2-Step Pre-Race Quiz: Step 1 (Typed 2-digit Math) + Step 2 (400 Vietnamese Pictures). Wrong -> new question! */
+  /* Mandatory 2-Step Pre-Race Quiz: Step 1 (Typed Math) + Step 2 (400 Vietnamese Pictures, always Vietnamese!). Wrong -> new question! */
   let activeQuiz = null, quizMathBuf = '', quizBusy = false, quizStep = 0, quizToken = 0, quizReturnPause = false;
   function launchWithOptionalQuiz(fromPause = false) {
     if (isBreakLocked()) { openBreakModal(); return; }
@@ -1694,8 +1893,17 @@
       }
     }
   });
-  $('#langToggleBtn').addEventListener('click', () => {
-    save.settings.lang = save.settings.lang === 'vi' ? 'en' : 'vi';
+  $('#langGroup')?.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const next = ['vi', 'ja', 'en'].includes(b.dataset.lang) ? b.dataset.lang : 'vi';
+    if (save.settings.lang === next) { tapSound(); return; }
+    save.settings.lang = next;
+    storeSave(); applyLanguage();
+    if (next === 'ja') voJa('select-thomas', .88); else tapSound();
+  });
+  $('#langToggleBtn')?.addEventListener('click', () => {
+    const order = ['vi', 'ja', 'en'];
+    save.settings.lang = order[(order.indexOf(save.settings.lang) + 1) % order.length];
     storeSave(); tapSound(); applyLanguage();
   });
   $('#fullscreenButton').addEventListener('click', () => {
@@ -3458,8 +3666,8 @@
     if ($('#finishFreeButton')) $('#finishFreeButton').hidden = !isFree;
     $('#p1Marker img').src=race.p1.char.portraitImage;$('#p1Marker img').alt=race.p1.char.name;
     $('#p2Marker img').src=race.p2.char.portraitImage;$('#p2Marker img').alt=race.p2.char.name;
-    if($('#splitP1Img')){$('#splitP1Img').src=race.p1.char.portraitImage;$('#splitP1Name').textContent=`P1 • ${race.p1.char.name.toUpperCase()}`;}
-    if($('#splitP2Img')){$('#splitP2Img').src=race.p2.char.portraitImage;$('#splitP2Name').textContent=`P2 • ${race.p2.char.name.toUpperCase()}`;}
+    if($('#splitP1Img')){$('#splitP1Img').src=race.p1.char.portraitImage;$('#splitP1Name').textContent=`P1 • ${charName(race.p1.char).toUpperCase()}`;}
+    if($('#splitP2Img')){$('#splitP2Img').src=race.p2.char.portraitImage;$('#splitP2Name').textContent=`P2 • ${charName(race.p2.char).toUpperCase()}`;}
     $('#raceCogCount').textContent=String(startCogs);
     const lapEl=$('#lapBadge'); lapEl.hidden=!isFree&&laps<=1; lapEl.textContent=isFree?`🎄 ${tourVisited.length} / ${TRACKS.length}`:`${L('lapHud')} 1 / ${laps}`;
     $('#p1Combo').hidden=true; $('#p2Combo').hidden=true;
@@ -3470,7 +3678,7 @@
     Promise.race([trackReady,new Promise(resolve=>setTimeout(resolve,12000))]).then(()=>{
       if(race?.session!==session)return;loading.hidden=true;
       const goLive = () => {
-        if(race?.session!==session)return;countdownPop(isFree?L('freeGo'):L('go'));sfx('go',.95);race.running=true;race.last=performance.now();
+        if(race?.session!==session)return;countdownPop(isFree?L('freeGo'):L('go'));sfx('go',.95);if(!isFree)voJa('countdown-go',.92);race.running=true;race.last=performance.now();
         const startBurst = (UPGRADE_CONFIG[0].values[(save.upgrades.start||1)-1] || 0) + (race.quizBoost ? 24 : 0);
         if(race.quizBoost && !isFree){
           race.p1.acceleration+=startBurst; race.p1.boostFx=1.15;
@@ -3482,14 +3690,14 @@
           if(race.p2.human){race.p2.acceleration+=startBurst; race.p2.boostFx=.45;}
           announce(L('startBoostMsg')(startBurst),1500);
         } else {
-          announce(isFree?L('freeLapMsg')(tourVisited.length, trackLabel(track).toUpperCase(), race.p2.char.name.toUpperCase()):(state.mode==='one'?L('goHint1P'):L('goHint2P')),2200);
+          announce(isFree?L('freeLapMsg')(tourVisited.length, trackLabel(track).toUpperCase(), charName(race.p2.char).toUpperCase()):(state.mode==='one'?L('goHint1P'):L('goHint2P')),2200);
         }
       };
       if (isFree) { schedule(300, goLive); }
       else {
-        schedule(250,()=>{if(race?.session===session){countdownPop('3');sfx('start',.85)}});
-        schedule(950,()=>{if(race?.session===session)countdownPop('2')});
-        schedule(1650,()=>{if(race?.session===session)countdownPop('1')});
+        schedule(250,()=>{if(race?.session===session){countdownPop('3');sfx('start',.85);voJa('countdown-3',.92)}});
+        schedule(950,()=>{if(race?.session===session){countdownPop('2');voJa('countdown-2',.92)}});
+        schedule(1650,()=>{if(race?.session===session){countdownPop('1');voJa('countdown-1',.92)}});
         schedule(2350, goLive);
       }
     });
@@ -3574,6 +3782,7 @@
     if(r.human){
       sfx('sfx-boost-ready',.72);
       sfx(r.char.whistle||'whistle-thomas',.72);
+      voJa(`stunt-${1 + (r.stuntSeq % 4)}`, .9);
       vibrate([20,14,32]);
     }
     updateRaceControls();
@@ -3626,7 +3835,7 @@
     }
     r.acceleration+=power; r.boostReady=false; r.wasBoostReady=false; r.boostCooldown=cd; r.boostMaxCooldown=cd; r.boostFx=.85;
     sfx('boost',.68); if(r.char.boostSfx)sfx(r.char.boostSfx,.88); vibrate([30,20,45]);
-    announce(`${bs.icon} ${r.char.name.toUpperCase()} — ${r.char.boost.toUpperCase()}!${extraMsg}`,1250);
+    announce(`${bs.icon} ${charName(r.char).toUpperCase()} — ${charBoost(r.char).toUpperCase()}!${extraMsg}`,1250);
     const flash=document.createElement('i');flash.className='boost-flash';flash.style.setProperty('--boost-color',bs.color);$('#raceScreen').append(flash);setTimeout(()=>flash.remove(),520);
     updateRaceControls();
   }
@@ -3640,7 +3849,7 @@
     sfx(r.char.whistle || 'whistle-thomas', .88);
     vibrate(25);
     for (let i = 0; i < 3; i++) race.particles.push({ who, age:0, size:16, drift:(Math.random()-.5)*24 });
-    announce(L('hornMsg')(r.char.name.toUpperCase()), 900);
+    announce(L('hornMsg')(charName(r.char).toUpperCase()), 900);
   }
 
   $('#raceControls')?.addEventListener('contextmenu', e => e.preventDefault());
@@ -3963,7 +4172,7 @@
       $('#raceScreen').classList.add('photo-finish');
       if($('#stuntBadge'))$('#stuntBadge').hidden=true;
       const pb=$('#photoBadge'); if(pb){ pb.textContent=L(race.photoClose?'photoCloseBadge':'photoBadge'); pb.hidden=false; }
-      const ps=$('#photoStamp'); if(ps){ ps.textContent=L('photoStamp')(winR.char.name, race.photoMarginSec.toFixed(2)); ps.hidden=false; }
+      const ps=$('#photoStamp'); if(ps){ ps.textContent=L('photoStamp')(charName(winR.char), race.photoMarginSec.toFixed(2)); ps.hidden=false; }
       const pf=$('#photoFlash');
       if(pf&&save.settings.motion){ pf.classList.remove('snap'); void pf.offsetWidth; pf.classList.add('snap'); }
       if(threeRace.active) threeRace.spawnFinishBurst(race.winner);
@@ -4141,9 +4350,9 @@
       if (newlyUnlockedChar) {
         ub.hidden = false;
         $('#unlockBannerImg').src = newlyUnlockedChar.portraitImage;
-        $('#unlockBannerImg').alt = newlyUnlockedChar.name;
+        $('#unlockBannerImg').alt = charName(newlyUnlockedChar);
         const allDone = save.unlocked.length >= CHARACTERS.length;
-        $('#unlockBannerText').textContent = allDone ? L('unlockAllBanner')(CHARACTERS.length) : L('unlockNewBanner')(newlyUnlockedChar.name, save.unlocked.length, CHARACTERS.length);
+        $('#unlockBannerText').textContent = allDone ? L('unlockAllBanner')(CHARACTERS.length) : L('unlockNewBanner')(charName(newlyUnlockedChar), save.unlocked.length, CHARACTERS.length);
         $('#driveUnlockedBtn').textContent = L('driveNowBtn');
       } else {
         ub.hidden = true;
@@ -4151,16 +4360,17 @@
     }
     const upHint = canAffordAnyUpgrade() ? L('upHint') : '';
     const cargoTag = cargoBonus ? L('cargoBonusTag')(cargoBonus) : '';
-    const rematchTag = (race.mode==='one' && !humanWon && !isEngineUnlocked(race.p2.char.id)) ? L('rematchHint')(race.p2.char.name) : '';
+    const rematchTag = (race.mode==='one' && !humanWon && !isEngineUnlocked(race.p2.char.id)) ? L('rematchHint')(charName(race.p2.char)) : '';
     if(race.mode==='one'){
       $('#resultKicker').textContent=humanWon?L('kickerWin'):L('kickerLose');$('#resultTitle').textContent=humanWon?L('titleWin'):L('titleLose');
-      $('#resultSummary').textContent=(humanWon?L('sumWin')(race.p1.char.name,finishBonus):L('sumLose')(race.p2.char.name,finishBonus))+cargoTag+rematchTag+upHint;
+      $('#resultSummary').textContent=(humanWon?L('sumWin')(charName(race.p1.char),finishBonus):L('sumLose')(charName(race.p2.char),finishBonus))+cargoTag+rematchTag+upHint;
     } else {
-      $('#resultKicker').textContent=L('kickerWin');$('#resultTitle').textContent=race.winner==='p1'?L('p1Wins'):L('p2Wins');$('#resultSummary').textContent=L('sum2P')(c.name)+upHint;
+      $('#resultKicker').textContent=L('kickerWin');$('#resultTitle').textContent=race.winner==='p1'?L('p1Wins'):L('p2Wins');$('#resultSummary').textContent=L('sum2P')(charName(c))+upHint;
     }
     $('#resultTime').textContent=formatTime(race.elapsed);$('#resultCogs').textContent=`+${totalEarned}`;
     makeConfetti(race.mode==='two'||humanWon);showScreen('resultScreen');result3D.start(newlyUnlockedChar || c);setMusic(null);sfx('win',.92);
-    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>sfx((newlyUnlockedChar||c).whistle||'youWin',.9),430);}
+    if(humanWon){vibrate([40,30,60,30,90]);setTimeout(()=>{sfx((newlyUnlockedChar||c).whistle||'youWin',.9);voJa('you-win',.92)},430);}
+    else if(race.mode==='one'){setTimeout(()=>voJa('try-again',.9),480);}
     if(isBreakLocked()){
       clearTimeout(breakAutoTimer);
       breakAutoTimer=setTimeout(()=>{ if(isBreakLocked()&&state.currentScreen==='resultScreen') openBreakModal(); }, 2500);
