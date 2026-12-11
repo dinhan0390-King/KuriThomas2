@@ -245,6 +245,8 @@ h1,h2,p{margin-top:0}h1,h2{margin-bottom:.7rem;line-height:.9;font-family:Sodor,
 .speed-pills{display:flex;gap:5px}
 .speed-pills button{padding:.26rem .56rem;border:2px solid #9dc9df;border-radius:999px;background:#fff;color:#0e537d;font:900 clamp(.6rem,1.08vw,.78rem) Arial,sans-serif;transition:.14s;white-space:nowrap}
 .speed-pills button.active{border-color:#fff;background:linear-gradient(#1cd673,#078e4e);box-shadow:0 2px 0 #055930;color:#fff}
+.speed-row.is-locked .speed-pills button:not(.active){opacity:.68;background:#f4f7f9;border-style:dashed;color:#56768a}
+.speed-row.is-locked .speed-pills button:not(.active):before{content:"🔒 ";font-size:.86em}
 .offline-box{margin:.65rem 0;padding:.65rem .85rem;border-radius:16px;background:#e6f3f7;border:2px solid #c5e2ec;text-align:left}
 .offline-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem;color:#084e7d;font-size:clamp(.68rem,1.2vw,.88rem)}
 .offline-head span{font:700 clamp(.6rem,1.05vw,.76rem) Arial,sans-serif;color:#2c6682}
